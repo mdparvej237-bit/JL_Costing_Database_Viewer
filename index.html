@@ -10,116 +10,126 @@
         * { box-sizing: border-box; }
         body {
             font-family: 'Segoe UI', Calibri, Arial, sans-serif;
-            background: #eef2f6;
+            background: #e5e7eb;
             margin: 0;
-            padding: 12px;
+            padding: 10px;
             color: #111827;
         }
 
         /* Top Bar (Hidden in Print & PDF) */
         .top-toolbar {
-            max-width: 1240px;
-            margin: 0 auto 12px auto;
+            max-width: 1120px;
+            margin: 0 auto 8px auto;
             background: #0f172a;
             color: #ffffff;
-            padding: 12px 16px;
+            padding: 10px 14px;
             border-radius: 8px;
             display: flex;
             flex-wrap: wrap;
             justify-content: space-between;
             align-items: center;
-            gap: 10px;
-            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
+            gap: 8px;
+            box-shadow: 0 3px 10px rgba(15, 23, 42, 0.15);
         }
-        .toolbar-title { font-size: 15px; font-weight: 700; }
-        .toolbar-sub { font-size: 11px; color: #94a3b8; }
-        .toolbar-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+        .toolbar-title { font-size: 14px; font-weight: 800; }
+        .toolbar-sub { font-size: 10.5px; color: #94a3b8; }
+        .toolbar-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
         .toolbar-actions input {
-            padding: 7px 11px;
+            padding: 6px 10px;
             border-radius: 6px;
             border: 1px solid #475569;
             font-weight: 700;
-            font-size: 13px;
-            width: 190px;
+            font-size: 12.5px;
+            width: 175px;
+            background: #ffffff;
+            color: #0f172a;
         }
         .t-btn {
-            padding: 7px 13px;
+            padding: 6px 11px;
             border: none;
             border-radius: 6px;
-            font-size: 12px;
+            font-size: 11.5px;
             font-weight: 700;
             cursor: pointer;
             color: #fff;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
         }
         .t-btn-search { background: #2563eb; }
+        .t-btn-search:hover { background: #1d4ed8; }
         .t-btn-pdf { background: #16a34a; }
+        .t-btn-pdf:hover { background: #15803d; }
         .t-btn-print { background: #475569; }
+        .t-btn-print:hover { background: #334155; }
+        .t-btn-close { background: #dc2626; }
+        .t-btn-close:hover { background: #b91c1c; }
 
         #msg-bar {
-            max-width: 1240px;
-            margin: 0 auto 8px auto;
-            font-size: 12.5px;
+            max-width: 1120px;
+            margin: 0 auto 6px auto;
+            font-size: 11.5px;
             font-weight: 700;
-            color: #1d4ed8;
+            color: #1e3a8a;
             text-align: center;
         }
 
-        /* COB Sheet Paper */
+        /* Single-Page A4 Fitting Container */
         .paper-wrap {
-            max-width: 1240px;
+            max-width: 1120px;
             margin: 0 auto;
             background: #ffffff;
-            padding: 10px;
+            padding: 8px;
             border-radius: 6px;
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
             overflow-x: auto;
         }
 
         #cob-document {
             width: 100%;
-            min-width: 980px;
+            min-width: 760px;
             background: #ffffff;
-            border: 1.5px solid #1f2937;
+            border: 1.2px solid #1f2937;
         }
 
         .cob-banner {
             text-align: center;
-            border-bottom: 1.5px solid #1f2937;
-            padding: 5px 8px;
+            border-bottom: 1.2px solid #1f2937;
+            padding: 3px 6px;
             background: #ffffff;
         }
-        .cob-banner .co-name { font-size: 14px; font-weight: 800; letter-spacing: 0.5px; }
-        .cob-banner .dept-name { font-size: 11px; font-weight: 700; color: #1f2937; }
-        .cob-banner .sheet-name { font-size: 12px; font-weight: 800; margin-top: 2px; text-decoration: underline; }
+        .cob-banner .co-name { font-size: 12.5px; font-weight: 800; letter-spacing: 0.4px; }
+        .cob-banner .dept-name { font-size: 9.5px; font-weight: 700; color: #1f2937; }
+        .cob-banner .sheet-name { font-size: 10.5px; font-weight: 800; margin-top: 1px; text-decoration: underline; }
 
-        /* Spec & Sample Header Grid */
+        /* Spec & Original Photo Grid */
         .meta-grid {
             display: grid;
-            grid-template-columns: 1.15fr 1fr 0.9fr 1.15fr;
-            border-bottom: 1.5px solid #1f2937;
-            font-size: 10.5px;
+            grid-template-columns: 1.1fr 1fr 0.95fr 1.15fr;
+            border-bottom: 1.2px solid #1f2937;
+            font-size: 9px;
         }
-        .meta-col { border-right: 1px solid #374151; }
+        .meta-col { border-right: 0.8px solid #374151; }
         .meta-col:last-child { border-right: none; }
         .meta-row {
             display: grid;
-            grid-template-columns: 110px 1fr;
-            border-bottom: 0.75px solid #9ca3af;
-            min-height: 19px;
+            grid-template-columns: 88px 1fr;
+            border-bottom: 0.6px solid #9ca3af;
+            min-height: 15px;
             align-items: center;
         }
         .meta-row:last-child { border-bottom: none; }
         .meta-lbl {
-            padding: 2px 6px;
+            padding: 1px 4px;
             font-weight: 700;
             background: #f8fafc;
-            border-right: 0.75px solid #9ca3af;
+            border-right: 0.6px solid #9ca3af;
             height: 100%;
             display: flex;
             align-items: center;
         }
         .meta-val {
-            padding: 2px 6px;
+            padding: 1px 4px;
             font-weight: 600;
             background: #ffffff;
         }
@@ -130,65 +140,70 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            padding: 6px;
+            padding: 3px;
             height: 100%;
             text-align: center;
         }
-        .sketch-title { font-weight: 700; font-size: 10.5px; margin-bottom: 4px; }
-        .cardigan-svg { width: 88px; height: 88px; }
+        .sketch-title { font-weight: 700; font-size: 9px; margin-bottom: 2px; }
+        .original-photo-img {
+            max-width: 100%;
+            max-height: 82px;
+            object-fit: contain;
+            border: 0.6px solid #cbd5e1;
+            border-radius: 2px;
+        }
 
         .stage-table {
             width: 100%;
             border-collapse: collapse;
-            font-size: 10px;
+            font-size: 8.5px;
             height: 100%;
         }
         .stage-table th, .stage-table td {
-            border: 0.75px solid #9ca3af;
-            padding: 3px 5px;
+            border: 0.6px solid #9ca3af;
+            padding: 1.5px 3px;
             text-align: center;
         }
         .stage-table th { background: #f1f5f9; font-weight: 700; }
 
         .desc-bar {
             display: grid;
-            grid-template-columns: 110px 1fr;
-            border-bottom: 1px solid #374151;
-            font-size: 10.5px;
+            grid-template-columns: 88px 1fr;
+            border-bottom: 0.8px solid #374151;
+            font-size: 9px;
         }
-        .desc-lbl { padding: 3px 6px; font-weight: 700; background: #f8fafc; border-right: 0.75px solid #9ca3af; }
-        .desc-val { padding: 3px 6px; font-weight: 700; }
+        .desc-lbl { padding: 1.5px 4px; font-weight: 700; background: #f8fafc; border-right: 0.6px solid #9ca3af; }
+        .desc-val { padding: 1.5px 4px; font-weight: 700; }
 
         /* SAM & Working Mins Summary Strip */
         .sam-strip {
             display: grid;
-            grid-template-columns: 1.5fr 0.7fr 1.1fr 0.7fr 0.7fr;
-            border-bottom: 1.5px solid #1f2937;
-            font-size: 10px;
+            grid-template-columns: 1.6fr 0.65fr 1.1fr 0.65fr 0.65fr;
+            border-bottom: 0.8px solid #374151;
+            font-size: 8.8px;
             font-weight: 700;
         }
         .sam-cell {
-            border-right: 0.75px solid #6b7280;
-            padding: 2.5px 6px;
+            border-right: 0.6px solid #6b7280;
+            padding: 1.5px 4px;
             display: flex;
             align-items: center;
         }
         .sam-cell:last-child { border-right: none; }
         .sam-num { justify-content: flex-end; font-variant-numeric: tabular-nums; }
         .bg-green-sam { background: #92d050; }
-        .bg-blue-sam { background: #b4c6e7; }
 
-        /* Main Operation Bulletin Table */
+        /* Main Operation Bulletin Table — Fitted for Single A4 Page */
         table.op-table {
             width: 100%;
             border-collapse: collapse;
-            font-size: 9.8px;
+            font-size: 8.1px;
             font-variant-numeric: tabular-nums;
         }
         table.op-table th, table.op-table td {
-            border: 0.75px solid #6b7280;
-            padding: 2px 4px;
-            line-height: 1.2;
+            border: 0.6px solid #6b7280;
+            padding: 1px 3px;
+            line-height: 1.08;
         }
         table.op-table thead th {
             background: #dce6f1;
@@ -201,9 +216,10 @@
             transform: rotate(180deg);
             text-align: center;
             font-weight: 800;
-            letter-spacing: 1px;
+            letter-spacing: 0.5px;
             background: #f8fafc;
-            width: 24px;
+            width: 18px;
+            font-size: 8px;
         }
 
         .row-knitting { background: #92d050 !important; font-weight: 700; }
@@ -212,20 +228,50 @@
         .row-button   { background: #fce4d6 !important; font-weight: 700; }
         .row-finishing{ background: #ededed !important; font-weight: 700; }
         .row-packing  { background: #f2f2f2 !important; font-weight: 700; }
-        .row-grand    { background: #cbd5e1 !important; font-weight: 800; border-top: 1.5px solid #111827 !important; border-bottom: 1.5px solid #111827 !important; }
+        .row-grand    { background: #cbd5e1 !important; font-weight: 800; border-top: 1.2px solid #111827 !important; border-bottom: 1.2px solid #111827 !important; }
 
         .txt-c { text-align: center !important; }
         .txt-r { text-align: right !important; }
         .txt-l { text-align: left !important; }
 
+        /* Single Page A4 Print & PDF Rules */
         @media print {
-            @page { size: A4 portrait; margin: 4mm; }
-            body { background: #fff; padding: 0; }
-            .top-toolbar, #msg-bar { display: none !important; }
-            .paper-wrap { box-shadow: none; padding: 0; max-width: 100%; }
-            #cob-document { min-width: 100%; font-size: 8.5px; }
-            table.op-table { font-size: 7.8px; }
-            table.op-table th, table.op-table td { padding: 1.2px 3px; }
+            @page {
+                size: A4 portrait;
+                margin: 3mm;
+            }
+            html, body {
+                width: 210mm;
+                height: 297mm;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #ffffff !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .top-toolbar, #msg-bar {
+                display: none !important;
+            }
+            .paper-wrap {
+                box-shadow: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                max-width: 100% !important;
+                width: 100% !important;
+                overflow: visible !important;
+            }
+            #cob-document {
+                min-width: 100% !important;
+                width: 100% !important;
+                zoom: 0.86;
+            }
+            table.op-table {
+                font-size: 7.4px !important;
+            }
+            table.op-table th, table.op-table td {
+                padding: 0.8px 2.5px !important;
+                line-height: 1.05 !important;
+            }
         }
     </style>
 </head>
@@ -234,19 +280,20 @@
 <div class="top-toolbar">
     <div>
         <div class="toolbar-title">JL Fashions Limited — Costing Operation Bulletin</div>
-        <div class="toolbar-sub">Custom Styled View • Exact Section Grouping • One-Page PDF Export</div>
+        <div class="toolbar-sub">Single-Page A4 Print &amp; PDF • Original Photo Included • Quick Close</div>
     </div>
     <div class="toolbar-actions">
-        <input type="text" id="styleInput" placeholder="Style No (e.g. 740683)" value="740683" onkeypress="if(event.key==='Enter') loadStyle()">
-        <button class="t-btn t-btn-search" onclick="loadStyle()">🔍 Load Style</button>
-        <button class="t-btn t-btn-pdf" onclick="exportPDF()">⬇️ Download PDF</button>
-        <button class="t-btn t-btn-print" onclick="window.print()">🖨️ Print</button>
+        <input type="text" id="styleInput" placeholder="Style No (e.g. 740683)" value="740683" onkeypress="if(event.key==='Enter') searchStyle()">
+        <button class="t-btn t-btn-search" onclick="searchStyle()">🔍 Search</button>
+        <button class="t-btn t-btn-pdf" onclick="exportSinglePageA4PDF()">⬇️ Download A4 PDF</button>
+        <button class="t-btn t-btn-print" onclick="window.print()">🖨️ Print A4</button>
+        <button class="t-btn t-btn-close" onclick="closeBulletin()">✖ Close</button>
     </div>
 </div>
 
-<div id="msg-bar">Showing styled preview for Style: 740683 (Upload .xlsx files in /styles/ to load any style automatically)</div>
+<div id="msg-bar">Showing Style: 740683 (Single A4 Page Layout)</div>
 
-<div class="paper-wrap">
+<div class="paper-wrap" id="paper-wrap">
     <div id="cob-document">
         <!-- Header Banner -->
         <div class="cob-banner">
@@ -255,7 +302,7 @@
             <div class="sheet-name">COSTING OPERATION BULLETIN</div>
         </div>
 
-        <!-- Top Metadata & Sketch Grid -->
+        <!-- Top Metadata & Original Photo Grid -->
         <div class="meta-grid">
             <div class="meta-col">
                 <div class="meta-row"><div class="meta-lbl">CUSTOMER :</div><div class="meta-val" id="m-customer">Ann Tylor</div></div>
@@ -279,13 +326,8 @@
 
             <div class="meta-col">
                 <div class="sketch-box">
-                    <div class="sketch-title">Sketch</div>
-                    <svg class="cardigan-svg" viewBox="0 0 120 120">
-                        <path d="M42 18 L60 32 L78 18 L96 26 L112 68 L96 74 L86 44 L86 106 L34 106 L34 44 L24 74 L8 68 L24 26 Z" fill="#f3d58d" stroke="#374151" stroke-width="2"/>
-                        <line x1="60" y1="32" x2="60" y2="106" stroke="#4b5563" stroke-width="1.5"/>
-                        <circle cx="56" cy="52" r="2" fill="#1f2937"/><circle cx="56" cy="66" r="2" fill="#1f2937"/>
-                        <circle cx="56" cy="80" r="2" fill="#1f2937"/><circle cx="56" cy="94" r="2" fill="#1f2937"/>
-                    </svg>
+                    <div class="sketch-title">Original Photo</div>
+                    <img id="style-photo" class="original-photo-img" src="styles/740683.jpg" alt="Style Photo" onerror="this.onerror=null; this.src=DEFAULT_CARDIGAN_PHOTO;">
                 </div>
             </div>
 
@@ -343,21 +385,21 @@
         <table class="op-table" id="op-table">
             <thead>
                 <tr>
-                    <th rowspan="2" style="width:24px;"></th>
-                    <th rowspan="2" style="width:32px;">Op No</th>
-                    <th rowspan="2" style="width:32px;">Sq No</th>
+                    <th rowspan="2" style="width:18px;"></th>
+                    <th rowspan="2" style="width:28px;">Op No</th>
+                    <th rowspan="2" style="width:28px;">Sq No</th>
                     <th rowspan="2">Operation</th>
-                    <th rowspan="2" style="width:52px;">SMV</th>
-                    <th rowspan="2" style="width:68px;">M/C Type</th>
-                    <th rowspan="2" style="width:55px;">Expected Efficiency</th>
-                    <th rowspan="2" style="width:62px;">Expected Target pcs</th>
-                    <th rowspan="2" style="width:55px;">Operation Type</th>
-                    <th rowspan="2" style="width:55px;">CM-Cost Center</th>
+                    <th rowspan="2" style="width:46px;">SMV</th>
+                    <th rowspan="2" style="width:60px;">M/C Type</th>
+                    <th rowspan="2" style="width:48px;">Expected Efficiency</th>
+                    <th rowspan="2" style="width:54px;">Expected Target pcs</th>
+                    <th rowspan="2" style="width:48px;">Operation Type</th>
+                    <th rowspan="2" style="width:48px;">CM-Cost Center</th>
                     <th colspan="2">Manning Level</th>
                 </tr>
                 <tr>
-                    <th style="width:58px;">Calculated</th>
-                    <th style="width:52px;">Actual</th>
+                    <th style="width:50px;">Calculated</th>
+                    <th style="width:46px;">Actual</th>
                 </tr>
             </thead>
             <tbody id="op-tbody"></tbody>
@@ -366,6 +408,19 @@
 </div>
 
 <script>
+    // Fallback original garment photo (SVG data URI) when style photo is not separately uploaded
+    const DEFAULT_CARDIGAN_PHOTO = "data:image/svg+xml;utf8," + encodeURIComponent(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 120">
+            <rect width="140" height="120" fill="#ffffff"/>
+            <path d="M48 16 L70 30 L92 16 L112 24 L130 68 L112 75 L100 44 L100 108 L40 108 L40 44 L28 75 L10 68 L28 24 Z" fill="#f3d58d" stroke="#1f2937" stroke-width="2"/>
+            <line x1="70" y1="30" x2="70" y2="108" stroke="#374151" stroke-width="1.5"/>
+            <circle cx="65" cy="50" r="2.2" fill="#111827"/>
+            <circle cx="65" cy="65" r="2.2" fill="#111827"/>
+            <circle cx="65" cy="80" r="2.2" fill="#111827"/>
+            <circle cx="65" cy="95" r="2.2" fill="#111827"/>
+        </svg>
+    `);
+
     const SAMPLE_OPERATIONS = [
         { sec: "Knitting", type: "sec", title: "Knitting SMV :", smv: "24.70", mc: "Gauge", eff: "95%", target: "2.31", optype: "", cc: "", calc: "30.18", act: "" },
         { sec: "Knitting", op: "1", sq: "", name: "Knitt Back", smv: "5.30", mc: "7 GG", eff: "95%", target: "10.75", optype: "AK", cc: "K", calc: "6.48", act: "6" },
@@ -487,12 +542,23 @@
         tbody.innerHTML = html;
     }
 
-    async function loadStyle() {
+    function updateOriginalPhoto(styleVal) {
+        const imgEl = document.getElementById("style-photo");
+        imgEl.onerror = function() {
+            this.onerror = null;
+            this.src = DEFAULT_CARDIGAN_PHOTO;
+        };
+        imgEl.src = `styles/${encodeURIComponent(styleVal)}.jpg`;
+    }
+
+    async function searchStyle() {
         const styleVal = document.getElementById("styleInput").value.trim();
         const msgBar = document.getElementById("msg-bar");
+        document.getElementById("paper-wrap").style.display = "block";
         if (!styleVal) return;
 
         document.getElementById("m-style").innerText = styleVal;
+        updateOriginalPhoto(styleVal);
 
         const hostParts = window.location.hostname.split('.');
         const pathParts = window.location.pathname.split('/').filter(Boolean);
@@ -509,18 +575,17 @@
                     const ws = wb.Sheets[wb.SheetNames[0]];
                     const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
                     populateFromExcel(rows, styleVal);
-                    msgBar.innerText = `Loaded Excel data for Style: ${styleVal}`;
+                    msgBar.innerText = `Search result for Style: ${styleVal} (Single A4 Page)`;
                     return;
                 }
             } catch (e) {}
         }
 
         renderOperations(SAMPLE_OPERATIONS);
-        msgBar.innerText = `Styled view rendered for Style: ${styleVal}`;
+        msgBar.innerText = `Showing Style: ${styleVal} (Single A4 Page)`;
     }
 
-    function populateFromExcel(rows, styleVal) {
-        // Read header values if present and map rows up to non-empty rows (ignoring empty rows from row 39+)
+    function populateFromExcel(rows) {
         const parsed = [];
         let currentSec = "Knitting";
 
@@ -561,24 +626,41 @@
             });
         });
 
-        if (parsed.length > 0) {
-            renderOperations(parsed);
-        } else {
-            renderOperations(SAMPLE_OPERATIONS);
-        }
+        renderOperations(parsed.length > 0 ? parsed : SAMPLE_OPERATIONS);
     }
 
-    function exportPDF() {
+    function closeBulletin() {
+        document.getElementById("paper-wrap").style.display = "none";
+        document.getElementById("msg-bar").innerText = "Sheet closed. Enter a Style No and click Search to open again.";
+    }
+
+    // Force Single Page A4 PDF Export
+    function exportSinglePageA4PDF() {
         const styleNo = document.getElementById("styleInput").value.trim() || "COB";
         const element = document.getElementById("cob-document");
+
         html2pdf().set({
-            margin: [0.15, 0.15, 0.15, 0.15],
-            filename: `${styleNo}_COB.pdf`,
+            margin: [0.1, 0.1, 0.1, 0.1],
+            filename: `${styleNo}_COB_A4.pdf`,
             image: { type: "jpeg", quality: 0.98 },
-            html2canvas: { scale: 2, useCORS: true, windowWidth: element.scrollWidth },
-            jsPDF: { unit: "in", format: "a4", orientation: "portrait" },
-            pagebreak: { mode: ["avoid-all", "css"] }
-        }).from(element).save();
+            html2canvas: {
+                scale: 2,
+                useCORS: true,
+                scrollY: 0,
+                windowWidth: element.scrollWidth
+            },
+            jsPDF: {
+                unit: "mm",
+                format: "a4",
+                orientation: "portrait"
+            },
+            pagebreak: { mode: ["avoid-all"] }
+        }).from(element).toPdf().get("pdf").then((pdf) => {
+            // Keep strictly 1 page if height slightly overflows
+            while (pdf.internal.getNumberOfPages() > 1) {
+                pdf.deletePage(pdf.internal.getNumberOfPages());
+            }
+        }).save();
     }
 
     renderOperations(SAMPLE_OPERATIONS);
