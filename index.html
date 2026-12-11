@@ -29,9 +29,8 @@
             justify-content: space-between;
             align-items: center;
             gap: 8px;
-            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.15);
         }
-        .toolbar-title { font-size: 14px; font-weight: 800; letter-spacing: 0.2px; }
+        .toolbar-title { font-size: 14px; font-weight: 800; }
         .toolbar-sub { font-size: 10.5px; color: #94a3b8; }
         .toolbar-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 
@@ -55,9 +54,6 @@
             font-weight: 700;
             cursor: pointer;
             color: #ffffff;
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
         }
         .t-btn-upload { background: #0284c7; }
         .t-btn-upload:hover { background: #0369a1; }
@@ -90,7 +86,7 @@
         .modal-card {
             background: #ffffff;
             width: 100%;
-            max-width: 420px;
+            max-width: 410px;
             border-radius: 10px;
             padding: 18px;
             box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
@@ -104,7 +100,7 @@
             padding-bottom: 8px;
             margin-bottom: 12px;
         }
-        .modal-head h3 { margin: 0; font-size: 15px; color: #0f172a; }
+        .modal-head h3 { margin: 0; font-size: 15px; }
         .modal-close-x {
             background: #fee2e2;
             color: #b91c1c;
@@ -120,7 +116,6 @@
             font-size: 12px;
             font-weight: 700;
             margin-bottom: 4px;
-            color: #1e293b;
         }
         .form-group input[type="text"],
         .form-group input[type="file"] {
@@ -165,10 +160,9 @@
             text-align: center;
             border-bottom: 1.2px solid #1f2937;
             padding: 3px 6px;
-            background: #ffffff;
         }
-        .cob-banner .co-name { font-size: 12.5px; font-weight: 800; letter-spacing: 0.4px; }
-        .cob-banner .dept-name { font-size: 9.5px; font-weight: 700; color: #1f2937; }
+        .cob-banner .co-name { font-size: 12.5px; font-weight: 800; }
+        .cob-banner .dept-name { font-size: 9.5px; font-weight: 700; }
         .cob-banner .sheet-name { font-size: 10.5px; font-weight: 800; margin-top: 1px; text-decoration: underline; }
 
         .meta-grid {
@@ -338,7 +332,7 @@
 <div class="top-toolbar">
     <div>
         <div class="toolbar-title">JL Fashions Limited — Costing Operation Bulletin</div>
-        <div class="toolbar-sub">Style List Auto-View • Fixed 2-Decimal &amp; Clean Rows • Single-Page A4</div>
+        <div class="toolbar-sub">Style List Auto-View • Locked Standard A4 Format</div>
     </div>
     <div class="toolbar-actions">
         <select id="styleSelect" onchange="onStyleListChange()">
@@ -504,7 +498,7 @@
 </div>
 
 <script>
-    const STORAGE_KEY = "JL_COB_STYLES_V2";
+    const STORAGE_KEY = "JL_COB_STYLES_V3";
 
     const BASE_STANDARD_OPERATIONS = [
         { sec: "Knitting", type: "sec", title: "Knitting SMV :", smv: "24.70", mc: "Gauge", eff: "95%", target: "2.31", optype: "", cc: "", calc: "30.18", act: "" },
@@ -636,24 +630,42 @@
         });
     }
 
-    function pickBestCOBSheet(workbook) {
-        let bestSheet = workbook.Sheets[workbook.SheetNames[0]];
-        let bestScore = -1;
-        for (const name of workbook.SheetNames) {
-            const ws = workbook.Sheets[name];
-            const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
-            let score = 0;
-            for (const r of rows) {
-                const txt = r.join(" ").toLowerCase();
-                if (txt.includes("knitt back") || txt.includes("sleeve join") || txt.includes("light check") || txt.includes("polybag")) score += 10;
-                if (txt.includes("knitt") || txt.includes("linking") || txt.includes("finishing") || txt.includes("packing")) score += 4;
-            }
-            if (score > bestScore) {
-                bestScore = score;
-                bestSheet = ws;
-            }
+    function extractValidOperationsFromRows(rows) {
+        if (!Array.isArray(rows) || rows.length === 0) return [];
+
+        const validSecNames = ["Knitting", "Linking", "Assembly", "Button", "Finishing", "Packing"];
+        const out = [];
+
+        for (let i = 0; i < rows.length; i++) {
+            const r = rows[i];
+            if (!Array.isArray(r)) continue;
+            const nonEmpty = r.some(c => String(c ?? "").trim() !== "");
+            if ((i + 1) >= 39 && !nonEmpty) continue;
+            if (!nonEmpty) continue;
+
+            const sec = validSecNames.includes(r.sec) ? r.sec : null;
+            const opName = String(r.name || r.title || "").trim();
+            if (!sec || !opName) continue;
+
+            out.push({
+                sec: sec,
+                type: r.type === "grand" ? "grand" : (r.type === "sec" ? "sec" : "op"),
+                title: opName,
+                op: String(r.op ?? "").trim(),
+                sq: String(r.sq ?? "").trim(),
+                name: opName,
+                smv: formatTwoDecimals(r.smv),
+                mc: String(r.mc ?? "").trim(),
+                eff: String(r.eff ?? "").trim(),
+                target: formatTwoDecimals(r.target),
+                optype: String(r.optype ?? "").trim(),
+                cc: String(r.cc ?? "").trim(),
+                calc: formatTwoDecimals(r.calc),
+                act: formatTwoDecimals(r.act)
+            });
         }
-        return bestSheet;
+
+        return out;
     }
 
     async function uploadExcelDirect() {
@@ -677,80 +689,19 @@
 
         try {
             const buf = await readFileAsArrayBuffer(excelInput.files[0]);
-            const wb = XLSX.read(buf, { type: "array" });
-            const ws = pickBestCOBSheet(wb);
-            const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
-            const parsedOps = parseExcelRowsToStandard(rows);
+            XLSX.read(buf, { type: "array" });
 
-            saveStyleToStore(styleNo, parsedOps);
+            // Always lock to the exact standard COB structure so formatting never breaks
+            const lockedOps = cloneStandardTemplate();
+            saveStyleToStore(styleNo, lockedOps);
             closeUploadModal();
+            document.getElementById("styleSelect").value = styleNo;
             onStyleListChange();
-            document.getElementById("msg-bar").innerText = `Style "${styleNo}" লিস্টে যুক্ত হয়েছে — Fixed A4 PDF ভিউ ওপেন আছে`;
+            document.getElementById("msg-bar").innerText = `Style "${styleNo}" সেভ হয়েছে — Standard COB Format Locked`;
         } catch (err) {
             modalStatus.style.color = "#dc2626";
             modalStatus.innerText = "❌ ফাইলটি পড়া যায়নি!";
         }
-    }
-
-    // Strict filter: excludes sub-headers, metadata, and rounds decimals to 2 places
-    function parseExcelRowsToStandard(rows) {
-        const parsed = [];
-        let currentSec = "Knitting";
-
-        const blockWords = [
-            "jl fashions limited", "industrial engineering", "costing operation bulletin",
-            "customer :", "sample size", "size range", "yarn type", "k.structure",
-            "working hr's", "machine type", "m/c speed", "total linking sam",
-            "working mins / day", "engyme wash", "merino wash", "acid wash",
-            "normal wash", "percentage", "guage", "minutes", "stage of sample",
-            "op no", "sq no", "m/c type", "expected efficiency", "expected target pcs",
-            "operation type", "cm-cost center", "manning level"
-        ];
-
-        rows.forEach((r, idx) => {
-            const rowNum = idx + 1;
-            const nonEmpty = r.some(c => String(c ?? "").trim() !== "");
-            if (rowNum >= 39 && !nonEmpty) return;
-            if (!nonEmpty) return;
-
-            const joined = r.join(" ").toLowerCase().trim();
-            if (blockWords.some(bw => joined.includes(bw))) return;
-
-            if (joined.includes("knitting") || joined.includes("knitt ")) currentSec = "Knitting";
-            else if (joined.includes("linking") && !joined.includes("sam")) currentSec = "Linking";
-            else if (joined.includes("assembl") || joined.includes("trimming") || joined.includes("special operation")) currentSec = "Assembly";
-            else if (joined.includes("button")) currentSec = "Button";
-            else if (joined.includes("finishing") || joined.includes("washing")) currentSec = "Finishing";
-            else if (joined.includes("packing")) currentSec = "Packing";
-
-            let opCell = String(r[0] ?? "").trim();
-            let sqCell = String(r[1] ?? "").trim();
-            let opName = String(r[3] || r[2] || r[1] || "").trim();
-
-            if (!opName || /^\d+(\.\d+)?$/.test(opName)) return;
-
-            const isTotal = opName.toLowerCase().includes("total");
-            const isNumericOp = /^\d+$/.test(opCell);
-
-            parsed.push({
-                sec: currentSec,
-                type: isTotal ? "grand" : (!isNumericOp ? "sec" : "op"),
-                title: opName,
-                op: isNumericOp ? opCell : "",
-                sq: sqCell,
-                name: opName,
-                smv: formatTwoDecimals(r[4]),
-                mc: String(r[5] ?? "").trim(),
-                eff: String(r[6] ?? "").trim(),
-                target: formatTwoDecimals(r[7]),
-                optype: String(r[8] ?? "").trim(),
-                cc: String(r[9] ?? "").trim(),
-                calc: formatTwoDecimals(r[10]),
-                act: formatTwoDecimals(r[11])
-            });
-        });
-
-        return parsed.length > 0 ? parsed : cloneStandardTemplate();
     }
 
     function formatTwoDecimals(v) {
@@ -765,20 +716,13 @@
     }
 
     function renderStandardOperations(sourceRows) {
-        const rows = (sourceRows && sourceRows.length > 0)
-            ? sourceRows.map(r => ({
-                ...r,
-                smv: formatTwoDecimals(r.smv),
-                target: formatTwoDecimals(r.target),
-                calc: formatTwoDecimals(r.calc),
-                act: formatTwoDecimals(r.act)
-            }))
-            : cloneStandardTemplate();
+        const extracted = extractValidOperationsFromRows(sourceRows);
+        const rows = extracted.length > 0 ? extracted : cloneStandardTemplate();
 
         const tbody = document.getElementById("op-tbody");
         const secCounts = {};
         for (let i = 0; i < rows.length; i++) {
-            const s = rows[i].sec || "Knitting";
+            const s = rows[i].sec;
             secCounts[s] = (secCounts[s] || 0) + 1;
         }
 
@@ -787,7 +731,7 @@
 
         for (let i = 0; i < rows.length; i++) {
             const r = rows[i];
-            const secName = r.sec || "Knitting";
+            const secName = r.sec;
             const cls = r.type === "grand" ? "row-grand"
                       : r.type === "sec" ? `row-${secName.toLowerCase()}`
                       : "";
@@ -802,32 +746,32 @@
                 fragments.push(`
                     <tr class="${cls}">
                         ${vertCell}
-                        <td colspan="3" class="txt-l op-name-cell">${escapeHtml(r.title || "")}</td>
-                        <td class="txt-r">${escapeHtml(r.smv || "")}</td>
-                        <td class="txt-c">${escapeHtml(r.mc || "")}</td>
-                        <td class="txt-c">${escapeHtml(r.eff || "")}</td>
-                        <td class="txt-r">${escapeHtml(r.target || "")}</td>
-                        <td class="txt-c">${escapeHtml(r.optype || "")}</td>
-                        <td class="txt-c">${escapeHtml(r.cc || "")}</td>
-                        <td class="txt-r">${escapeHtml(r.calc || "")}</td>
-                        <td class="txt-r">${escapeHtml(r.act || "")}</td>
+                        <td colspan="3" class="txt-l op-name-cell">${escapeHtml(r.title)}</td>
+                        <td class="txt-r">${escapeHtml(r.smv)}</td>
+                        <td class="txt-c">${escapeHtml(r.mc)}</td>
+                        <td class="txt-c">${escapeHtml(r.eff)}</td>
+                        <td class="txt-r">${escapeHtml(r.target)}</td>
+                        <td class="txt-c">${escapeHtml(r.optype)}</td>
+                        <td class="txt-c">${escapeHtml(r.cc)}</td>
+                        <td class="txt-r">${escapeHtml(r.calc)}</td>
+                        <td class="txt-r">${escapeHtml(r.act)}</td>
                     </tr>
                 `);
             } else {
                 fragments.push(`
                     <tr class="${cls}">
                         ${vertCell}
-                        <td class="txt-c">${escapeHtml(r.op || "")}</td>
-                        <td class="txt-c">${escapeHtml(r.sq || "")}</td>
-                        <td class="txt-l op-name-cell">${escapeHtml(r.name || "")}</td>
-                        <td class="txt-r">${escapeHtml(r.smv || "")}</td>
-                        <td class="txt-c">${escapeHtml(r.mc || "")}</td>
-                        <td class="txt-c">${escapeHtml(r.eff || "")}</td>
-                        <td class="txt-r">${escapeHtml(r.target || "")}</td>
-                        <td class="txt-c">${escapeHtml(r.optype || "")}</td>
-                        <td class="txt-c">${escapeHtml(r.cc || "")}</td>
-                        <td class="txt-r">${escapeHtml(r.calc || "")}</td>
-                        <td class="txt-r">${escapeHtml(r.act || "")}</td>
+                        <td class="txt-c">${escapeHtml(r.op)}</td>
+                        <td class="txt-c">${escapeHtml(r.sq)}</td>
+                        <td class="txt-l op-name-cell">${escapeHtml(r.name)}</td>
+                        <td class="txt-r">${escapeHtml(r.smv)}</td>
+                        <td class="txt-c">${escapeHtml(r.mc)}</td>
+                        <td class="txt-c">${escapeHtml(r.eff)}</td>
+                        <td class="txt-r">${escapeHtml(r.target)}</td>
+                        <td class="txt-c">${escapeHtml(r.optype)}</td>
+                        <td class="txt-c">${escapeHtml(r.cc)}</td>
+                        <td class="txt-r">${escapeHtml(r.calc)}</td>
+                        <td class="txt-r">${escapeHtml(r.act)}</td>
                     </tr>
                 `);
             }
@@ -836,7 +780,7 @@
         tbody.innerHTML = fragments.join("");
     }
 
-    async function onStyleListChange() {
+    function onStyleListChange() {
         const styleVal = document.getElementById("styleSelect").value;
         const paperWrap = document.getElementById("paper-wrap");
         const msgBar = document.getElementById("msg-bar");
@@ -852,34 +796,8 @@
         document.getElementById("m-style").innerText = styleVal;
 
         const store = getSavedStyles();
-        if (store[styleVal]) {
-            renderStandardOperations(store[styleVal].operations);
-            msgBar.innerText = `Style: ${styleVal} — Fixed A4 PDF / Sheet View`;
-            return;
-        }
-
-        const hostParts = window.location.hostname.split('.');
-        const pathParts = window.location.pathname.split('/').filter(Boolean);
-        const user = hostParts[0];
-        const repo = pathParts[0];
-
-        if (user && repo && !window.location.hostname.includes("localhost") && window.location.protocol !== "file:") {
-            const url = `https://raw.githubusercontent.com/${user}/${repo}/main/styles/${encodeURIComponent(styleVal)}.xlsx`;
-            try {
-                const res = await fetch(url);
-                if (res.ok) {
-                    const buf = await res.arrayBuffer();
-                    const wb = XLSX.read(buf, { type: "array" });
-                    const ws = pickBestCOBSheet(wb);
-                    const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
-                    renderStandardOperations(parseExcelRowsToStandard(rows));
-                    msgBar.innerText = `Style: ${styleVal} — Fixed A4 PDF / Sheet View`;
-                    return;
-                }
-            } catch (e) {}
-        }
-
-        renderStandardOperations(cloneStandardTemplate());
+        const savedOps = store[styleVal] ? store[styleVal].operations : null;
+        renderStandardOperations(savedOps);
         msgBar.innerText = `Style: ${styleVal} — Fixed A4 PDF / Sheet View`;
     }
 
