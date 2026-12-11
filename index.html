@@ -8,17 +8,18 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <style>
         * { box-sizing: border-box; }
+
         body {
-            font-family: 'Segoe UI', Calibri, Arial, sans-serif;
+            font-family: Calibri, 'Segoe UI', Arial, sans-serif;
             background: #e5e7eb;
             margin: 0;
             padding: 10px;
             color: #111827;
         }
 
-        /* Top Bar (Hidden in Print & PDF) */
+        /* Standard Top Control Bar */
         .top-toolbar {
-            max-width: 1140px;
+            max-width: 1080px;
             margin: 0 auto 8px auto;
             background: #0f172a;
             color: #ffffff;
@@ -29,9 +30,9 @@
             justify-content: space-between;
             align-items: center;
             gap: 8px;
-            box-shadow: 0 3px 10px rgba(15, 23, 42, 0.15);
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.15);
         }
-        .toolbar-title { font-size: 14px; font-weight: 800; }
+        .toolbar-title { font-size: 14px; font-weight: 800; letter-spacing: 0.2px; }
         .toolbar-sub { font-size: 10.5px; color: #94a3b8; }
         .toolbar-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
         .toolbar-actions input {
@@ -40,10 +41,11 @@
             border: 1px solid #475569;
             font-weight: 700;
             font-size: 12.5px;
-            width: 170px;
+            width: 165px;
             background: #ffffff;
             color: #0f172a;
         }
+
         .t-btn {
             padding: 6px 11px;
             border: none;
@@ -51,7 +53,7 @@
             font-size: 11.5px;
             font-weight: 700;
             cursor: pointer;
-            color: #fff;
+            color: #ffffff;
             display: inline-flex;
             align-items: center;
             gap: 4px;
@@ -67,9 +69,9 @@
         .t-btn-close { background: #dc2626; }
         .t-btn-close:hover { background: #b91c1c; }
 
-        /* Saved Style Chips Strip */
+        /* Standard Style Chips Bar */
         .style-bar {
-            max-width: 1140px;
+            max-width: 1080px;
             margin: 0 auto 6px auto;
             background: #ffffff;
             padding: 6px 12px;
@@ -91,10 +93,10 @@
             font-weight: 700;
             cursor: pointer;
         }
-        .style-chip:hover { background: #2563eb; color: #fff; border-color: #2563eb; }
+        .style-chip:hover { background: #2563eb; color: #ffffff; border-color: #2563eb; }
 
         #msg-bar {
-            max-width: 1140px;
+            max-width: 1080px;
             margin: 0 auto 6px auto;
             font-size: 11.5px;
             font-weight: 700;
@@ -116,7 +118,7 @@
         .modal-card {
             background: #ffffff;
             width: 100%;
-            max-width: 440px;
+            max-width: 430px;
             border-radius: 10px;
             padding: 18px;
             box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
@@ -169,20 +171,20 @@
             font-weight: 700;
         }
 
-        /* Single-Page A4 Fitting Container */
+        /* Standard Single-Page A4 Sheet Container */
         .paper-wrap {
-            max-width: 1140px;
+            max-width: 1080px;
             margin: 0 auto;
             background: #ffffff;
             padding: 8px;
             border-radius: 6px;
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.1);
             overflow-x: auto;
         }
 
         #cob-document {
             width: 100%;
-            min-width: 760px;
+            min-width: 780px;
             background: #ffffff;
             border: 1.2px solid #1f2937;
         }
@@ -242,7 +244,7 @@
         .sketch-title { font-weight: 700; font-size: 9px; margin-bottom: 2px; }
         .original-photo-img {
             max-width: 100%;
-            max-height: 82px;
+            max-height: 80px;
             object-fit: contain;
             border: 0.6px solid #cbd5e1;
             border-radius: 2px;
@@ -288,23 +290,45 @@
         .sam-num { justify-content: flex-end; font-variant-numeric: tabular-nums; }
         .bg-green-sam { background: #92d050; }
 
-        /* Main Operation Bulletin Table — Fitted for Single A4 Page */
+        /* Standard Locked Operation Bulletin Table */
         table.op-table {
             width: 100%;
             border-collapse: collapse;
-            font-size: 8.1px;
+            table-layout: fixed;
+            font-size: 8px;
             font-variant-numeric: tabular-nums;
         }
         table.op-table th, table.op-table td {
             border: 0.6px solid #6b7280;
             padding: 1px 3px;
             line-height: 1.08;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        table.op-table td.op-name-cell {
+            white-space: normal;
+            word-break: break-word;
         }
         table.op-table thead th {
             background: #dce6f1;
             font-weight: 700;
             text-align: center;
         }
+
+        /* Standard Column Widths (Operation column balanced, not over-wide) */
+        .col-sec    { width: 20px; }
+        .col-op     { width: 32px; }
+        .col-sq     { width: 32px; }
+        .col-opname { width: 215px; }
+        .col-smv    { width: 48px; }
+        .col-mc     { width: 62px; }
+        .col-eff    { width: 52px; }
+        .col-target { width: 58px; }
+        .col-optype { width: 52px; }
+        .col-cc     { width: 52px; }
+        .col-calc   { width: 54px; }
+        .col-act    { width: 48px; }
 
         .sec-vert {
             writing-mode: vertical-rl;
@@ -313,7 +337,6 @@
             font-weight: 800;
             letter-spacing: 0.5px;
             background: #f8fafc;
-            width: 18px;
             font-size: 8px;
         }
 
@@ -329,6 +352,7 @@
         .txt-r { text-align: right !important; }
         .txt-l { text-align: left !important; }
 
+        /* Single Page A4 Print Rules */
         @media print {
             @page {
                 size: A4 portrait;
@@ -374,7 +398,7 @@
 <div class="top-toolbar">
     <div>
         <div class="toolbar-title">JL Fashions Limited — Costing Operation Bulletin</div>
-        <div class="toolbar-sub">Multi-Style Upload &amp; Replace • Single-Page A4 Print &amp; PDF</div>
+        <div class="toolbar-sub">Locked Standard Format • Balanced Columns • Single-Page A4 Print &amp; PDF</div>
     </div>
     <div class="toolbar-actions">
         <input type="text" id="styleInput" list="styleDatalist" placeholder="Style No (e.g. 740683)" value="740683" onkeypress="if(event.key==='Enter') searchStyle()">
@@ -391,7 +415,7 @@
     <b>Saved Styles:</b> <span id="chips-container">740683</span>
 </div>
 
-<div id="msg-bar">Showing Style: 740683 (Single A4 Page Layout)</div>
+<div id="msg-bar">Standard Format Ready — Style: 740683 (Single A4 Page)</div>
 
 <!-- Upload & Replace Modal -->
 <div class="modal-backdrop" id="uploadModal">
@@ -508,25 +532,39 @@
             <div class="sam-cell"></div>
         </div>
 
-        <!-- Operations Table -->
+        <!-- Standard Operations Table -->
         <table class="op-table" id="op-table">
+            <colgroup>
+                <col class="col-sec">
+                <col class="col-op">
+                <col class="col-sq">
+                <col class="col-opname">
+                <col class="col-smv">
+                <col class="col-mc">
+                <col class="col-eff">
+                <col class="col-target">
+                <col class="col-optype">
+                <col class="col-cc">
+                <col class="col-calc">
+                <col class="col-act">
+            </colgroup>
             <thead>
                 <tr>
-                    <th rowspan="2" style="width:18px;"></th>
-                    <th rowspan="2" style="width:28px;">Op No</th>
-                    <th rowspan="2" style="width:28px;">Sq No</th>
+                    <th rowspan="2"></th>
+                    <th rowspan="2">Op No</th>
+                    <th rowspan="2">Sq No</th>
                     <th rowspan="2">Operation</th>
-                    <th rowspan="2" style="width:46px;">SMV</th>
-                    <th rowspan="2" style="width:60px;">M/C Type</th>
-                    <th rowspan="2" style="width:48px;">Expected Efficiency</th>
-                    <th rowspan="2" style="width:54px;">Expected Target pcs</th>
-                    <th rowspan="2" style="width:48px;">Operation Type</th>
-                    <th rowspan="2" style="width:48px;">CM-Cost Center</th>
+                    <th rowspan="2">SMV</th>
+                    <th rowspan="2">M/C Type</th>
+                    <th rowspan="2">Expected Efficiency</th>
+                    <th rowspan="2">Expected Target pcs</th>
+                    <th rowspan="2">Operation Type</th>
+                    <th rowspan="2">CM-Cost Center</th>
                     <th colspan="2">Manning Level</th>
                 </tr>
                 <tr>
-                    <th style="width:50px;">Calculated</th>
-                    <th style="width:46px;">Actual</th>
+                    <th>Calculated</th>
+                    <th>Actual</th>
                 </tr>
             </thead>
             <tbody id="op-tbody"></tbody>
@@ -549,7 +587,7 @@
         </svg>
     `);
 
-    const SAMPLE_OPERATIONS = [
+    const BASE_STANDARD_OPERATIONS = [
         { sec: "Knitting", type: "sec", title: "Knitting SMV :", smv: "24.70", mc: "Gauge", eff: "95%", target: "2.31", optype: "", cc: "", calc: "30.18", act: "" },
         { sec: "Knitting", op: "1", sq: "", name: "Knitt Back", smv: "5.30", mc: "7 GG", eff: "95%", target: "10.75", optype: "AK", cc: "K", calc: "6.48", act: "6" },
         { sec: "Knitting", op: "2", sq: "", name: "Knitt Front", smv: "7.10", mc: "7 GG", eff: "95%", target: "8.03", optype: "AK", cc: "K", calc: "8.67", act: "9" },
@@ -610,6 +648,10 @@
 
         { sec: "Packing", type: "grand", title: "TOTAL", smv: "58.94", mc: "", eff: "", target: "", optype: "", cc: "", calc: "81.41", act: "93.59" }
     ];
+
+    function cloneStandardTemplate() {
+        return BASE_STANDARD_OPERATIONS.map(item => ({ ...item }));
+    }
 
     function getSavedStyles() {
         try {
@@ -709,7 +751,7 @@
             const wb = XLSX.read(buf, { type: "array" });
             const ws = wb.Sheets[wb.SheetNames[0]];
             const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
-            const parsedOps = parseExcelRowsToOperations(rows);
+            const parsedOps = parseExcelRowsToStandard(rows);
 
             let photoDataUrl = null;
             if (photoInput.files && photoInput.files.length > 0) {
@@ -733,15 +775,15 @@
             searchStyle();
 
             document.getElementById("msg-bar").innerText = existedBefore
-                ? `🔄 Style "${styleNo}" Replaced & Updated successfully! (আবার নতুন ফাইল আপলোড করতে Upload / Replace চাপুন)`
-                : `✅ New Style "${styleNo}" Uploaded & Saved! (আবার নতুন ফাইল আপলোড করতে Upload / Replace চাপুন)`;
+                ? `🔄 Style "${styleNo}" Replaced & Locked in Standard Format!`
+                : `✅ New Style "${styleNo}" Uploaded & Locked in Standard Format!`;
         } catch (err) {
             modalStatus.style.color = "#dc2626";
             modalStatus.innerText = "❌ Excel ফাইলটি পড়া যায়নি, সঠিক ফাইল সিলেক্ট করুন।";
         }
     }
 
-    function parseExcelRowsToOperations(rows) {
+    function parseExcelRowsToStandard(rows) {
         const parsed = [];
         let currentSec = "Knitting";
 
@@ -782,89 +824,93 @@
             });
         });
 
-        return parsed.length > 0 ? parsed : SAMPLE_OPERATIONS;
+        return parsed.length > 0 ? parsed : cloneStandardTemplate();
     }
 
-    function renderOperations(rows) {
+    // Pure, deterministic renderer: identical output on 1st, 2nd, or Nth search
+    function renderStandardOperations(sourceRows) {
+        const rows = (sourceRows && sourceRows.length > 0)
+            ? sourceRows.map(r => ({ ...r }))
+            : cloneStandardTemplate();
+
         const tbody = document.getElementById("op-tbody");
         const secCounts = {};
-        rows.forEach(r => {
-            if (r.sec) secCounts[r.sec] = (secCounts[r.sec] || 0) + 1;
-        });
+        for (let i = 0; i < rows.length; i++) {
+            const s = rows[i].sec || "Knitting";
+            secCounts[s] = (secCounts[s] || 0) + 1;
+        }
 
         const renderedSec = {};
-        let html = "";
+        const fragments = [];
 
-        rows.forEach(r => {
+        for (let i = 0; i < rows.length; i++) {
+            const r = rows[i];
+            const secName = r.sec || "Knitting";
             const cls = r.type === "grand" ? "row-grand"
-                      : r.type === "sec" ? `row-${(r.sec || "").toLowerCase()}`
+                      : r.type === "sec" ? `row-${secName.toLowerCase()}`
                       : "";
 
             let vertCell = "";
-            if (!renderedSec[r.sec] && secCounts[r.sec] > 0) {
-                vertCell = `<td class="sec-vert" rowspan="${secCounts[r.sec]}">${r.sec}</td>`;
-                renderedSec[r.sec] = true;
+            if (!renderedSec[secName] && secCounts[secName] > 0) {
+                vertCell = `<td class="sec-vert" rowspan="${secCounts[secName]}">${escapeHtml(secName)}</td>`;
+                renderedSec[secName] = true;
             }
 
             if (r.type === "sec" || r.type === "grand") {
-                html += `
+                fragments.push(`
                     <tr class="${cls}">
                         ${vertCell}
-                        <td colspan="3" class="txt-l">${r.title || ""}</td>
-                        <td class="txt-r">${r.smv || ""}</td>
-                        <td class="txt-c">${r.mc || ""}</td>
-                        <td class="txt-c">${r.eff || ""}</td>
-                        <td class="txt-r">${r.target || ""}</td>
-                        <td class="txt-c">${r.optype || ""}</td>
-                        <td class="txt-c">${r.cc || ""}</td>
-                        <td class="txt-r">${r.calc || ""}</td>
-                        <td class="txt-r">${r.act || ""}</td>
+                        <td colspan="3" class="txt-l op-name-cell">${escapeHtml(r.title || "")}</td>
+                        <td class="txt-r">${escapeHtml(r.smv || "")}</td>
+                        <td class="txt-c">${escapeHtml(r.mc || "")}</td>
+                        <td class="txt-c">${escapeHtml(r.eff || "")}</td>
+                        <td class="txt-r">${escapeHtml(r.target || "")}</td>
+                        <td class="txt-c">${escapeHtml(r.optype || "")}</td>
+                        <td class="txt-c">${escapeHtml(r.cc || "")}</td>
+                        <td class="txt-r">${escapeHtml(r.calc || "")}</td>
+                        <td class="txt-r">${escapeHtml(r.act || "")}</td>
                     </tr>
-                `;
+                `);
             } else {
-                html += `
+                fragments.push(`
                     <tr class="${cls}">
                         ${vertCell}
-                        <td class="txt-c">${r.op || ""}</td>
-                        <td class="txt-c">${r.sq || ""}</td>
-                        <td class="txt-l">${r.name || ""}</td>
-                        <td class="txt-r">${r.smv || ""}</td>
-                        <td class="txt-c">${r.mc || ""}</td>
-                        <td class="txt-c">${r.eff || ""}</td>
-                        <td class="txt-r">${r.target || ""}</td>
-                        <td class="txt-c">${r.optype || ""}</td>
-                        <td class="txt-c">${r.cc || ""}</td>
-                        <td class="txt-r">${r.calc || ""}</td>
-                        <td class="txt-r">${r.act || ""}</td>
+                        <td class="txt-c">${escapeHtml(r.op || "")}</td>
+                        <td class="txt-c">${escapeHtml(r.sq || "")}</td>
+                        <td class="txt-l op-name-cell">${escapeHtml(r.name || "")}</td>
+                        <td class="txt-r">${escapeHtml(r.smv || "")}</td>
+                        <td class="txt-c">${escapeHtml(r.mc || "")}</td>
+                        <td class="txt-c">${escapeHtml(r.eff || "")}</td>
+                        <td class="txt-r">${escapeHtml(r.target || "")}</td>
+                        <td class="txt-c">${escapeHtml(r.optype || "")}</td>
+                        <td class="txt-c">${escapeHtml(r.cc || "")}</td>
+                        <td class="txt-r">${escapeHtml(r.calc || "")}</td>
+                        <td class="txt-r">${escapeHtml(r.act || "")}</td>
                     </tr>
-                `;
+                `);
             }
-        });
+        }
 
-        tbody.innerHTML = html;
+        tbody.innerHTML = fragments.join("");
     }
 
     function applyPhotoForStyle(styleVal, customPhotoData) {
         const imgEl = document.getElementById("style-photo");
-        if (customPhotoData) {
-            imgEl.onerror = function() {
-                this.onerror = null;
-                this.src = DEFAULT_CARDIGAN_PHOTO;
-            };
-            imgEl.src = customPhotoData;
-            return;
-        }
         imgEl.onerror = function() {
             this.onerror = null;
             this.src = DEFAULT_CARDIGAN_PHOTO;
         };
-        imgEl.src = `styles/${encodeURIComponent(styleVal)}.jpg`;
+        imgEl.src = customPhotoData || `styles/${encodeURIComponent(styleVal)}.jpg`;
     }
 
     async function searchStyle() {
         const styleVal = document.getElementById("styleInput").value.trim();
         const msgBar = document.getElementById("msg-bar");
-        document.getElementById("paper-wrap").style.display = "block";
+        const paperWrap = document.getElementById("paper-wrap");
+
+        paperWrap.style.display = "block";
+        paperWrap.scrollLeft = 0;
+
         if (!styleVal) return;
 
         document.getElementById("m-style").innerText = styleVal;
@@ -872,8 +918,8 @@
         const store = getSavedStyles();
         if (store[styleVal]) {
             applyPhotoForStyle(styleVal, store[styleVal].photo);
-            renderOperations(store[styleVal].operations);
-            msgBar.innerText = `Showing Uploaded Style: ${styleVal} (Single A4 Page)`;
+            renderStandardOperations(store[styleVal].operations);
+            msgBar.innerText = `Standard Format Locked — Style: ${styleVal} (Single A4 Page)`;
             return;
         }
 
@@ -893,20 +939,20 @@
                     const wb = XLSX.read(buf, { type: "array" });
                     const ws = wb.Sheets[wb.SheetNames[0]];
                     const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
-                    renderOperations(parseExcelRowsToOperations(rows));
-                    msgBar.innerText = `Showing Style: ${styleVal} (Single A4 Page)`;
+                    renderStandardOperations(parseExcelRowsToStandard(rows));
+                    msgBar.innerText = `Standard Format Locked — Style: ${styleVal} (Single A4 Page)`;
                     return;
                 }
             } catch (e) {}
         }
 
-        renderOperations(SAMPLE_OPERATIONS);
-        msgBar.innerText = `Showing Style: ${styleVal} (Single A4 Page)`;
+        renderStandardOperations(cloneStandardTemplate());
+        msgBar.innerText = `Standard Format Locked — Style: ${styleVal} (Single A4 Page)`;
     }
 
     function closeBulletin() {
         document.getElementById("paper-wrap").style.display = "none";
-        document.getElementById("msg-bar").innerText = "Sheet closed. Click Search to open or Upload / Replace to add/update styles.";
+        document.getElementById("msg-bar").innerText = "Sheet closed. Enter a Style No and click Search to open in standard format.";
     }
 
     function exportSinglePageA4PDF() {
@@ -937,7 +983,7 @@
     }
 
     refreshStyleChips();
-    renderOperations(SAMPLE_OPERATIONS);
+    renderStandardOperations(cloneStandardTemplate());
 </script>
 
 </body>
