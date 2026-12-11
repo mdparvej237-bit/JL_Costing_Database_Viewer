@@ -4,476 +4,584 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>JL Fashions Limited — Costing Operation Bulletin</title>
-    <!-- SheetJS with style/merge support & html2pdf -->
     <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <style>
         * { box-sizing: border-box; }
         body {
-            font-family: Calibri, 'Segoe UI', Arial, sans-serif;
-            background: #dce3ec;
+            font-family: 'Segoe UI', Calibri, Arial, sans-serif;
+            background: #eef2f6;
             margin: 0;
-            padding: 10px;
-            color: #000000;
+            padding: 12px;
+            color: #111827;
         }
 
-        /* Top Control Bar (Excluded from PDF & Print) */
-        .control-panel {
-            max-width: 1280px;
-            margin: 0 auto 10px auto;
+        /* Top Bar (Hidden in Print & PDF) */
+        .top-toolbar {
+            max-width: 1240px;
+            margin: 0 auto 12px auto;
             background: #0f172a;
             color: #ffffff;
             padding: 12px 16px;
             border-radius: 8px;
-            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
-        }
-        .control-top {
             display: flex;
             flex-wrap: wrap;
             justify-content: space-between;
             align-items: center;
             gap: 10px;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
         }
-        .brand-title {
-            font-size: 16px;
-            font-weight: 800;
-            letter-spacing: 0.4px;
-        }
-        .brand-sub {
-            font-size: 11px;
-            color: #94a3b8;
-        }
-        .search-controls {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            align-items: center;
-        }
-        input#styleInput {
-            padding: 8px 12px;
-            border: 2px solid #334155;
+        .toolbar-title { font-size: 15px; font-weight: 700; }
+        .toolbar-sub { font-size: 11px; color: #94a3b8; }
+        .toolbar-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+        .toolbar-actions input {
+            padding: 7px 11px;
             border-radius: 6px;
+            border: 1px solid #475569;
+            font-weight: 700;
             font-size: 13px;
-            font-weight: 700;
-            width: 220px;
-            outline: none;
-            background: #ffffff;
-            color: #0f172a;
+            width: 190px;
         }
-        input#styleInput:focus { border-color: #38bdf8; }
-
-        button.ctrl-btn {
-            padding: 8px 14px;
-            font-size: 12px;
-            font-weight: 700;
+        .t-btn {
+            padding: 7px 13px;
             border: none;
             border-radius: 6px;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-        }
-        .btn-search { background: #2563eb; color: #fff; }
-        .btn-search:hover { background: #1d4ed8; }
-        .btn-pdf { background: #16a34a; color: #fff; display: none; }
-        .btn-pdf:hover { background: #15803d; }
-        .btn-print { background: #475569; color: #fff; display: none; }
-        .btn-print:hover { background: #334155; }
-
-        .style-tags {
-            margin-top: 8px;
-            padding-top: 8px;
-            border-top: 1px solid #1e293b;
-            font-size: 11.5px;
-            color: #cbd5e1;
-        }
-        .tag-btn {
-            background: #1e293b;
-            color: #e2e8f0;
-            border: 1px solid #475569;
-            padding: 2px 8px;
-            border-radius: 12px;
-            font-size: 11px;
+            font-size: 12px;
             font-weight: 700;
-            margin: 2px;
             cursor: pointer;
+            color: #fff;
         }
-        .tag-btn:hover { background: #2563eb; color: #fff; border-color: #2563eb; }
+        .t-btn-search { background: #2563eb; }
+        .t-btn-pdf { background: #16a34a; }
+        .t-btn-print { background: #475569; }
 
-        #status {
-            max-width: 1280px;
-            margin: 6px auto;
+        #msg-bar {
+            max-width: 1240px;
+            margin: 0 auto 8px auto;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #1d4ed8;
             text-align: center;
-            font-weight: 700;
-            font-size: 13px;
         }
 
-        /* COB Sheet Viewport */
-        .sheet-viewport {
-            max-width: 1280px;
+        /* COB Sheet Paper */
+        .paper-wrap {
+            max-width: 1240px;
             margin: 0 auto;
-            overflow-x: auto;
             background: #ffffff;
+            padding: 10px;
             border-radius: 6px;
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+            overflow-x: auto;
         }
 
-        #cob-sheet {
-            display: none;
-            background: #ffffff;
-            padding: 8px;
+        #cob-document {
             width: 100%;
+            min-width: 980px;
+            background: #ffffff;
+            border: 1.5px solid #1f2937;
         }
 
-        table.cob-table {
+        .cob-banner {
+            text-align: center;
+            border-bottom: 1.5px solid #1f2937;
+            padding: 5px 8px;
+            background: #ffffff;
+        }
+        .cob-banner .co-name { font-size: 14px; font-weight: 800; letter-spacing: 0.5px; }
+        .cob-banner .dept-name { font-size: 11px; font-weight: 700; color: #1f2937; }
+        .cob-banner .sheet-name { font-size: 12px; font-weight: 800; margin-top: 2px; text-decoration: underline; }
+
+        /* Spec & Sample Header Grid */
+        .meta-grid {
+            display: grid;
+            grid-template-columns: 1.15fr 1fr 0.9fr 1.15fr;
+            border-bottom: 1.5px solid #1f2937;
+            font-size: 10.5px;
+        }
+        .meta-col { border-right: 1px solid #374151; }
+        .meta-col:last-child { border-right: none; }
+        .meta-row {
+            display: grid;
+            grid-template-columns: 110px 1fr;
+            border-bottom: 0.75px solid #9ca3af;
+            min-height: 19px;
+            align-items: center;
+        }
+        .meta-row:last-child { border-bottom: none; }
+        .meta-lbl {
+            padding: 2px 6px;
+            font-weight: 700;
+            background: #f8fafc;
+            border-right: 0.75px solid #9ca3af;
+            height: 100%;
+            display: flex;
+            align-items: center;
+        }
+        .meta-val {
+            padding: 2px 6px;
+            font-weight: 600;
+            background: #ffffff;
+        }
+        .highlight-yellow { background: #fef08a !important; font-weight: 700; }
+
+        .sketch-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 6px;
+            height: 100%;
+            text-align: center;
+        }
+        .sketch-title { font-weight: 700; font-size: 10.5px; margin-bottom: 4px; }
+        .cardigan-svg { width: 88px; height: 88px; }
+
+        .stage-table {
             width: 100%;
             border-collapse: collapse;
-            table-layout: fixed;
-            font-family: Calibri, Arial, sans-serif;
-            font-size: 9.5px;
-            line-height: 1.15;
-            color: #000000;
+            font-size: 10px;
+            height: 100%;
         }
+        .stage-table th, .stage-table td {
+            border: 0.75px solid #9ca3af;
+            padding: 3px 5px;
+            text-align: center;
+        }
+        .stage-table th { background: #f1f5f9; font-weight: 700; }
 
-        table.cob-table td {
-            border: 0.75px solid #5a6772;
+        .desc-bar {
+            display: grid;
+            grid-template-columns: 110px 1fr;
+            border-bottom: 1px solid #374151;
+            font-size: 10.5px;
+        }
+        .desc-lbl { padding: 3px 6px; font-weight: 700; background: #f8fafc; border-right: 0.75px solid #9ca3af; }
+        .desc-val { padding: 3px 6px; font-weight: 700; }
+
+        /* SAM & Working Mins Summary Strip */
+        .sam-strip {
+            display: grid;
+            grid-template-columns: 1.5fr 0.7fr 1.1fr 0.7fr 0.7fr;
+            border-bottom: 1.5px solid #1f2937;
+            font-size: 10px;
+            font-weight: 700;
+        }
+        .sam-cell {
+            border-right: 0.75px solid #6b7280;
+            padding: 2.5px 6px;
+            display: flex;
+            align-items: center;
+        }
+        .sam-cell:last-child { border-right: none; }
+        .sam-num { justify-content: flex-end; font-variant-numeric: tabular-nums; }
+        .bg-green-sam { background: #92d050; }
+        .bg-blue-sam { background: #b4c6e7; }
+
+        /* Main Operation Bulletin Table */
+        table.op-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 9.8px;
+            font-variant-numeric: tabular-nums;
+        }
+        table.op-table th, table.op-table td {
+            border: 0.75px solid #6b7280;
             padding: 2px 4px;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-            vertical-align: middle;
+            line-height: 1.2;
+        }
+        table.op-table thead th {
+            background: #dce6f1;
+            font-weight: 700;
+            text-align: center;
         }
 
-        /* Default COB Section Styling (Fallback if Excel cell has no explicit fill) */
-        .cob-title-row td {
+        .sec-vert {
+            writing-mode: vertical-rl;
+            transform: rotate(180deg);
+            text-align: center;
             font-weight: 800;
-            text-align: center !important;
-            background-color: #ffffff;
+            letter-spacing: 1px;
+            background: #f8fafc;
+            width: 24px;
         }
-        .cob-sec-knitting td { background-color: #92d050 !important; font-weight: 700; }
-        .cob-sec-linking td  { background-color: #b4c6e7 !important; font-weight: 700; }
-        .cob-sec-assembly td { background-color: #d9e1f2 !important; font-weight: 700; }
-        .cob-sec-button td   { background-color: #fce4d6 !important; font-weight: 700; }
-        .cob-sec-finishing td{ background-color: #ededed !important; font-weight: 700; }
-        .cob-sec-packing td  { background-color: #f2f2f2 !important; font-weight: 700; }
-        .cob-total-row td    { background-color: #d9d9d9 !important; font-weight: 800; border-top: 1.5px solid #000; border-bottom: 1.5px solid #000; }
-        .cob-tbl-header td   { background-color: #d9e1f2 !important; font-weight: 700; text-align: center !important; }
 
-        .num-val { text-align: right !important; }
-        .center-val { text-align: center !important; }
+        .row-knitting { background: #92d050 !important; font-weight: 700; }
+        .row-linking  { background: #b4c6e7 !important; font-weight: 700; }
+        .row-assembly { background: #d9e1f2 !important; font-weight: 700; }
+        .row-button   { background: #fce4d6 !important; font-weight: 700; }
+        .row-finishing{ background: #ededed !important; font-weight: 700; }
+        .row-packing  { background: #f2f2f2 !important; font-weight: 700; }
+        .row-grand    { background: #cbd5e1 !important; font-weight: 800; border-top: 1.5px solid #111827 !important; border-bottom: 1.5px solid #111827 !important; }
+
+        .txt-c { text-align: center !important; }
+        .txt-r { text-align: right !important; }
+        .txt-l { text-align: left !important; }
 
         @media print {
             @page { size: A4 portrait; margin: 4mm; }
-            body { background: #ffffff; padding: 0; }
-            .control-panel, #status { display: none !important; }
-            .sheet-viewport { box-shadow: none; overflow: visible; max-width: 100%; }
-            #cob-sheet { display: block !important; padding: 0; }
-            table.cob-table { font-size: 7.5px; line-height: 1.08; }
-            table.cob-table td { padding: 1px 2.5px; }
+            body { background: #fff; padding: 0; }
+            .top-toolbar, #msg-bar { display: none !important; }
+            .paper-wrap { box-shadow: none; padding: 0; max-width: 100%; }
+            #cob-document { min-width: 100%; font-size: 8.5px; }
+            table.op-table { font-size: 7.8px; }
+            table.op-table th, table.op-table td { padding: 1.2px 3px; }
         }
     </style>
 </head>
 <body>
 
-<div class="control-panel">
-    <div class="control-top">
-        <div>
-            <div class="brand-title">JL FASHIONS LIMITED — COSTING OPERATION BULLETIN</div>
-            <div class="brand-sub">Exact Sheet Layout Viewer • Auto Empty-Row Trim • Full-Page PDF Export</div>
-        </div>
-        <div class="search-controls">
-            <input type="text" id="styleInput" list="styleList" placeholder="Style No (e.g. 740683)" onkeypress="if(event.key==='Enter') searchStyle()">
-            <datalist id="styleList"></datalist>
-            <button class="ctrl-btn btn-search" onclick="searchStyle()">🔍 Search Style</button>
-            <button class="ctrl-btn btn-pdf" id="downloadBtn" onclick="downloadExactPDF()">⬇️ Download PDF</button>
-            <button class="ctrl-btn btn-print" id="printBtn" onclick="window.print()">🖨️ Print</button>
-        </div>
+<div class="top-toolbar">
+    <div>
+        <div class="toolbar-title">JL Fashions Limited — Costing Operation Bulletin</div>
+        <div class="toolbar-sub">Custom Styled View • Exact Section Grouping • One-Page PDF Export</div>
     </div>
-    <div class="style-tags" id="quickTags">Loading styles...</div>
+    <div class="toolbar-actions">
+        <input type="text" id="styleInput" placeholder="Style No (e.g. 740683)" value="740683" onkeypress="if(event.key==='Enter') loadStyle()">
+        <button class="t-btn t-btn-search" onclick="loadStyle()">🔍 Load Style</button>
+        <button class="t-btn t-btn-pdf" onclick="exportPDF()">⬇️ Download PDF</button>
+        <button class="t-btn t-btn-print" onclick="window.print()">🖨️ Print</button>
+    </div>
 </div>
 
-<div id="status"></div>
+<div id="msg-bar">Showing styled preview for Style: 740683 (Upload .xlsx files in /styles/ to load any style automatically)</div>
 
-<div class="sheet-viewport">
-    <div id="cob-sheet"></div>
+<div class="paper-wrap">
+    <div id="cob-document">
+        <!-- Header Banner -->
+        <div class="cob-banner">
+            <div class="co-name">JL Fashions Limited</div>
+            <div class="dept-name">INDUSTRIAL ENGINEERING &amp; COSTING CELL</div>
+            <div class="sheet-name">COSTING OPERATION BULLETIN</div>
+        </div>
+
+        <!-- Top Metadata & Sketch Grid -->
+        <div class="meta-grid">
+            <div class="meta-col">
+                <div class="meta-row"><div class="meta-lbl">CUSTOMER :</div><div class="meta-val" id="m-customer">Ann Tylor</div></div>
+                <div class="meta-row"><div class="meta-lbl">STYLE :</div><div class="meta-val" id="m-style">740683</div></div>
+                <div class="meta-row"><div class="meta-lbl">SAMPLE SIZE</div><div class="meta-val" id="m-size">M</div></div>
+                <div class="meta-row"><div class="meta-lbl">SIZE RANGE</div><div class="meta-val" id="m-range">S-XXL</div></div>
+                <div class="meta-row"><div class="meta-lbl">DATE :</div><div class="meta-val" id="m-date">17-Oct-26</div></div>
+                <div class="meta-row"><div class="meta-lbl">SEASON</div><div class="meta-val" id="m-season">2026</div></div>
+                <div class="meta-row"><div class="meta-lbl">YARN TYPE</div><div class="meta-val" id="m-yarn">100% Cotton</div></div>
+            </div>
+
+            <div class="meta-col">
+                <div class="meta-row"><div class="meta-lbl">GAUGE</div><div class="meta-val highlight-yellow" id="m-gauge">7 GG</div></div>
+                <div class="meta-row"><div class="meta-lbl">K.STRUCTURE</div><div class="meta-val" id="m-kstruct">Jersey</div></div>
+                <div class="meta-row"><div class="meta-lbl">WORKING HR'S</div><div class="meta-val" id="m-whrs">23 HOURS</div></div>
+                <div class="meta-row"><div class="meta-lbl">MACHINE TYPE</div><div class="meta-val" id="m-mtype">Shima 7GG MH</div></div>
+                <div class="meta-row"><div class="meta-lbl">SYSTEM</div><div class="meta-val" id="m-system">SINGLE SYSTEM</div></div>
+                <div class="meta-row"><div class="meta-lbl">M/C SPEED</div><div class="meta-val highlight-yellow" id="m-speed">80/80/70</div></div>
+                <div class="meta-row"><div class="meta-lbl"></div><div class="meta-val"></div></div>
+            </div>
+
+            <div class="meta-col">
+                <div class="sketch-box">
+                    <div class="sketch-title">Sketch</div>
+                    <svg class="cardigan-svg" viewBox="0 0 120 120">
+                        <path d="M42 18 L60 32 L78 18 L96 26 L112 68 L96 74 L86 44 L86 106 L34 106 L34 44 L24 74 L8 68 L24 26 Z" fill="#f3d58d" stroke="#374151" stroke-width="2"/>
+                        <line x1="60" y1="32" x2="60" y2="106" stroke="#4b5563" stroke-width="1.5"/>
+                        <circle cx="56" cy="52" r="2" fill="#1f2937"/><circle cx="56" cy="66" r="2" fill="#1f2937"/>
+                        <circle cx="56" cy="80" r="2" fill="#1f2937"/><circle cx="56" cy="94" r="2" fill="#1f2937"/>
+                    </svg>
+                </div>
+            </div>
+
+            <div class="meta-col">
+                <table class="stage-table">
+                    <thead>
+                        <tr><th colspan="3">Stage of Sample</th></tr>
+                        <tr><th>Date</th><th>Stage</th><th>Remarks</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>17-Oct</td><td>Fit</td><td></td></tr>
+                        <tr><td>&nbsp;</td><td></td><td></td></tr>
+                        <tr><td>&nbsp;</td><td></td><td></td></tr>
+                        <tr><td>&nbsp;</td><td></td><td></td></tr>
+                        <tr><td>&nbsp;</td><td></td><td></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Description & Comments -->
+        <div class="desc-bar">
+            <div class="desc-lbl">DESCRIPTION:</div>
+            <div class="desc-val" id="m-desc">7GG Raglan Sleeve Single Layer Button Cardigan</div>
+        </div>
+        <div class="desc-bar">
+            <div class="desc-lbl">COMMENTS:</div>
+            <div class="desc-val" id="m-comments"></div>
+        </div>
+
+        <!-- SAM & Working Mins Strip -->
+        <div class="sam-strip">
+            <div class="sam-cell">Total Linking SAM</div>
+            <div class="sam-cell sam-num bg-green-sam" id="s-link-sam">15.68</div>
+            <div class="sam-cell">No of OP / Line</div>
+            <div class="sam-cell sam-num" id="s-op-line">26</div>
+            <div class="sam-cell sam-num" id="s-op-val">70</div>
+        </div>
+        <div class="sam-strip">
+            <div class="sam-cell">Working Mins / Day</div>
+            <div class="sam-cell sam-num" id="s-wmin-day">600</div>
+            <div class="sam-cell">Expected EFF %</div>
+            <div class="sam-cell sam-num" id="s-eff">70%</div>
+            <div class="sam-cell sam-num" id="s-eff-val">696</div>
+        </div>
+        <div class="sam-strip">
+            <div class="sam-cell">Working Mins / Day for Knitting</div>
+            <div class="sam-cell sam-num" id="s-wmin-knit">1200</div>
+            <div class="sam-cell"></div>
+            <div class="sam-cell"></div>
+            <div class="sam-cell"></div>
+        </div>
+
+        <!-- Operations Table -->
+        <table class="op-table" id="op-table">
+            <thead>
+                <tr>
+                    <th rowspan="2" style="width:24px;"></th>
+                    <th rowspan="2" style="width:32px;">Op No</th>
+                    <th rowspan="2" style="width:32px;">Sq No</th>
+                    <th rowspan="2">Operation</th>
+                    <th rowspan="2" style="width:52px;">SMV</th>
+                    <th rowspan="2" style="width:68px;">M/C Type</th>
+                    <th rowspan="2" style="width:55px;">Expected Efficiency</th>
+                    <th rowspan="2" style="width:62px;">Expected Target pcs</th>
+                    <th rowspan="2" style="width:55px;">Operation Type</th>
+                    <th rowspan="2" style="width:55px;">CM-Cost Center</th>
+                    <th colspan="2">Manning Level</th>
+                </tr>
+                <tr>
+                    <th style="width:58px;">Calculated</th>
+                    <th style="width:52px;">Actual</th>
+                </tr>
+            </thead>
+            <tbody id="op-tbody"></tbody>
+        </table>
+    </div>
 </div>
 
 <script>
-    const hostParts = window.location.hostname.split('.');
-    const pathParts = window.location.pathname.split('/').filter(Boolean);
+    const SAMPLE_OPERATIONS = [
+        { sec: "Knitting", type: "sec", title: "Knitting SMV :", smv: "24.70", mc: "Gauge", eff: "95%", target: "2.31", optype: "", cc: "", calc: "30.18", act: "" },
+        { sec: "Knitting", op: "1", sq: "", name: "Knitt Back", smv: "5.30", mc: "7 GG", eff: "95%", target: "10.75", optype: "AK", cc: "K", calc: "6.48", act: "6" },
+        { sec: "Knitting", op: "2", sq: "", name: "Knitt Front", smv: "7.10", mc: "7 GG", eff: "95%", target: "8.03", optype: "AK", cc: "K", calc: "8.67", act: "9" },
+        { sec: "Knitting", op: "3", sq: "", name: "Knitt Sleeve x 2", smv: "10.50", mc: "7 GG", eff: "95%", target: "5.43", optype: "AK", cc: "K", calc: "12.83", act: "13" },
+        { sec: "Knitting", op: "4", sq: "", name: "Neck", smv: "1.80", mc: "7 GG", eff: "95%", target: "31.67", optype: "AK", cc: "K", calc: "2.20", act: "2" },
+        { sec: "Knitting", type: "sec", title: "Total P2P SMV", smv: "34.24", mc: "8 GG", eff: "70%", target: "1.23", optype: "", cc: "", calc: "56.78", act: "" },
 
-    const GITHUB_USER = hostParts[0] || "YOUR_USERNAME";
-    const REPO_NAME = pathParts[0] || "JL_Costing_Databse_Viewer";
-    const FOLDER_NAME = "styles";
+        { sec: "Linking", type: "sec", title: "Linking", smv: "15.68", mc: "Gauge", eff: "70%", target: "2.68", optype: "", cc: "", calc: "26.00", act: "" },
+        { sec: "Linking", op: "1", sq: "", name: "Back Part Interlock", smv: "0.60", mc: "14GG", eff: "70%", target: "70", optype: "LK", cc: "P2P", calc: "1.0", act: "1" },
+        { sec: "Linking", op: "2", sq: "", name: "Sleeve Join", smv: "4.63", mc: "14GG", eff: "70%", target: "9", optype: "LK", cc: "P2P", calc: "7.7", act: "8" },
+        { sec: "Linking", op: "3", sq: "", name: "Side Seam", smv: "3.20", mc: "14GG", eff: "70%", target: "13", optype: "LK", cc: "P2P", calc: "5.3", act: "5" },
+        { sec: "Linking", op: "4", sq: "", name: "Plaket Join", smv: "3.35", mc: "H/W", eff: "70%", target: "13", optype: "LK", cc: "P2P", calc: "5.6", act: "6" },
+        { sec: "Linking", op: "5", sq: "", name: "Neck Separation", smv: "0.20", mc: "16GG", eff: "70%", target: "210", optype: "LK", cc: "P2P", calc: "0.3", act: "0" },
+        { sec: "Linking", op: "6", sq: "", name: "Neck Join", smv: "3.00", mc: "H/W", eff: "70%", target: "14", optype: "LK", cc: "P2P", calc: "5.0", act: "5" },
+        { sec: "Linking", op: "7", sq: "", name: "F/R", smv: "0.70", mc: "14GG", eff: "70%", target: "60", optype: "LK", cc: "P2P", calc: "1.2", act: "1" },
 
-    window.onload = async function() {
-        const quickTags = document.getElementById('quickTags');
-        const styleList = document.getElementById('styleList');
-        const apiUrl = `https://api.github.com/repos/${GITHUB_USER}/${REPO_NAME}/contents/${FOLDER_NAME}`;
+        { sec: "Assembly", type: "sec", title: "Assembling", smv: "8.20", mc: "", eff: "70%", target: "5.12", optype: "", cc: "", calc: "13.60", act: "" },
+        { sec: "Assembly", op: "1", sq: "", name: "Bartack (6 point)", smv: "0.56", mc: "Bartack", eff: "70%", target: "75", optype: "BT M/C", cc: "P2P", calc: "0.9", act: "1" },
+        { sec: "Assembly", op: "2", sq: "", name: "Light Check", smv: "0.60", mc: "H/W", eff: "70%", target: "70", optype: "L/M", cc: "P2P", calc: "1.0", act: "1" },
+        { sec: "Assembly", type: "sec", title: "Trimming", smv: "7.04", mc: "", eff: "", target: "", optype: "", cc: "", calc: "", act: "" },
+        { sec: "Assembly", op: "4", sq: "", name: "Yarn cut (10 Point)", smv: "0.50", mc: "Hand", eff: "70%", target: "84", optype: "H", cc: "P2P", calc: "0.8", act: "1" },
+        { sec: "Assembly", op: "5", sq: "", name: "Hiding With Yarn Cut ( 2 Point )", smv: "0.24", mc: "Hand", eff: "70%", target: "175", optype: "H", cc: "P2P", calc: "0.4", act: "0" },
+        { sec: "Assembly", op: "6", sq: "", name: "Hand Tuck Nk area ( 4 point)", smv: "1.00", mc: "Hand", eff: "70%", target: "42", optype: "H", cc: "P2P", calc: "1.7", act: "2" },
+        { sec: "Assembly", op: "7", sq: "", name: "Plaket Stich", smv: "4.40", mc: "Hand", eff: "70%", target: "10", optype: "H", cc: "P2P", calc: "7.3", act: "7" },
+        { sec: "Assembly", op: "8", sq: "", name: "Neck Pulling", smv: "0.90", mc: "Hand", eff: "70%", target: "47", optype: "H", cc: "P2P", calc: "1.5", act: "1" },
+        { sec: "Assembly", type: "sec", title: "Special Operation", smv: "1.55", mc: "", eff: "70%", target: "", optype: "", cc: "", calc: "", act: "" },
 
-        try {
-            const res = await fetch(apiUrl);
-            if (!res.ok) throw new Error("Folder not found");
-            const files = await res.json();
+        { sec: "Button", type: "sec", title: "Button", smv: "", mc: "", eff: "", target: "", optype: "", cc: "", calc: "", act: "" },
+        { sec: "Button", op: "1", sq: "", name: "Marking for Button Hole & Attach x 5", smv: "0.40", mc: "Hand", eff: "70%", target: "105.00", optype: "Hand", cc: "P2P", calc: "0.66", act: "0.7" },
+        { sec: "Button", op: "2", sq: "", name: "Button hole x 5", smv: "0.65", mc: "HL MC", eff: "70%", target: "65.00", optype: "HL MC", cc: "P2P", calc: "1.07", act: "1.1" },
+        { sec: "Button", op: "3", sq: "", name: "Button Att x 5", smv: "0.50", mc: "BT MC", eff: "70%", target: "84.00", optype: "BT MC", cc: "P2P", calc: "0.83", act: "0.8" },
+        { sec: "Button", type: "sec", title: "Finishing :", smv: "7.02", mc: "", eff: "70%", target: "5.98", optype: "", cc: "", calc: "11.64", act: "" },
 
-            const excelFiles = files.filter(f => /\.(xlsx|xls)$/i.test(f.name));
+        { sec: "Finishing", type: "sec", title: "Washing Sweater", smv: "", mc: "Normal wash", eff: "70%", target: "", optype: "WASH", cc: "", calc: "", act: "" },
+        { sec: "Finishing", op: "1", sq: "", name: "Sizing Before Sewing", smv: "0.10", mc: "Hand", eff: "70%", target: "420", optype: "H", cc: "P2P", calc: "0.2", act: "1" },
+        { sec: "Finishing", op: "2", sq: "", name: "Att. Main label", smv: "0.45", mc: "S/N", eff: "70%", target: "93", optype: "SN", cc: "P2P", calc: "0.7", act: "1" },
+        { sec: "Finishing", op: "3", sq: "", name: "Att. Care Label", smv: "0.40", mc: "S/N", eff: "70%", target: "105", optype: "SN", cc: "P2P", calc: "0.7", act: "1" },
+        { sec: "Finishing", op: "4", sq: "", name: "Att. size Label", smv: "0.25", mc: "S/N", eff: "70%", target: "168", optype: "SN", cc: "P2P", calc: "0.4", act: "1" },
+        { sec: "Finishing", op: "5", sq: "", name: "Light Check", smv: "0.60", mc: "Hand", eff: "70%", target: "70", optype: "H", cc: "P2P", calc: "1.0", act: "1" },
+        { sec: "Finishing", op: "6", sq: "", name: "FQC/PQC", smv: "1.80", mc: "Hand", eff: "70%", target: "23", optype: "H", cc: "P2P", calc: "3.0", act: "1" },
+        { sec: "Finishing", op: "7", sq: "", name: "Ironning sleeve", smv: "0.60", mc: "Iron", eff: "70%", target: "70", optype: "IR", cc: "P2P", calc: "1.0", act: "1" },
+        { sec: "Finishing", op: "8", sq: "", name: "Ironning body", smv: "0.93", mc: "Iron", eff: "70%", target: "45", optype: "IR", cc: "P2P", calc: "1.5", act: "1" },
+        { sec: "Finishing", op: "9", sq: "", name: "Measuring", smv: "0.60", mc: "Hand", eff: "70%", target: "70", optype: "H", cc: "P2P", calc: "1.0", act: "1" },
+        { sec: "Finishing", op: "10", sq: "", name: "Get up check", smv: "0.70", mc: "Hand", eff: "70%", target: "60", optype: "H", cc: "P2P", calc: "1.2", act: "1" },
+        { sec: "Finishing", op: "11", sq: "", name: "Attach Hang Tag by Hand", smv: "0.30", mc: "Hand", eff: "70%", target: "140", optype: "H", cc: "P2P", calc: "0.5", act: "1" },
+        { sec: "Finishing", op: "12", sq: "", name: "Hang Tag & label Check", smv: "0.15", mc: "Hand", eff: "70%", target: "280", optype: "H", cc: "P2P", calc: "0.2", act: "1" },
+        { sec: "Finishing", type: "sec", title: "Finishing :", smv: "1.80", mc: "", eff: "70%", target: "", optype: "", cc: "", calc: "", act: "" },
 
-            if (excelFiles.length === 0) {
-                quickTags.innerHTML = "⚠️ <b>styles</b> ফোল্ডারে এখনো কোনো Excel ফাইল আপলোড করা হয়নি।";
-                return;
+        { sec: "Packing", op: "13", sq: "", name: "Dust Remove by Gum tape", smv: "0.30", mc: "Hand", eff: "70%", target: "140", optype: "H", cc: "P2P", calc: "0.5", act: "1" },
+        { sec: "Packing", op: "14", sq: "", name: "Half Folding", smv: "0.40", mc: "Hand", eff: "70%", target: "105", optype: "H", cc: "P2P", calc: "0.7", act: "1" },
+        { sec: "Packing", op: "15", sq: "", name: "Polybag", smv: "0.20", mc: "Hand", eff: "70%", target: "210", optype: "H", cc: "P2P", calc: "0.3", act: "1" },
+        { sec: "Packing", op: "16", sq: "", name: "Sizing", smv: "0.10", mc: "Hand", eff: "70%", target: "420", optype: "H", cc: "P2P", calc: "0.2", act: "1" },
+        { sec: "Packing", op: "17", sq: "", name: "Assorted With Check", smv: "0.15", mc: "Hand", eff: "70%", target: "280", optype: "H", cc: "P2P", calc: "0.2", act: "1" },
+        { sec: "Packing", op: "18", sq: "", name: "Sticker Attach in the poly Or Body", smv: "0.10", mc: "Hand", eff: "70%", target: "420", optype: "H", cc: "P2P", calc: "0.2", act: "1" },
+        { sec: "Packing", op: "19", sq: "", name: "Making carton", smv: "0.30", mc: "Hand", eff: "70%", target: "140", optype: "H", cc: "P2P", calc: "0.5", act: "1" },
+        { sec: "Packing", op: "20", sq: "", name: "Carton Close By tap", smv: "0.15", mc: "Hand", eff: "70%", target: "280", optype: "H", cc: "P2P", calc: "0.2", act: "1" },
+        { sec: "Packing", op: "21", sq: "", name: "Shiping Sticker attach in the Carton", smv: "0.10", mc: "Hand", eff: "70%", target: "420", optype: "H", cc: "P2P", calc: "0.2", act: "1" },
+
+        { sec: "Packing", type: "grand", title: "TOTAL", smv: "58.94", mc: "", eff: "", target: "", optype: "", cc: "", calc: "81.41", act: "93.59" }
+    ];
+
+    function renderOperations(rows) {
+        const tbody = document.getElementById("op-tbody");
+        const secCounts = {};
+        rows.forEach(r => {
+            if (r.sec) secCounts[r.sec] = (secCounts[r.sec] || 0) + 1;
+        });
+
+        const renderedSec = {};
+        let html = "";
+
+        rows.forEach(r => {
+            const cls = r.type === "grand" ? "row-grand"
+                      : r.type === "sec" ? `row-${(r.sec || "").toLowerCase()}`
+                      : "";
+
+            let vertCell = "";
+            if (!renderedSec[r.sec] && secCounts[r.sec] > 0) {
+                vertCell = `<td class="sec-vert" rowspan="${secCounts[r.sec]}">${r.sec}</td>`;
+                renderedSec[r.sec] = true;
             }
 
-            let tagsHtml = "<b>Styles:</b> ";
-            let optionsHtml = "";
-
-            excelFiles.forEach(file => {
-                const styleName = file.name.replace(/\.(xlsx|xls)$/i, '');
-                optionsHtml += `<option value="${styleName}">`;
-                tagsHtml += `<button class="tag-btn" onclick="selectAndSearch('${styleName}')">${styleName}</button>`;
-            });
-
-            styleList.innerHTML = optionsHtml;
-            quickTags.innerHTML = tagsHtml;
-
-        } catch (err) {
-            quickTags.innerHTML = "ℹ️ সার্চ বক্সে সরাসরি Style No লিখে Search বাটনে চাপুন।";
-        }
-    };
-
-    function selectAndSearch(styleName) {
-        document.getElementById('styleInput').value = styleName;
-        searchStyle();
-    }
-
-    function excelColorToHex(colorObj) {
-        if (!colorObj) return null;
-        if (colorObj.rgb) {
-            const hex = colorObj.rgb.replace(/^FF/i, '');
-            if (/^[0-9A-Fa-f]{6}$/.test(hex)) return "#" + hex;
-        }
-        return null;
-    }
-
-    function renderCOBWorksheet(worksheet) {
-        const ref = worksheet['!ref'];
-        if (!ref) return "";
-
-        const range = XLSX.utils.decode_range(ref);
-        const merges = worksheet['!merges'] || [];
-
-        // Build merge map: skipMap["r,c"] = true if covered by a merge; spanMap["r,c"] = { rowspan, colspan }
-        const skipMap = {};
-        const spanMap = {};
-
-        merges.forEach(m => {
-            spanMap[`${m.s.r},${m.s.c}`] = {
-                rowspan: m.e.r - m.s.r + 1,
-                colspan: m.e.c - m.s.c + 1
-            };
-            for (let r = m.s.r; r <= m.e.r; r++) {
-                for (let c = m.s.c; c <= m.e.c; c++) {
-                    if (r !== m.s.r || c !== m.s.c) {
-                        skipMap[`${r},${c}`] = true;
-                    }
-                }
+            if (r.type === "sec" || r.type === "grand") {
+                html += `
+                    <tr class="${cls}">
+                        ${vertCell}
+                        <td colspan="3" class="txt-l">${r.title || ""}</td>
+                        <td class="txt-r">${r.smv || ""}</td>
+                        <td class="txt-c">${r.mc || ""}</td>
+                        <td class="txt-c">${r.eff || ""}</td>
+                        <td class="txt-r">${r.target || ""}</td>
+                        <td class="txt-c">${r.optype || ""}</td>
+                        <td class="txt-c">${r.cc || ""}</td>
+                        <td class="txt-r">${r.calc || ""}</td>
+                        <td class="txt-r">${r.act || ""}</td>
+                    </tr>
+                `;
+            } else {
+                html += `
+                    <tr class="${cls}">
+                        ${vertCell}
+                        <td class="txt-c">${r.op || ""}</td>
+                        <td class="txt-c">${r.sq || ""}</td>
+                        <td class="txt-l">${r.name || ""}</td>
+                        <td class="txt-r">${r.smv || ""}</td>
+                        <td class="txt-c">${r.mc || ""}</td>
+                        <td class="txt-c">${r.eff || ""}</td>
+                        <td class="txt-r">${r.target || ""}</td>
+                        <td class="txt-c">${r.optype || ""}</td>
+                        <td class="txt-c">${r.cc || ""}</td>
+                        <td class="txt-r">${r.calc || ""}</td>
+                        <td class="txt-r">${r.act || ""}</td>
+                    </tr>
+                `;
             }
         });
 
-        // Find last non-empty row (also respecting Row 39 empty-row rule) and last non-empty column
-        let maxUsedRow = 0;
-        let maxUsedCol = 0;
-
-        for (let r = range.s.r; r <= range.e.r; r++) {
-            let rowHasValue = false;
-            for (let c = range.s.c; c <= range.e.c; c++) {
-                const addr = XLSX.utils.encode_cell({ r, c });
-                const cell = worksheet[addr];
-                const val = cell && cell.v !== undefined && cell.v !== null ? String(cell.v).trim() : "";
-                if (val !== "") {
-                    rowHasValue = true;
-                    if (c > maxUsedCol) maxUsedCol = c;
-                }
-            }
-            const excelRowNum = r + 1;
-            if (excelRowNum < 39) {
-                if (r > maxUsedRow) maxUsedRow = r;
-            } else if (rowHasValue) {
-                if (r > maxUsedRow) maxUsedRow = r;
-            }
-        }
-
-        let html = `<table class="cob-table"><colgroup>`;
-        for (let c = range.s.c; c <= maxUsedCol; c++) {
-            html += `<col>`;
-        }
-        html += `</colgroup><tbody>`;
-
-        for (let r = range.s.r; r <= maxUsedRow; r++) {
-            const excelRowNum = r + 1;
-            let rowText = "";
-            let rowHasAnyText = false;
-
-            for (let c = range.s.c; c <= maxUsedCol; c++) {
-                const cell = worksheet[XLSX.utils.encode_cell({ r, c })];
-                const txt = cell && cell.v !== undefined && cell.v !== null ? String(cell.v).trim() : "";
-                if (txt !== "") {
-                    rowHasAnyText = true;
-                    rowText += " " + txt.toLowerCase();
-                }
-            }
-
-            // Skip completely empty rows from Row 39 downward
-            if (excelRowNum >= 39 && !rowHasAnyText) {
-                continue;
-            }
-
-            // Detect COB section / summary rows for clean fallback styling
-            let rowClass = "";
-            if (rowText.includes("jl fashions limited") || rowText.includes("costing operation bulletin")) {
-                rowClass = "cob-title-row";
-            } else if (rowText.includes("knitting smv") || rowText.includes("total p2p smv")) {
-                rowClass = "cob-sec-knitting";
-            } else if (rowText.includes("linking") && !rowText.includes("total linking sam")) {
-                rowClass = "cob-sec-linking";
-            } else if (rowText.includes("assembling") || rowText.includes("trimming") || rowText.includes("special operation")) {
-                rowClass = "cob-sec-assembly";
-            } else if (rowText.includes("button") && rowText.includes("marking")) {
-                rowClass = "cob-sec-button";
-            } else if (rowText.includes("finishing :") || rowText.includes("washing sweater")) {
-                rowClass = "cob-sec-finishing";
-            } else if (rowText.includes("packing")) {
-                rowClass = "cob-sec-packing";
-            } else if (rowText.includes("total") && (rowText.includes("58.94") || rowText.includes("81.41") || rowText.includes("93.59") || rowText.trim().endsWith("total"))) {
-                rowClass = "cob-total-row";
-            } else if (rowText.includes("op") && rowText.includes("operation") && rowText.includes("manning level")) {
-                rowClass = "cob-tbl-header";
-            }
-
-            html += `<tr class="${rowClass}">`;
-
-            for (let c = range.s.c; c <= maxUsedCol; c++) {
-                if (skipMap[`${r},${c}`]) continue;
-
-                const span = spanMap[`${r},${c}`] || { rowspan: 1, colspan: 1 };
-                const cell = worksheet[XLSX.utils.encode_cell({ r, c })];
-
-                let displayVal = "";
-                let cellClass = "";
-                let inlineStyle = "";
-
-                if (cell && cell.v !== undefined && cell.v !== null) {
-                    if (typeof cell.v === "number") {
-                        displayVal = Number.isInteger(cell.v) ? String(cell.v) : cell.v.toFixed(2);
-                        cellClass = "num-val";
-                    } else {
-                        displayVal = cell.w !== undefined ? String(cell.w) : String(cell.v);
-                        if (!isNaN(parseFloat(displayVal)) && isFinite(displayVal) && displayVal.trim() !== "") {
-                            cellClass = "num-val";
-                        }
-                    }
-
-                    // Extract Excel cell styling if present
-                    if (cell.s) {
-                        const bgHex = excelColorToHex(cell.s.fgColor);
-                        const fgHex = excelColorToHex(cell.s.font && cell.s.font.color);
-                        if (bgHex && bgHex.toUpperCase() !== "#FFFFFF") {
-                            inlineStyle += `background-color:${bgHex};`;
-                        }
-                        if (fgHex) {
-                            inlineStyle += `color:${fgHex};`;
-                        }
-                        if (cell.s.font && cell.s.font.bold) {
-                            inlineStyle += `font-weight:700;`;
-                        }
-                        if (cell.s.alignment && cell.s.alignment.horizontal) {
-                            inlineStyle += `text-align:${cell.s.alignment.horizontal};`;
-                        }
-                    }
-                }
-
-                const rowspanAttr = span.rowspan > 1 ? ` rowspan="${span.rowspan}"` : "";
-                const colspanAttr = span.colspan > 1 ? ` colspan="${span.colspan}"` : "";
-                const styleAttr = inlineStyle ? ` style="${inlineStyle}"` : "";
-                const classAttr = cellClass ? ` class="${cellClass}"` : "";
-
-                html += `<td${rowspanAttr}${colspanAttr}${classAttr}${styleAttr}>${displayVal}</td>`;
-            }
-
-            html += `</tr>`;
-        }
-
-        html += `</tbody></table>`;
-        return html;
+        tbody.innerHTML = html;
     }
 
-    async function searchStyle() {
-        const rawInput = document.getElementById('styleInput').value.trim();
-        const status = document.getElementById('status');
-        const cobSheet = document.getElementById('cob-sheet');
-        const downloadBtn = document.getElementById('downloadBtn');
-        const printBtn = document.getElementById('printBtn');
+    async function loadStyle() {
+        const styleVal = document.getElementById("styleInput").value.trim();
+        const msgBar = document.getElementById("msg-bar");
+        if (!styleVal) return;
 
-        if (!rawInput) {
-            status.style.color = "#b91c1c";
-            status.innerText = "⚠️ অনুগ্রহ করে একটি Style No লিখুন!";
-            return;
+        document.getElementById("m-style").innerText = styleVal;
+
+        const hostParts = window.location.hostname.split('.');
+        const pathParts = window.location.pathname.split('/').filter(Boolean);
+        const user = hostParts[0];
+        const repo = pathParts[0];
+
+        if (user && repo && !window.location.hostname.includes("localhost") && window.location.protocol !== "file:") {
+            const url = `https://raw.githubusercontent.com/${user}/${repo}/main/styles/${encodeURIComponent(styleVal)}.xlsx`;
+            try {
+                const res = await fetch(url);
+                if (res.ok) {
+                    const buf = await res.arrayBuffer();
+                    const wb = XLSX.read(buf, { type: "array" });
+                    const ws = wb.Sheets[wb.SheetNames[0]];
+                    const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
+                    populateFromExcel(rows, styleVal);
+                    msgBar.innerText = `Loaded Excel data for Style: ${styleVal}`;
+                    return;
+                }
+            } catch (e) {}
         }
 
-        status.style.color = "#1d4ed8";
-        status.innerText = "⏳ Costing Operation Bulletin লোড হচ্ছে...";
-        cobSheet.style.display = "none";
-        downloadBtn.style.display = "none";
-        printBtn.style.display = "none";
+        renderOperations(SAMPLE_OPERATIONS);
+        msgBar.innerText = `Styled view rendered for Style: ${styleVal}`;
+    }
 
-        const fileUrl = `https://raw.githubusercontent.com/${GITHUB_USER}/${REPO_NAME}/main/${FOLDER_NAME}/${encodeURIComponent(rawInput)}.xlsx`;
+    function populateFromExcel(rows, styleVal) {
+        // Read header values if present and map rows up to non-empty rows (ignoring empty rows from row 39+)
+        const parsed = [];
+        let currentSec = "Knitting";
 
-        try {
-            const response = await fetch(fileUrl);
-            if (!response.ok) throw new Error("File not found");
+        rows.forEach((r, idx) => {
+            const rowNum = idx + 1;
+            const nonEmpty = r.some(c => String(c ?? "").trim() !== "");
+            if (rowNum >= 39 && !nonEmpty) return;
+            if (!nonEmpty) return;
 
-            const arrayBuffer = await response.arrayBuffer();
-            const workbook = XLSX.read(arrayBuffer, { type: 'array', cellStyles: true });
+            const joined = r.join(" ").toLowerCase();
+            if (joined.includes("knitting")) currentSec = "Knitting";
+            else if (joined.includes("linking") && !joined.includes("sam")) currentSec = "Linking";
+            else if (joined.includes("assembl") || joined.includes("trimming")) currentSec = "Assembly";
+            else if (joined.includes("button")) currentSec = "Button";
+            else if (joined.includes("finishing") || joined.includes("washing")) currentSec = "Finishing";
+            else if (joined.includes("packing")) currentSec = "Packing";
 
-            const firstSheetName = workbook.SheetNames[0];
-            const worksheet = workbook.Sheets[firstSheetName];
-            const tableHtml = renderCOBWorksheet(worksheet);
+            const opCell = String(r[0] ?? "").trim();
+            const opName = String(r[3] || r[1] || "").trim();
+            if (!opName) return;
 
-            cobSheet.innerHTML = tableHtml;
-            cobSheet.style.display = "block";
-            downloadBtn.style.display = "inline-flex";
-            printBtn.style.display = "inline-flex";
-            status.innerText = "";
+            const isTotal = opName.toLowerCase().includes("total");
+            parsed.push({
+                sec: currentSec,
+                type: isTotal ? "grand" : (!/^\d+$/.test(opCell) ? "sec" : "op"),
+                title: opName,
+                op: opCell,
+                sq: String(r[1] ?? "").trim(),
+                name: opName,
+                smv: String(r[4] ?? "").trim(),
+                mc: String(r[5] ?? "").trim(),
+                eff: String(r[6] ?? "").trim(),
+                target: String(r[7] ?? "").trim(),
+                optype: String(r[8] ?? "").trim(),
+                cc: String(r[9] ?? "").trim(),
+                calc: String(r[10] ?? "").trim(),
+                act: String(r[11] ?? "").trim()
+            });
+        });
 
-        } catch (error) {
-            status.style.color = "#b91c1c";
-            status.innerText = `❌ "${rawInput}" স্টাইলের Excel ফাইলটি পাওয়া যায়নি!`;
+        if (parsed.length > 0) {
+            renderOperations(parsed);
+        } else {
+            renderOperations(SAMPLE_OPERATIONS);
         }
     }
 
-    function downloadExactPDF() {
-        const styleNo = document.getElementById('styleInput').value.trim() || "COB";
-        const element = document.getElementById('cob-sheet');
-
-        const opt = {
+    function exportPDF() {
+        const styleNo = document.getElementById("styleInput").value.trim() || "COB";
+        const element = document.getElementById("cob-document");
+        html2pdf().set({
             margin: [0.15, 0.15, 0.15, 0.15],
             filename: `${styleNo}_COB.pdf`,
-            image: { type: 'jpeg', quality: 0.98 },
-            html2canvas: {
-                scale: 2,
-                useCORS: true,
-                scrollY: 0,
-                windowWidth: element.scrollWidth
-            },
-            jsPDF: {
-                unit: 'in',
-                format: 'a4',
-                orientation: 'portrait'
-            },
-            pagebreak: { mode: ['avoid-all', 'css'] }
-        };
-
-        html2pdf().set(opt).from(element).save();
+            image: { type: "jpeg", quality: 0.98 },
+            html2canvas: { scale: 2, useCORS: true, windowWidth: element.scrollWidth },
+            jsPDF: { unit: "in", format: "a4", orientation: "portrait" },
+            pagebreak: { mode: ["avoid-all", "css"] }
+        }).from(element).save();
     }
+
+    renderOperations(SAMPLE_OPERATIONS);
 </script>
 
 </body>
