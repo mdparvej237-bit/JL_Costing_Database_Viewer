@@ -29,9 +29,8 @@
             justify-content: space-between;
             align-items: center;
             gap: 8px;
-            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.15);
         }
-        .toolbar-title { font-size: 14px; font-weight: 800; letter-spacing: 0.2px; }
+        .toolbar-title { font-size: 14px; font-weight: 800; }
         .toolbar-sub { font-size: 10.5px; color: #94a3b8; }
         .toolbar-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
         .toolbar-actions input {
@@ -53,9 +52,6 @@
             font-weight: 700;
             cursor: pointer;
             color: #ffffff;
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
         }
         .t-btn-search { background: #2563eb; }
         .t-btn-search:hover { background: #1d4ed8; }
@@ -102,6 +98,7 @@
             text-align: center;
         }
 
+        /* Simple Upload Modal */
         .modal-backdrop {
             display: none;
             position: fixed;
@@ -115,7 +112,7 @@
         .modal-card {
             background: #ffffff;
             width: 100%;
-            max-width: 440px;
+            max-width: 400px;
             border-radius: 10px;
             padding: 18px;
             box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
@@ -129,7 +126,7 @@
             padding-bottom: 8px;
             margin-bottom: 12px;
         }
-        .modal-head h3 { margin: 0; font-size: 15px; color: #0f172a; }
+        .modal-head h3 { margin: 0; font-size: 15px; }
         .modal-close-x {
             background: #fee2e2;
             color: #b91c1c;
@@ -139,16 +136,14 @@
             font-weight: 800;
             cursor: pointer;
         }
-        .form-group { margin-bottom: 10px; }
+        .form-group { margin-bottom: 12px; }
         .form-group label {
             display: block;
             font-size: 12px;
             font-weight: 700;
             margin-bottom: 4px;
-            color: #1e293b;
         }
         .form-group input[type="text"],
-        .form-group input[type="password"],
         .form-group input[type="file"] {
             width: 100%;
             padding: 7px 9px;
@@ -190,10 +185,9 @@
             text-align: center;
             border-bottom: 1.2px solid #1f2937;
             padding: 3px 6px;
-            background: #ffffff;
         }
-        .cob-banner .co-name { font-size: 12.5px; font-weight: 800; letter-spacing: 0.4px; }
-        .cob-banner .dept-name { font-size: 9.5px; font-weight: 700; color: #1f2937; }
+        .cob-banner .co-name { font-size: 12.5px; font-weight: 800; }
+        .cob-banner .dept-name { font-size: 9.5px; font-weight: 700; }
         .cob-banner .sheet-name { font-size: 10.5px; font-weight: 800; margin-top: 1px; text-decoration: underline; }
 
         .meta-grid {
@@ -238,14 +232,7 @@
             text-align: center;
         }
         .sketch-title { font-weight: 700; font-size: 9px; margin-bottom: 2px; }
-        .original-photo-img {
-            max-width: 100%;
-            max-height: 82px;
-            object-fit: contain;
-            border: 0.6px solid #cbd5e1;
-            border-radius: 2px;
-            background: #ffffff;
-        }
+        .sketch-svg { width: 76px; height: 76px; }
 
         .stage-table {
             width: 100%;
@@ -347,10 +334,7 @@
         .txt-l { text-align: left !important; }
 
         @media print {
-            @page {
-                size: A4 portrait;
-                margin: 3mm;
-            }
+            @page { size: A4 portrait; margin: 3mm; }
             html, body {
                 width: 210mm;
                 height: 297mm;
@@ -360,29 +344,11 @@
                 -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
             }
-            .top-toolbar, .style-bar, #msg-bar, .modal-backdrop {
-                display: none !important;
-            }
-            .paper-wrap {
-                box-shadow: none !important;
-                padding: 0 !important;
-                margin: 0 !important;
-                max-width: 100% !important;
-                width: 100% !important;
-                overflow: visible !important;
-            }
-            #cob-document {
-                min-width: 100% !important;
-                width: 100% !important;
-                zoom: 0.86;
-            }
-            table.op-table {
-                font-size: 7.4px !important;
-            }
-            table.op-table th, table.op-table td {
-                padding: 0.8px 2.5px !important;
-                line-height: 1.05 !important;
-            }
+            .top-toolbar, .style-bar, #msg-bar, .modal-backdrop { display: none !important; }
+            .paper-wrap { box-shadow: none !important; padding: 0 !important; margin: 0 !important; max-width: 100% !important; width: 100% !important; overflow: visible !important; }
+            #cob-document { min-width: 100% !important; width: 100% !important; zoom: 0.86; }
+            table.op-table { font-size: 7.4px !important; }
+            table.op-table th, table.op-table td { padding: 0.8px 2.5px !important; line-height: 1.05 !important; }
         }
     </style>
 </head>
@@ -391,13 +357,13 @@
 <div class="top-toolbar">
     <div>
         <div class="toolbar-title">JL Fashions Limited — Costing Operation Bulletin</div>
-        <div class="toolbar-sub">Locked Standard Format • Original Photo Display • Single-Page A4 Print &amp; PDF</div>
+        <div class="toolbar-sub">Direct Upload &amp; Replace • Single-Page A4 Print &amp; PDF</div>
     </div>
     <div class="toolbar-actions">
         <input type="text" id="styleInput" list="styleDatalist" placeholder="Style No (e.g. 740683)" value="740683" onkeypress="if(event.key==='Enter') searchStyle()">
         <datalist id="styleDatalist"></datalist>
         <button class="t-btn t-btn-search" onclick="searchStyle()">🔍 Search</button>
-        <button class="t-btn t-btn-upload" onclick="openUploadModal()">📤 Upload / Replace</button>
+        <button class="t-btn t-btn-upload" onclick="openUploadModal()">📤 Upload File</button>
         <button class="t-btn t-btn-pdf" onclick="exportSinglePageA4PDF()">⬇️ Download A4 PDF</button>
         <button class="t-btn t-btn-print" onclick="window.print()">🖨️ Print A4</button>
         <button class="t-btn t-btn-close" onclick="closeBulletin()">✖ Close</button>
@@ -408,34 +374,27 @@
     <b>Saved Styles:</b> <span id="chips-container">740683</span>
 </div>
 
-<div id="msg-bar">Standard Format Ready — Style: 740683 (Original Photo &amp; Single A4 Page)</div>
+<div id="msg-bar">Ready — Style: 740683 (Single A4 Page)</div>
 
+<!-- Simple Excel File Upload / Replace Modal (No Photo, No Token) -->
 <div class="modal-backdrop" id="uploadModal">
     <div class="modal-card">
         <div class="modal-head">
-            <h3>📤 Upload / Replace Style File</h3>
+            <h3>📤 Upload / Replace Excel File</h3>
             <button class="modal-close-x" onclick="closeUploadModal()">✖</button>
         </div>
         <div class="form-group">
-            <label for="upStyleNo">Style No (নতুন বা পুরোনো Style No লিখুন)</label>
+            <label for="upStyleNo">Style No</label>
             <input type="text" id="upStyleNo" placeholder="e.g. 740684">
         </div>
         <div class="form-group">
-            <label for="upExcelFile">Excel File (.xlsx / .xls)</label>
+            <label for="upExcelFile">Select Excel File (.xlsx / .xls)</label>
             <input type="file" id="upExcelFile" accept=".xlsx,.xls">
-        </div>
-        <div class="form-group">
-            <label for="upPhotoFile">Original Photo File (.jpg / .jpeg / .png / .webp)</label>
-            <input type="file" id="upPhotoFile" accept="image/*">
-        </div>
-        <div class="form-group">
-            <label for="upGhToken">GitHub Token (Optional — শুধু সরাসরি GitHub Repo-তে Push করতে চাইলে)</label>
-            <input type="password" id="upGhToken" placeholder="ghp_xxxxxxxxxxxx (ঐচ্ছিক)">
         </div>
         <div class="modal-status" id="modalStatus"></div>
         <div class="modal-actions">
             <button class="t-btn t-btn-print" onclick="closeUploadModal()">Cancel</button>
-            <button class="t-btn t-btn-pdf" onclick="saveUploadedStyle()">💾 Save / Replace Style</button>
+            <button class="t-btn t-btn-pdf" onclick="uploadExcelDirect()">💾 Upload / Replace</button>
         </div>
     </div>
 </div>
@@ -471,8 +430,13 @@
 
             <div class="meta-col">
                 <div class="sketch-box">
-                    <div class="sketch-title">Original Photo</div>
-                    <img id="style-photo" class="original-photo-img" src="" alt="Original Style Photo">
+                    <div class="sketch-title">Sketch</div>
+                    <svg class="sketch-svg" viewBox="0 0 120 120">
+                        <path d="M42 18 L60 32 L78 18 L96 26 L112 68 L96 74 L86 44 L86 106 L34 106 L34 44 L24 74 L8 68 L24 26 Z" fill="#f3d58d" stroke="#1f2937" stroke-width="2"/>
+                        <line x1="60" y1="32" x2="60" y2="106" stroke="#374151" stroke-width="1.5"/>
+                        <circle cx="56" cy="52" r="2" fill="#1f2937"/><circle cx="56" cy="66" r="2" fill="#1f2937"/>
+                        <circle cx="56" cy="80" r="2" fill="#1f2937"/><circle cx="56" cy="94" r="2" fill="#1f2937"/>
+                    </svg>
                 </div>
             </div>
 
@@ -566,18 +530,6 @@
 <script>
     const STORAGE_KEY = "JL_COB_STYLES_V1";
 
-    const ORIGINAL_GARMENT_PHOTO = "data:image/svg+xml;utf8," + encodeURIComponent(`
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 120">
-            <rect width="140" height="120" fill="#ffffff"/>
-            <path d="M48 16 L70 30 L92 16 L112 24 L130 68 L112 75 L100 44 L100 108 L40 108 L40 44 L28 75 L10 68 L28 24 Z" fill="#f3d58d" stroke="#1f2937" stroke-width="2"/>
-            <line x1="70" y1="30" x2="70" y2="108" stroke="#374151" stroke-width="1.5"/>
-            <circle cx="65" cy="50" r="2.2" fill="#111827"/>
-            <circle cx="65" cy="65" r="2.2" fill="#111827"/>
-            <circle cx="65" cy="80" r="2.2" fill="#111827"/>
-            <circle cx="65" cy="95" r="2.2" fill="#111827"/>
-        </svg>
-    `);
-
     const BASE_STANDARD_OPERATIONS = [
         { sec: "Knitting", type: "sec", title: "Knitting SMV :", smv: "24.70", mc: "Gauge", eff: "95%", target: "2.31", optype: "", cc: "", calc: "30.18", act: "" },
         { sec: "Knitting", op: "1", sq: "", name: "Knitt Back", smv: "5.30", mc: "7 GG", eff: "95%", target: "10.75", optype: "AK", cc: "K", calc: "6.48", act: "6" },
@@ -652,9 +604,13 @@
         }
     }
 
-    function saveStyleToStore(styleKey, dataObj) {
+    function saveStyleToStore(styleKey, operations) {
         const store = getSavedStyles();
-        store[styleKey] = dataObj;
+        store[styleKey] = {
+            styleNo: styleKey,
+            operations: operations,
+            updatedAt: new Date().toISOString()
+        };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
         refreshStyleChips();
     }
@@ -664,14 +620,13 @@
         const keys = Object.keys(store);
         const allKeys = ["740683", ...keys.filter(k => k !== "740683")];
 
-        const chipsContainer = document.getElementById("chips-container");
-        const datalist = document.getElementById("styleDatalist");
-
-        chipsContainer.innerHTML = allKeys.map(k =>
+        document.getElementById("chips-container").innerHTML = allKeys.map(k =>
             `<button class="style-chip" onclick="quickPickStyle('${escapeHtml(k)}')">${escapeHtml(k)}</button>`
         ).join("");
 
-        datalist.innerHTML = allKeys.map(k => `<option value="${escapeHtml(k)}">`).join("");
+        document.getElementById("styleDatalist").innerHTML = allKeys.map(k =>
+            `<option value="${escapeHtml(k)}">`
+        ).join("");
     }
 
     function escapeHtml(str) {
@@ -686,26 +641,15 @@
     }
 
     function openUploadModal() {
-        const currentStyle = document.getElementById("styleInput").value.trim();
-        document.getElementById("upStyleNo").value = currentStyle;
+        document.getElementById("upStyleNo").value = document.getElementById("styleInput").value.trim();
         document.getElementById("upExcelFile").value = "";
-        document.getElementById("upPhotoFile").value = "";
         document.getElementById("modalStatus").style.color = "#1e3a8a";
-        document.getElementById("modalStatus").innerText = "Excel ও Original Photo সিলেক্ট করে সেভ করুন।";
+        document.getElementById("modalStatus").innerText = "Excel ফাইল সিলেক্ট করে Upload / Replace চাপুন।";
         document.getElementById("uploadModal").style.display = "flex";
     }
 
     function closeUploadModal() {
         document.getElementById("uploadModal").style.display = "none";
-    }
-
-    function readFileAsDataURL(file) {
-        return new Promise((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onload = () => resolve(reader.result);
-            reader.onerror = reject;
-            reader.readAsDataURL(file);
-        });
     }
 
     function readFileAsArrayBuffer(file) {
@@ -720,19 +664,14 @@
     function pickBestCOBSheet(workbook) {
         let bestSheet = workbook.Sheets[workbook.SheetNames[0]];
         let bestScore = -1;
-
         for (const name of workbook.SheetNames) {
             const ws = workbook.Sheets[name];
             const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
             let score = 0;
             for (const r of rows) {
                 const txt = r.join(" ").toLowerCase();
-                if (txt.includes("knitt") || txt.includes("linking") || txt.includes("finishing") || txt.includes("packing")) {
-                    score += 5;
-                }
-                if (txt.includes("operation") && txt.includes("smv")) {
-                    score += 8;
-                }
+                if (txt.includes("knitt") || txt.includes("linking") || txt.includes("finishing") || txt.includes("packing")) score += 5;
+                if (txt.includes("operation") && txt.includes("smv")) score += 8;
             }
             if (score > bestScore) {
                 bestScore = score;
@@ -742,109 +681,45 @@
         return bestSheet;
     }
 
-    async function pushBinaryToGitHub(token, filePath, arrayBuffer) {
-        const hostParts = window.location.hostname.split('.');
-        const pathParts = window.location.pathname.split('/').filter(Boolean);
-        const owner = hostParts[0];
-        const repo = pathParts[0];
-        if (!token || !owner || !repo) return false;
-
-        const bytes = new Uint8Array(arrayBuffer);
-        let binStr = "";
-        for (let i = 0; i < bytes.length; i++) {
-            binStr += String.fromCharCode(bytes[i]);
-        }
-        const base64Content = btoa(binStr);
-
-        const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${filePath}`;
-        let sha = null;
-        const getRes = await fetch(apiUrl, {
-            headers: { Authorization: `token ${token}` }
-        });
-        if (getRes.ok) {
-            const existingJson = await getRes.json();
-            sha = existingJson.sha;
-        }
-
-        const putRes = await fetch(apiUrl, {
-            method: "PUT",
-            headers: {
-                Authorization: `token ${token}`,
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                message: `Upload/Replace ${filePath}`,
-                content: base64Content,
-                ...(sha ? { sha } : {})
-            })
-        });
-        return putRes.ok;
-    }
-
-    async function saveUploadedStyle() {
+    async function uploadExcelDirect() {
         const styleNo = document.getElementById("upStyleNo").value.trim();
         const excelInput = document.getElementById("upExcelFile");
-        const photoInput = document.getElementById("upPhotoFile");
-        const ghToken = document.getElementById("upGhToken").value.trim();
         const modalStatus = document.getElementById("modalStatus");
 
         if (!styleNo) {
             modalStatus.style.color = "#dc2626";
-            modalStatus.innerText = "⚠️ Style No অবশ্যই লিখতে হবে!";
+            modalStatus.innerText = "⚠️ Style No লিখুন!";
             return;
         }
         if (!excelInput.files || excelInput.files.length === 0) {
             modalStatus.style.color = "#dc2626";
-            modalStatus.innerText = "⚠️ একটি Excel ফাইল (.xlsx / .xls) সিলেক্ট করুন!";
+            modalStatus.innerText = "⚠️ Excel ফাইল সিলেক্ট করুন!";
             return;
         }
 
         modalStatus.style.color = "#2563eb";
-        modalStatus.innerText = "⏳ ফাইল প্রসেস ও সেভ হচ্ছে...";
+        modalStatus.innerText = "⏳ আপলোড হচ্ছে...";
 
         try {
-            const excelBuf = await readFileAsArrayBuffer(excelInput.files[0]);
-            const wb = XLSX.read(excelBuf, { type: "array" });
+            const buf = await readFileAsArrayBuffer(excelInput.files[0]);
+            const wb = XLSX.read(buf, { type: "array" });
             const ws = pickBestCOBSheet(wb);
             const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
             const parsedOps = parseExcelRowsToStandard(rows);
 
-            let photoDataUrl = null;
-            let photoBuf = null;
-            if (photoInput.files && photoInput.files.length > 0) {
-                photoDataUrl = await readFileAsDataURL(photoInput.files[0]);
-                photoBuf = await readFileAsArrayBuffer(photoInput.files[0]);
-            } else {
-                const existing = getSavedStyles()[styleNo];
-                if (existing && existing.photo) photoDataUrl = existing.photo;
-            }
-
-            if (ghToken) {
-                await pushBinaryToGitHub(ghToken, `styles/${encodeURIComponent(styleNo)}.xlsx`, excelBuf);
-                if (photoBuf) {
-                    await pushBinaryToGitHub(ghToken, `styles/${encodeURIComponent(styleNo)}.jpg`, photoBuf);
-                }
-            }
-
-            const existedBefore = Boolean(getSavedStyles()[styleNo]);
-
-            saveStyleToStore(styleNo, {
-                styleNo: styleNo,
-                operations: parsedOps,
-                photo: photoDataUrl,
-                updatedAt: new Date().toISOString()
-            });
+            const existed = Boolean(getSavedStyles()[styleNo]);
+            saveStyleToStore(styleNo, parsedOps);
 
             document.getElementById("styleInput").value = styleNo;
             closeUploadModal();
             searchStyle();
 
-            document.getElementById("msg-bar").innerText = existedBefore
-                ? `🔄 Style "${styleNo}" Replaced & Locked in Standard Format!`
-                : `✅ New Style "${styleNo}" Uploaded & Locked in Standard Format!`;
+            document.getElementById("msg-bar").innerText = existed
+                ? `🔄 Style "${styleNo}" Replaced!`
+                : `✅ Style "${styleNo}" Uploaded!`;
         } catch (err) {
             modalStatus.style.color = "#dc2626";
-            modalStatus.innerText = "❌ ফাইলটি প্রসেস করা যায়নি, অনুগ্রহ করে আবার চেষ্টা করুন।";
+            modalStatus.innerText = "❌ ফাইলটি পড়া যায়নি!";
         }
     }
 
@@ -853,24 +728,10 @@
         let currentSec = "Knitting";
 
         const ignoredKeywords = [
-            "jl fashions limited",
-            "industrial engineering",
-            "costing operation bulletin",
-            "customer :",
-            "sample size",
-            "size range",
-            "yarn type",
-            "k.structure",
-            "working hr's",
-            "machine type",
-            "m/c speed",
-            "total linking sam",
-            "working mins / day",
-            "op no",
-            "sq no",
-            "engyme wash",
-            "merino wash",
-            "acid wash"
+            "jl fashions limited", "industrial engineering", "costing operation bulletin",
+            "customer :", "sample size", "size range", "yarn type", "k.structure",
+            "working hr's", "machine type", "m/c speed", "total linking sam",
+            "working mins / day", "op no", "sq no", "engyme wash", "merino wash", "acid wash"
         ];
 
         rows.forEach((r, idx) => {
@@ -893,8 +754,7 @@
             let sqCell = String(r[1] ?? "").trim();
             let opName = String(r[3] || r[2] || r[1] || "").trim();
 
-            if (!opName) return;
-            if (/^\d+(\.\d+)?$/.test(opName)) return;
+            if (!opName || /^\d+(\.\d+)?$/.test(opName)) return;
 
             const isTotal = opName.toLowerCase().includes("total");
             const isNumericOp = /^\d+$/.test(opCell);
@@ -996,29 +856,6 @@
         tbody.innerHTML = fragments.join("");
     }
 
-    // Try uploaded photo -> styles/<style>.jpg -> styles/<style>.png -> original garment photo
-    function applyOriginalPhoto(styleVal, customPhotoData) {
-        const imgEl = document.getElementById("style-photo");
-        if (customPhotoData) {
-            imgEl.onerror = function() {
-                this.onerror = null;
-                this.src = ORIGINAL_GARMENT_PHOTO;
-            };
-            imgEl.src = customPhotoData;
-            return;
-        }
-
-        const encoded = encodeURIComponent(styleVal);
-        imgEl.onerror = function() {
-            this.onerror = function() {
-                this.onerror = null;
-                this.src = ORIGINAL_GARMENT_PHOTO;
-            };
-            this.src = `styles/${encoded}.png`;
-        };
-        imgEl.src = `styles/${encoded}.jpg`;
-    }
-
     async function searchStyle() {
         const styleVal = document.getElementById("styleInput").value.trim();
         const msgBar = document.getElementById("msg-bar");
@@ -1028,18 +865,14 @@
         paperWrap.scrollLeft = 0;
 
         if (!styleVal) return;
-
         document.getElementById("m-style").innerText = styleVal;
 
         const store = getSavedStyles();
         if (store[styleVal]) {
-            applyOriginalPhoto(styleVal, store[styleVal].photo);
             renderStandardOperations(store[styleVal].operations);
-            msgBar.innerText = `Standard Format Locked — Style: ${styleVal} (Original Photo & Single A4 Page)`;
+            msgBar.innerText = `Style: ${styleVal} (Single A4 Page)`;
             return;
         }
-
-        applyOriginalPhoto(styleVal, null);
 
         const hostParts = window.location.hostname.split('.');
         const pathParts = window.location.pathname.split('/').filter(Boolean);
@@ -1056,19 +889,19 @@
                     const ws = pickBestCOBSheet(wb);
                     const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
                     renderStandardOperations(parseExcelRowsToStandard(rows));
-                    msgBar.innerText = `Standard Format Locked — Style: ${styleVal} (Original Photo & Single A4 Page)`;
+                    msgBar.innerText = `Style: ${styleVal} (Single A4 Page)`;
                     return;
                 }
             } catch (e) {}
         }
 
         renderStandardOperations(cloneStandardTemplate());
-        msgBar.innerText = `Standard Format Locked — Style: ${styleVal} (Original Photo & Single A4 Page)`;
+        msgBar.innerText = `Style: ${styleVal} (Single A4 Page)`;
     }
 
     function closeBulletin() {
         document.getElementById("paper-wrap").style.display = "none";
-        document.getElementById("msg-bar").innerText = "Sheet closed. Enter a Style No and click Search to open in standard format.";
+        document.getElementById("msg-bar").innerText = "Sheet closed.";
     }
 
     function exportSinglePageA4PDF() {
@@ -1079,17 +912,8 @@
             margin: [0.1, 0.1, 0.1, 0.1],
             filename: `${styleNo}_COB_A4.pdf`,
             image: { type: "jpeg", quality: 0.98 },
-            html2canvas: {
-                scale: 2,
-                useCORS: true,
-                scrollY: 0,
-                windowWidth: element.scrollWidth
-            },
-            jsPDF: {
-                unit: "mm",
-                format: "a4",
-                orientation: "portrait"
-            },
+            html2canvas: { scale: 2, useCORS: true, scrollY: 0, windowWidth: element.scrollWidth },
+            jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
             pagebreak: { mode: ["avoid-all"] }
         }).from(element).toPdf().get("pdf").then((pdf) => {
             while (pdf.internal.getNumberOfPages() > 1) {
@@ -1099,7 +923,6 @@
     }
 
     refreshStyleChips();
-    applyOriginalPhoto("740683", null);
     renderStandardOperations(cloneStandardTemplate());
 </script>
 
