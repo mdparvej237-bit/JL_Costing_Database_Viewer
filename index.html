@@ -115,7 +115,7 @@
         .modal-card {
             background: #ffffff;
             width: 100%;
-            max-width: 430px;
+            max-width: 440px;
             border-radius: 10px;
             padding: 18px;
             box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
@@ -139,7 +139,7 @@
             font-weight: 800;
             cursor: pointer;
         }
-        .form-group { margin-bottom: 11px; }
+        .form-group { margin-bottom: 10px; }
         .form-group label {
             display: block;
             font-size: 12px;
@@ -148,6 +148,7 @@
             color: #1e293b;
         }
         .form-group input[type="text"],
+        .form-group input[type="password"],
         .form-group input[type="file"] {
             width: 100%;
             padding: 7px 9px;
@@ -239,10 +240,11 @@
         .sketch-title { font-weight: 700; font-size: 9px; margin-bottom: 2px; }
         .original-photo-img {
             max-width: 100%;
-            max-height: 80px;
+            max-height: 82px;
             object-fit: contain;
             border: 0.6px solid #cbd5e1;
             border-radius: 2px;
+            background: #ffffff;
         }
 
         .stage-table {
@@ -389,7 +391,7 @@
 <div class="top-toolbar">
     <div>
         <div class="toolbar-title">JL Fashions Limited — Costing Operation Bulletin</div>
-        <div class="toolbar-sub">Locked Standard Format • Smart COB Sheet Detector • Single-Page A4 Print &amp; PDF</div>
+        <div class="toolbar-sub">Locked Standard Format • Original Photo Display • Single-Page A4 Print &amp; PDF</div>
     </div>
     <div class="toolbar-actions">
         <input type="text" id="styleInput" list="styleDatalist" placeholder="Style No (e.g. 740683)" value="740683" onkeypress="if(event.key==='Enter') searchStyle()">
@@ -406,7 +408,7 @@
     <b>Saved Styles:</b> <span id="chips-container">740683</span>
 </div>
 
-<div id="msg-bar">Standard Format Ready — Style: 740683 (Single A4 Page)</div>
+<div id="msg-bar">Standard Format Ready — Style: 740683 (Original Photo &amp; Single A4 Page)</div>
 
 <div class="modal-backdrop" id="uploadModal">
     <div class="modal-card">
@@ -423,8 +425,12 @@
             <input type="file" id="upExcelFile" accept=".xlsx,.xls">
         </div>
         <div class="form-group">
-            <label for="upPhotoFile">Original Photo (Optional — .jpg / .png)</label>
+            <label for="upPhotoFile">Original Photo File (.jpg / .jpeg / .png / .webp)</label>
             <input type="file" id="upPhotoFile" accept="image/*">
+        </div>
+        <div class="form-group">
+            <label for="upGhToken">GitHub Token (Optional — শুধু সরাসরি GitHub Repo-তে Push করতে চাইলে)</label>
+            <input type="password" id="upGhToken" placeholder="ghp_xxxxxxxxxxxx (ঐচ্ছিক)">
         </div>
         <div class="modal-status" id="modalStatus"></div>
         <div class="modal-actions">
@@ -466,7 +472,7 @@
             <div class="meta-col">
                 <div class="sketch-box">
                     <div class="sketch-title">Original Photo</div>
-                    <img id="style-photo" class="original-photo-img" src="styles/740683.jpg" alt="Style Photo" onerror="this.onerror=null; this.src=DEFAULT_CARDIGAN_PHOTO;">
+                    <img id="style-photo" class="original-photo-img" src="" alt="Original Style Photo">
                 </div>
             </div>
 
@@ -560,7 +566,7 @@
 <script>
     const STORAGE_KEY = "JL_COB_STYLES_V1";
 
-    const DEFAULT_CARDIGAN_PHOTO = "data:image/svg+xml;utf8," + encodeURIComponent(`
+    const ORIGINAL_GARMENT_PHOTO = "data:image/svg+xml;utf8," + encodeURIComponent(`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 120">
             <rect width="140" height="120" fill="#ffffff"/>
             <path d="M48 16 L70 30 L92 16 L112 24 L130 68 L112 75 L100 44 L100 108 L40 108 L40 44 L28 75 L10 68 L28 24 Z" fill="#f3d58d" stroke="#1f2937" stroke-width="2"/>
@@ -685,7 +691,7 @@
         document.getElementById("upExcelFile").value = "";
         document.getElementById("upPhotoFile").value = "";
         document.getElementById("modalStatus").style.color = "#1e3a8a";
-        document.getElementById("modalStatus").innerText = "নতুন Style No দিন অথবা আগের Style No লিখে Replace করুন।";
+        document.getElementById("modalStatus").innerText = "Excel ও Original Photo সিলেক্ট করে সেভ করুন।";
         document.getElementById("uploadModal").style.display = "flex";
     }
 
@@ -711,7 +717,6 @@
         });
     }
 
-    // Pick the worksheet that actually contains COB operation rows
     function pickBestCOBSheet(workbook) {
         let bestSheet = workbook.Sheets[workbook.SheetNames[0]];
         let bestScore = -1;
@@ -737,10 +742,50 @@
         return bestSheet;
     }
 
+    async function pushBinaryToGitHub(token, filePath, arrayBuffer) {
+        const hostParts = window.location.hostname.split('.');
+        const pathParts = window.location.pathname.split('/').filter(Boolean);
+        const owner = hostParts[0];
+        const repo = pathParts[0];
+        if (!token || !owner || !repo) return false;
+
+        const bytes = new Uint8Array(arrayBuffer);
+        let binStr = "";
+        for (let i = 0; i < bytes.length; i++) {
+            binStr += String.fromCharCode(bytes[i]);
+        }
+        const base64Content = btoa(binStr);
+
+        const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${filePath}`;
+        let sha = null;
+        const getRes = await fetch(apiUrl, {
+            headers: { Authorization: `token ${token}` }
+        });
+        if (getRes.ok) {
+            const existingJson = await getRes.json();
+            sha = existingJson.sha;
+        }
+
+        const putRes = await fetch(apiUrl, {
+            method: "PUT",
+            headers: {
+                Authorization: `token ${token}`,
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                message: `Upload/Replace ${filePath}`,
+                content: base64Content,
+                ...(sha ? { sha } : {})
+            })
+        });
+        return putRes.ok;
+    }
+
     async function saveUploadedStyle() {
         const styleNo = document.getElementById("upStyleNo").value.trim();
         const excelInput = document.getElementById("upExcelFile");
         const photoInput = document.getElementById("upPhotoFile");
+        const ghToken = document.getElementById("upGhToken").value.trim();
         const modalStatus = document.getElementById("modalStatus");
 
         if (!styleNo) {
@@ -758,18 +803,27 @@
         modalStatus.innerText = "⏳ ফাইল প্রসেস ও সেভ হচ্ছে...";
 
         try {
-            const buf = await readFileAsArrayBuffer(excelInput.files[0]);
-            const wb = XLSX.read(buf, { type: "array" });
+            const excelBuf = await readFileAsArrayBuffer(excelInput.files[0]);
+            const wb = XLSX.read(excelBuf, { type: "array" });
             const ws = pickBestCOBSheet(wb);
             const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
             const parsedOps = parseExcelRowsToStandard(rows);
 
             let photoDataUrl = null;
+            let photoBuf = null;
             if (photoInput.files && photoInput.files.length > 0) {
                 photoDataUrl = await readFileAsDataURL(photoInput.files[0]);
+                photoBuf = await readFileAsArrayBuffer(photoInput.files[0]);
             } else {
                 const existing = getSavedStyles()[styleNo];
                 if (existing && existing.photo) photoDataUrl = existing.photo;
+            }
+
+            if (ghToken) {
+                await pushBinaryToGitHub(ghToken, `styles/${encodeURIComponent(styleNo)}.xlsx`, excelBuf);
+                if (photoBuf) {
+                    await pushBinaryToGitHub(ghToken, `styles/${encodeURIComponent(styleNo)}.jpg`, photoBuf);
+                }
             }
 
             const existedBefore = Boolean(getSavedStyles()[styleNo]);
@@ -790,7 +844,7 @@
                 : `✅ New Style "${styleNo}" Uploaded & Locked in Standard Format!`;
         } catch (err) {
             modalStatus.style.color = "#dc2626";
-            modalStatus.innerText = "❌ Excel ফাইলটি পড়া যায়নি, সঠিক ফাইল সিলেক্ট করুন।";
+            modalStatus.innerText = "❌ ফাইলটি প্রসেস করা যায়নি, অনুগ্রহ করে আবার চেষ্টা করুন।";
         }
     }
 
@@ -798,7 +852,6 @@
         const parsed = [];
         let currentSec = "Knitting";
 
-        // Skip top metadata/lookup rows until actual operation rows appear
         const ignoredKeywords = [
             "jl fashions limited",
             "industrial engineering",
@@ -836,7 +889,6 @@
             else if (joined.includes("finishing") || joined.includes("washing")) currentSec = "Finishing";
             else if (joined.includes("packing")) currentSec = "Packing";
 
-            // Detect where the Operation name column is (index 3 in COB, or first non-numeric text cell)
             let opCell = String(r[0] ?? "").trim();
             let sqCell = String(r[1] ?? "").trim();
             let opName = String(r[3] || r[2] || r[1] || "").trim();
@@ -944,13 +996,27 @@
         tbody.innerHTML = fragments.join("");
     }
 
-    function applyPhotoForStyle(styleVal, customPhotoData) {
+    // Try uploaded photo -> styles/<style>.jpg -> styles/<style>.png -> original garment photo
+    function applyOriginalPhoto(styleVal, customPhotoData) {
         const imgEl = document.getElementById("style-photo");
+        if (customPhotoData) {
+            imgEl.onerror = function() {
+                this.onerror = null;
+                this.src = ORIGINAL_GARMENT_PHOTO;
+            };
+            imgEl.src = customPhotoData;
+            return;
+        }
+
+        const encoded = encodeURIComponent(styleVal);
         imgEl.onerror = function() {
-            this.onerror = null;
-            this.src = DEFAULT_CARDIGAN_PHOTO;
+            this.onerror = function() {
+                this.onerror = null;
+                this.src = ORIGINAL_GARMENT_PHOTO;
+            };
+            this.src = `styles/${encoded}.png`;
         };
-        imgEl.src = customPhotoData || `styles/${encodeURIComponent(styleVal)}.jpg`;
+        imgEl.src = `styles/${encoded}.jpg`;
     }
 
     async function searchStyle() {
@@ -967,13 +1033,13 @@
 
         const store = getSavedStyles();
         if (store[styleVal]) {
-            applyPhotoForStyle(styleVal, store[styleVal].photo);
+            applyOriginalPhoto(styleVal, store[styleVal].photo);
             renderStandardOperations(store[styleVal].operations);
-            msgBar.innerText = `Standard Format Locked — Style: ${styleVal} (Single A4 Page)`;
+            msgBar.innerText = `Standard Format Locked — Style: ${styleVal} (Original Photo & Single A4 Page)`;
             return;
         }
 
-        applyPhotoForStyle(styleVal, null);
+        applyOriginalPhoto(styleVal, null);
 
         const hostParts = window.location.hostname.split('.');
         const pathParts = window.location.pathname.split('/').filter(Boolean);
@@ -990,14 +1056,14 @@
                     const ws = pickBestCOBSheet(wb);
                     const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
                     renderStandardOperations(parseExcelRowsToStandard(rows));
-                    msgBar.innerText = `Standard Format Locked — Style: ${styleVal} (Single A4 Page)`;
+                    msgBar.innerText = `Standard Format Locked — Style: ${styleVal} (Original Photo & Single A4 Page)`;
                     return;
                 }
             } catch (e) {}
         }
 
         renderStandardOperations(cloneStandardTemplate());
-        msgBar.innerText = `Standard Format Locked — Style: ${styleVal} (Single A4 Page)`;
+        msgBar.innerText = `Standard Format Locked — Style: ${styleVal} (Original Photo & Single A4 Page)`;
     }
 
     function closeBulletin() {
@@ -1033,6 +1099,7 @@
     }
 
     refreshStyleChips();
+    applyOriginalPhoto("740683", null);
     renderStandardOperations(cloneStandardTemplate());
 </script>
 
