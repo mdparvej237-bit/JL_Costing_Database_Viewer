@@ -29,8 +29,9 @@
             justify-content: space-between;
             align-items: center;
             gap: 8px;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.15);
         }
-        .toolbar-title { font-size: 14px; font-weight: 800; }
+        .toolbar-title { font-size: 14px; font-weight: 800; letter-spacing: 0.2px; }
         .toolbar-sub { font-size: 10.5px; color: #94a3b8; }
         .toolbar-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
         .toolbar-actions input {
@@ -52,6 +53,9 @@
             font-weight: 700;
             cursor: pointer;
             color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
         }
         .t-btn-search { background: #2563eb; }
         .t-btn-search:hover { background: #1d4ed8; }
@@ -98,7 +102,6 @@
             text-align: center;
         }
 
-        /* Simple Upload Modal */
         .modal-backdrop {
             display: none;
             position: fixed;
@@ -112,7 +115,7 @@
         .modal-card {
             background: #ffffff;
             width: 100%;
-            max-width: 400px;
+            max-width: 430px;
             border-radius: 10px;
             padding: 18px;
             box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
@@ -126,7 +129,7 @@
             padding-bottom: 8px;
             margin-bottom: 12px;
         }
-        .modal-head h3 { margin: 0; font-size: 15px; }
+        .modal-head h3 { margin: 0; font-size: 15px; color: #0f172a; }
         .modal-close-x {
             background: #fee2e2;
             color: #b91c1c;
@@ -136,12 +139,13 @@
             font-weight: 800;
             cursor: pointer;
         }
-        .form-group { margin-bottom: 12px; }
+        .form-group { margin-bottom: 11px; }
         .form-group label {
             display: block;
             font-size: 12px;
             font-weight: 700;
             margin-bottom: 4px;
+            color: #1e293b;
         }
         .form-group input[type="text"],
         .form-group input[type="file"] {
@@ -185,9 +189,10 @@
             text-align: center;
             border-bottom: 1.2px solid #1f2937;
             padding: 3px 6px;
+            background: #ffffff;
         }
-        .cob-banner .co-name { font-size: 12.5px; font-weight: 800; }
-        .cob-banner .dept-name { font-size: 9.5px; font-weight: 700; }
+        .cob-banner .co-name { font-size: 12.5px; font-weight: 800; letter-spacing: 0.4px; }
+        .cob-banner .dept-name { font-size: 9.5px; font-weight: 700; color: #1f2937; }
         .cob-banner .sheet-name { font-size: 10.5px; font-weight: 800; margin-top: 1px; text-decoration: underline; }
 
         .meta-grid {
@@ -357,13 +362,13 @@
 <div class="top-toolbar">
     <div>
         <div class="toolbar-title">JL Fashions Limited — Costing Operation Bulletin</div>
-        <div class="toolbar-sub">Direct Upload &amp; Replace • Single-Page A4 Print &amp; PDF</div>
+        <div class="toolbar-sub">Locked Standard Format • Clean Operation Filter • Single-Page A4 Print &amp; PDF</div>
     </div>
     <div class="toolbar-actions">
         <input type="text" id="styleInput" list="styleDatalist" placeholder="Style No (e.g. 740683)" value="740683" onkeypress="if(event.key==='Enter') searchStyle()">
         <datalist id="styleDatalist"></datalist>
         <button class="t-btn t-btn-search" onclick="searchStyle()">🔍 Search</button>
-        <button class="t-btn t-btn-upload" onclick="openUploadModal()">📤 Upload File</button>
+        <button class="t-btn t-btn-upload" onclick="openUploadModal()">📤 Upload / Replace</button>
         <button class="t-btn t-btn-pdf" onclick="exportSinglePageA4PDF()">⬇️ Download A4 PDF</button>
         <button class="t-btn t-btn-print" onclick="window.print()">🖨️ Print A4</button>
         <button class="t-btn t-btn-close" onclick="closeBulletin()">✖ Close</button>
@@ -374,27 +379,26 @@
     <b>Saved Styles:</b> <span id="chips-container">740683</span>
 </div>
 
-<div id="msg-bar">Ready — Style: 740683 (Single A4 Page)</div>
+<div id="msg-bar">Standard Format Locked — Style: 740683 (Single A4 Page)</div>
 
-<!-- Simple Excel File Upload / Replace Modal (No Photo, No Token) -->
 <div class="modal-backdrop" id="uploadModal">
     <div class="modal-card">
         <div class="modal-head">
-            <h3>📤 Upload / Replace Excel File</h3>
+            <h3>📤 Upload / Replace Style File</h3>
             <button class="modal-close-x" onclick="closeUploadModal()">✖</button>
         </div>
         <div class="form-group">
-            <label for="upStyleNo">Style No</label>
-            <input type="text" id="upStyleNo" placeholder="e.g. 740684">
+            <label for="upStyleNo">Style No (নতুন বা পুরোনো Style No লিখুন)</label>
+            <input type="text" id="upStyleNo" placeholder="e.g. 878947">
         </div>
         <div class="form-group">
-            <label for="upExcelFile">Select Excel File (.xlsx / .xls)</label>
+            <label for="upExcelFile">Excel File (.xlsx / .xls)</label>
             <input type="file" id="upExcelFile" accept=".xlsx,.xls">
         </div>
         <div class="modal-status" id="modalStatus"></div>
         <div class="modal-actions">
             <button class="t-btn t-btn-print" onclick="closeUploadModal()">Cancel</button>
-            <button class="t-btn t-btn-pdf" onclick="uploadExcelDirect()">💾 Upload / Replace</button>
+            <button class="t-btn t-btn-pdf" onclick="uploadExcelDirect()">💾 Save / Replace Style</button>
         </div>
     </div>
 </div>
@@ -430,7 +434,7 @@
 
             <div class="meta-col">
                 <div class="sketch-box">
-                    <div class="sketch-title">Sketch</div>
+                    <div class="sketch-title">Original Photo</div>
                     <svg class="sketch-svg" viewBox="0 0 120 120">
                         <path d="M42 18 L60 32 L78 18 L96 26 L112 68 L96 74 L86 44 L86 106 L34 106 L34 44 L24 74 L8 68 L24 26 Z" fill="#f3d58d" stroke="#1f2937" stroke-width="2"/>
                         <line x1="60" y1="32" x2="60" y2="106" stroke="#374151" stroke-width="1.5"/>
@@ -644,7 +648,7 @@
         document.getElementById("upStyleNo").value = document.getElementById("styleInput").value.trim();
         document.getElementById("upExcelFile").value = "";
         document.getElementById("modalStatus").style.color = "#1e3a8a";
-        document.getElementById("modalStatus").innerText = "Excel ফাইল সিলেক্ট করে Upload / Replace চাপুন।";
+        document.getElementById("modalStatus").innerText = "Excel ফাইল সিলেক্ট করে Save / Replace চাপুন।";
         document.getElementById("uploadModal").style.display = "flex";
     }
 
@@ -670,8 +674,8 @@
             let score = 0;
             for (const r of rows) {
                 const txt = r.join(" ").toLowerCase();
-                if (txt.includes("knitt") || txt.includes("linking") || txt.includes("finishing") || txt.includes("packing")) score += 5;
-                if (txt.includes("operation") && txt.includes("smv")) score += 8;
+                if (txt.includes("knitt back") || txt.includes("sleeve join") || txt.includes("light check") || txt.includes("polybag")) score += 10;
+                if (txt.includes("knitt") || txt.includes("linking") || txt.includes("finishing") || txt.includes("packing")) score += 4;
             }
             if (score > bestScore) {
                 bestScore = score;
@@ -715,23 +719,26 @@
             searchStyle();
 
             document.getElementById("msg-bar").innerText = existed
-                ? `🔄 Style "${styleNo}" Replaced!`
-                : `✅ Style "${styleNo}" Uploaded!`;
+                ? `🔄 Style "${styleNo}" Replaced & Clean Format Locked!`
+                : `✅ Style "${styleNo}" Uploaded & Clean Format Locked!`;
         } catch (err) {
             modalStatus.style.color = "#dc2626";
             modalStatus.innerText = "❌ ফাইলটি পড়া যায়নি!";
         }
     }
 
+    // Start parsing strictly AFTER the operation header row ("Operation" + "SMV") and filter non-operation rows
     function parseExcelRowsToStandard(rows) {
         const parsed = [];
         let currentSec = "Knitting";
+        let headerPassed = false;
 
-        const ignoredKeywords = [
+        const blockWords = [
             "jl fashions limited", "industrial engineering", "costing operation bulletin",
             "customer :", "sample size", "size range", "yarn type", "k.structure",
             "working hr's", "machine type", "m/c speed", "total linking sam",
-            "working mins / day", "op no", "sq no", "engyme wash", "merino wash", "acid wash"
+            "working mins / day", "engyme wash", "merino wash", "acid wash",
+            "normal wash", "percentage", "guage", "minutes", "stage of sample"
         ];
 
         rows.forEach((r, idx) => {
@@ -741,7 +748,15 @@
             if (!nonEmpty) return;
 
             const joined = r.join(" ").toLowerCase().trim();
-            if (ignoredKeywords.some(kw => joined.includes(kw))) return;
+
+            if (!headerPassed) {
+                if (joined.includes("operation") && (joined.includes("smv") || joined.includes("manning"))) {
+                    headerPassed = true;
+                }
+                return;
+            }
+
+            if (blockWords.some(bw => joined.includes(bw))) return;
 
             if (joined.includes("knitting") || joined.includes("knitt ")) currentSec = "Knitting";
             else if (joined.includes("linking") && !joined.includes("sam")) currentSec = "Linking";
@@ -870,7 +885,7 @@
         const store = getSavedStyles();
         if (store[styleVal]) {
             renderStandardOperations(store[styleVal].operations);
-            msgBar.innerText = `Style: ${styleVal} (Single A4 Page)`;
+            msgBar.innerText = `Standard Format Locked — Style: ${styleVal} (Single A4 Page)`;
             return;
         }
 
@@ -889,14 +904,14 @@
                     const ws = pickBestCOBSheet(wb);
                     const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
                     renderStandardOperations(parseExcelRowsToStandard(rows));
-                    msgBar.innerText = `Style: ${styleVal} (Single A4 Page)`;
+                    msgBar.innerText = `Standard Format Locked — Style: ${styleVal} (Single A4 Page)`;
                     return;
                 }
             } catch (e) {}
         }
 
         renderStandardOperations(cloneStandardTemplate());
-        msgBar.innerText = `Style: ${styleVal} (Single A4 Page)`;
+        msgBar.innerText = `Standard Format Locked — Style: ${styleVal} (Single A4 Page)`;
     }
 
     function closeBulletin() {
