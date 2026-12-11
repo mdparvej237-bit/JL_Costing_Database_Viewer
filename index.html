@@ -17,7 +17,7 @@
 
         /* Top Navigation Bar */
         .top-toolbar {
-            max-width: 1120px;
+            max-width: 1140px;
             margin: 0 auto 8px auto;
             background: #0f172a;
             color: #ffffff;
@@ -71,7 +71,7 @@
         .t-btn-close:hover { background: #c2410c; }
 
         #msg-bar {
-            max-width: 1120px;
+            max-width: 1140px;
             margin: 0 auto 6px auto;
             font-size: 11.5px;
             font-weight: 700;
@@ -81,7 +81,7 @@
 
         /* ================= ONLINE DATA ENTRY EDITOR ================= */
         .editor-wrap {
-            max-width: 1120px;
+            max-width: 1140px;
             margin: 0 auto;
             background: #ffffff;
             padding: 16px;
@@ -120,6 +120,20 @@
             font-size: 12px;
             font-weight: 600;
         }
+        .photo-preview-inline {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 6px;
+        }
+        .photo-preview-inline img {
+            width: 58px;
+            height: 58px;
+            object-fit: contain;
+            border: 1px solid #cbd5e1;
+            border-radius: 4px;
+            background: #ffffff;
+        }
 
         .sub-box {
             background: #f8fafc;
@@ -138,6 +152,30 @@
             align-items: center;
         }
 
+        .sec-block {
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            padding: 8px;
+            margin-bottom: 10px;
+            background: #ffffff;
+        }
+        .sec-block-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 5px 8px;
+            border-radius: 4px;
+            margin-bottom: 6px;
+            font-weight: 800;
+            font-size: 12px;
+        }
+        .sec-head-knitting { background: #92d050; color: #111827; }
+        .sec-head-linking  { background: #b4c6e7; color: #111827; }
+        .sec-head-assembly { background: #d9e1f2; color: #111827; }
+        .sec-head-special  { background: #fde68a; color: #111827; }
+        .sec-head-finishing{ background: #e5e7eb; color: #111827; }
+        .sec-head-packing  { background: #f3f4f6; color: #111827; border: 1px solid #d1d5db; }
+
         table.edit-op-table {
             width: 100%;
             border-collapse: collapse;
@@ -145,7 +183,7 @@
         }
         table.edit-op-table th, table.edit-op-table td {
             border: 1px solid #cbd5e1;
-            padding: 4px;
+            padding: 3.5px 4px;
             text-align: center;
         }
         table.edit-op-table th {
@@ -153,9 +191,9 @@
             color: #ffffff;
             font-weight: 700;
         }
-        table.edit-op-table input, table.edit-op-table select {
+        table.edit-op-table input {
             width: 100%;
-            padding: 4px 5px;
+            padding: 3.5px 5px;
             border: 1px solid #cbd5e1;
             border-radius: 4px;
             font-size: 11.5px;
@@ -170,7 +208,7 @@
             cursor: pointer;
             color: #fff;
         }
-        .btn-add-op { background: #0284c7; }
+        .btn-add-op { background: #0f172a; }
         .btn-rm-op { background: #dc2626; }
 
         /* ================= DEFAULT COB SHEET OUTPUT VIEW ================= */
@@ -244,6 +282,14 @@
         }
         .sketch-title { font-weight: 700; font-size: 9px; margin-bottom: 2px; }
         .sketch-svg { width: 76px; height: 76px; }
+        .sketch-img {
+            max-width: 100%;
+            max-height: 82px;
+            object-fit: contain;
+            border: 0.6px solid #cbd5e1;
+            border-radius: 2px;
+            background: #ffffff;
+        }
 
         .stage-table {
             width: 100%;
@@ -288,13 +334,13 @@
             width: 100%;
             border-collapse: collapse;
             table-layout: fixed;
-            font-size: 7.9px;
+            font-size: 7.8px;
             font-variant-numeric: tabular-nums;
         }
         table.op-table th, table.op-table td {
             border: 0.6px solid #6b7280;
-            padding: 0.9px 3px;
-            line-height: 1.06;
+            padding: 0.8px 3px;
+            line-height: 1.05;
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
@@ -335,7 +381,7 @@
         .row-knitting { background: #92d050 !important; font-weight: 700; }
         .row-linking  { background: #b4c6e7 !important; font-weight: 700; }
         .row-assembly { background: #d9e1f2 !important; font-weight: 700; }
-        .row-button   { background: #fce4d6 !important; font-weight: 700; }
+        .row-special  { background: #fde68a !important; font-weight: 700; }
         .row-finishing{ background: #ededed !important; font-weight: 700; }
         .row-packing  { background: #f2f2f2 !important; font-weight: 700; }
         .row-grand    { background: #cbd5e1 !important; font-weight: 800; border-top: 1.2px solid #111827 !important; border-bottom: 1.2px solid #111827 !important; }
@@ -357,9 +403,9 @@
             }
             .top-toolbar, #msg-bar, .editor-wrap { display: none !important; }
             .paper-wrap { box-shadow: none !important; padding: 0 !important; margin: 0 !important; max-width: 100% !important; width: 100% !important; overflow: visible !important; }
-            #cob-document { min-width: 100% !important; width: 100% !important; zoom: 0.85; }
-            table.op-table { font-size: 7.3px !important; }
-            table.op-table th, table.op-table td { padding: 0.7px 2.5px !important; line-height: 1.04 !important; }
+            #cob-document { min-width: 100% !important; width: 100% !important; zoom: 0.84; }
+            table.op-table { font-size: 7.2px !important; }
+            table.op-table th, table.op-table td { padding: 0.65px 2.5px !important; line-height: 1.03 !important; }
         }
     </style>
 </head>
@@ -368,7 +414,7 @@
 <div class="top-toolbar">
     <div>
         <div class="toolbar-title">JL Fashions Limited — Online Costing Operation Bulletin</div>
-        <div class="toolbar-sub">Direct Data Input • Auto SMV &amp; Manning Calculation • Default Sheet A4 View</div>
+        <div class="toolbar-sub">Section-Wise Rows &amp; +/- Controls • Photo Upload • Default Sheet A4 View</div>
     </div>
     <div class="toolbar-actions">
         <select id="styleSelect" onchange="onStyleSelectChange()">
@@ -396,7 +442,7 @@
     </div>
 
     <div class="sub-box">
-        <div class="sub-box-title">1. Style &amp; Machine Information</div>
+        <div class="sub-box-title">1. Style, Machine &amp; Original Photo</div>
         <div class="form-grid-3">
             <div class="f-item"><label>Customer / Buyer</label><input type="text" id="in-customer" placeholder="e.g. Ann Tylor"></div>
             <div class="f-item"><label>Style No *</label><input type="text" id="in-style" placeholder="e.g. 740683"></div>
@@ -416,6 +462,14 @@
             <div class="f-item"><label>Expected EFF % (Overall)</label><input type="number" id="in-eff" value="70"></div>
             <div class="f-item" style="grid-column: span 2;"><label>Description</label><input type="text" id="in-desc" placeholder="e.g. 7GG Raglan Sleeve Single Layer Button Cardigan"></div>
             <div class="f-item"><label>Comments</label><input type="text" id="in-comments" placeholder="Optional comments"></div>
+            <div class="f-item" style="grid-column: span 2;">
+                <label>Original Photo (Upload Image)</label>
+                <div class="photo-preview-inline">
+                    <input type="file" id="in-photo-file" accept="image/*" onchange="handlePhotoUpload(event)">
+                    <img id="editor-photo-preview" src="" alt="Preview" style="display:none;">
+                    <button type="button" class="btn-mini btn-rm-op" id="btn-clear-photo" style="display:none;" onclick="clearEditorPhoto()">Remove Photo</button>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -430,28 +484,9 @@
 
     <div class="sub-box">
         <div class="sub-box-title">
-            <span>3. Operations Data (শুধু Operation, SMV, M/C Type, EFF%, Type, Cost Center, Actual দিন — Target ও Calculated অটো হবে)</span>
-            <button type="button" class="btn-mini btn-add-op" onclick="addEditorOperationRow()">+ Add Operation Row</button>
+            <span>3. Section-Wise Operations (প্রয়োজনে প্রতিটি সেকশনে + Add Row দিয়ে ঘর বাড়াতে বা ✖ দিয়ে কমাতে পারবেন)</span>
         </div>
-        <div style="overflow-x:auto;">
-            <table class="edit-op-table">
-                <thead>
-                    <tr>
-                        <th style="width:115px;">Section</th>
-                        <th style="width:55px;">Op No</th>
-                        <th>Operation Name</th>
-                        <th style="width:75px;">SMV</th>
-                        <th style="width:85px;">M/C Type</th>
-                        <th style="width:70px;">EFF %</th>
-                        <th style="width:75px;">Op Type</th>
-                        <th style="width:75px;">Cost Center</th>
-                        <th style="width:70px;">Actual MP</th>
-                        <th style="width:45px;">Del</th>
-                    </tr>
-                </thead>
-                <tbody id="edit-op-tbody"></tbody>
-            </table>
-        </div>
+        <div id="sections-editor-container"></div>
     </div>
 
     <div style="text-align:right;">
@@ -490,9 +525,10 @@
             </div>
 
             <div class="meta-col">
-                <div class="sketch-box">
+                <div class="sketch-box" id="sheet-photo-box">
                     <div class="sketch-title">Original Photo</div>
-                    <svg class="sketch-svg" viewBox="0 0 120 120">
+                    <img id="sheet-photo-img" class="sketch-img" src="" alt="Original Photo" style="display:none;">
+                    <svg id="sheet-photo-svg" class="sketch-svg" viewBox="0 0 120 120">
                         <path d="M42 18 L60 32 L78 18 L96 26 L112 68 L96 74 L86 44 L86 106 L34 106 L34 44 L24 74 L8 68 L24 26 Z" fill="#f3d58d" stroke="#1f2937" stroke-width="2"/>
                         <line x1="60" y1="32" x2="60" y2="106" stroke="#374151" stroke-width="1.5"/>
                         <circle cx="56" cy="52" r="2" fill="#1f2937"/><circle cx="56" cy="66" r="2" fill="#1f2937"/>
@@ -583,9 +619,41 @@
 </div>
 
 <script>
-    const ONLINE_STORE_KEY = "JL_ONLINE_COB_DB_V1";
+    const ONLINE_STORE_KEY = "JL_ONLINE_COB_DB_V2";
 
-    // Pre-loaded Demo Style (740683) so you can test immediately
+    // Requested row counts per section:
+    // Knitting: 8, Linking: 10, Assembly: 10, Special Operation: 10, Finishing: 15, Packing: 12
+    const SECTION_CONFIGS = [
+        { key: "Knitting", label: "Knitting", defaultCount: 8, headClass: "sec-head-knitting", rowClass: "row-knitting", sheetTitle: "Knitting SMV :", defaultMc: "7 GG", defaultEff: 95, defaultOptype: "AK", defaultCc: "K" },
+        { key: "Linking", label: "Linking", defaultCount: 10, headClass: "sec-head-linking", rowClass: "row-linking", sheetTitle: "Linking", defaultMc: "14GG", defaultEff: 70, defaultOptype: "LK", defaultCc: "P2P" },
+        { key: "Assembly", label: "Assembly", defaultCount: 10, headClass: "sec-head-assembly", rowClass: "row-assembly", sheetTitle: "Assembling", defaultMc: "H/W", defaultEff: 70, defaultOptype: "H", defaultCc: "P2P" },
+        { key: "Special Operation", label: "Special Operation", defaultCount: 10, headClass: "sec-head-special", rowClass: "row-special", sheetTitle: "Special Operation", defaultMc: "Hand", defaultEff: 70, defaultOptype: "H", defaultCc: "P2P" },
+        { key: "Finishing", label: "Finishing", defaultCount: 15, headClass: "sec-head-finishing", rowClass: "row-finishing", sheetTitle: "Finishing :", defaultMc: "Hand", defaultEff: 70, defaultOptype: "H", defaultCc: "P2P" },
+        { key: "Packing", label: "Packing", defaultCount: 12, headClass: "sec-head-packing", rowClass: "row-packing", sheetTitle: "Packing :", defaultMc: "Hand", defaultEff: 70, defaultOptype: "H", defaultCc: "P2P" }
+    ];
+
+    let currentEditorPhotoData = "";
+
+    function buildDefaultSectionItems() {
+        const list = [];
+        SECTION_CONFIGS.forEach(cfg => {
+            for (let i = 1; i <= cfg.defaultCount; i++) {
+                list.push({
+                    sec: cfg.key,
+                    op: String(i),
+                    name: "",
+                    smv: "",
+                    mc: cfg.defaultMc,
+                    eff: cfg.defaultEff,
+                    optype: cfg.defaultOptype,
+                    cc: cfg.defaultCc,
+                    act: ""
+                });
+            }
+        });
+        return list;
+    }
+
     const DEMO_STYLE_740683 = {
         meta: {
             customer: "Ann Tylor",
@@ -608,7 +676,8 @@
             comments: "",
             stageDate: "17-Oct",
             stageName: "Fit",
-            stageRemarks: ""
+            stageRemarks: "",
+            photoData: ""
         },
         items: [
             { sec: "Knitting", op: "1", name: "Knitt Back", smv: 5.30, mc: "7 GG", eff: 95, optype: "AK", cc: "K", act: 6 },
@@ -632,9 +701,9 @@
             { sec: "Assembly", op: "7", name: "Plaket Stich", smv: 4.40, mc: "Hand", eff: 70, optype: "H", cc: "P2P", act: 7 },
             { sec: "Assembly", op: "8", name: "Neck Pulling", smv: 0.90, mc: "Hand", eff: 70, optype: "H", cc: "P2P", act: 1 },
 
-            { sec: "Button", op: "1", name: "Marking for Button Hole & Attach x 5", smv: 0.40, mc: "Hand", eff: 70, optype: "Hand", cc: "P2P", act: 0.7 },
-            { sec: "Button", op: "2", name: "Button hole x 5", smv: 0.65, mc: "HL MC", eff: 70, optype: "HL MC", cc: "P2P", act: 1.1 },
-            { sec: "Button", op: "3", name: "Button Att x 5", smv: 0.50, mc: "BT MC", eff: 70, optype: "BT MC", cc: "P2P", act: 0.8 },
+            { sec: "Special Operation", op: "1", name: "Marking for Button Hole & Attach x 5", smv: 0.40, mc: "Hand", eff: 70, optype: "Hand", cc: "P2P", act: 0.7 },
+            { sec: "Special Operation", op: "2", name: "Button hole x 5", smv: 0.65, mc: "HL MC", eff: 70, optype: "HL MC", cc: "P2P", act: 1.1 },
+            { sec: "Special Operation", op: "3", name: "Button Att x 5", smv: 0.50, mc: "BT MC", eff: 70, optype: "BT MC", cc: "P2P", act: 0.8 },
 
             { sec: "Finishing", op: "1", name: "Sizing Before Sewing", smv: 0.10, mc: "Hand", eff: 70, optype: "H", cc: "P2P", act: 1 },
             { sec: "Finishing", op: "2", name: "Att. Main label", smv: 0.45, mc: "S/N", eff: 70, optype: "SN", cc: "P2P", act: 1 },
@@ -701,10 +770,131 @@
         }[m]));
     }
 
+    function setEditorPhotoPreview(dataUrl) {
+        currentEditorPhotoData = dataUrl || "";
+        const img = document.getElementById("editor-photo-preview");
+        const rmBtn = document.getElementById("btn-clear-photo");
+        if (currentEditorPhotoData) {
+            img.src = currentEditorPhotoData;
+            img.style.display = "block";
+            rmBtn.style.display = "inline-block";
+        } else {
+            img.src = "";
+            img.style.display = "none";
+            rmBtn.style.display = "none";
+        }
+    }
+
+    function handlePhotoUpload(event) {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => setEditorPhotoPreview(reader.result);
+        reader.readAsDataURL(file);
+    }
+
+    function clearEditorPhoto() {
+        document.getElementById("in-photo-file").value = "";
+        setEditorPhotoPreview("");
+    }
+
+    function renderSectionEditorBlocks(items) {
+        const container = document.getElementById("sections-editor-container");
+        container.innerHTML = "";
+
+        SECTION_CONFIGS.forEach(cfg => {
+            const secRows = (items || []).filter(it => it.sec === cfg.key);
+            const block = document.createElement("div");
+            block.className = "sec-block";
+            block.dataset.sec = cfg.key;
+
+            block.innerHTML = `
+                <div class="sec-block-head ${cfg.headClass}">
+                    <span>${cfg.label} (<span class="sec-row-count">${secRows.length}</span> rows)</span>
+                    <button type="button" class="btn-mini btn-add-op" onclick="addSectionRow('${escapeHtml(cfg.key)}')">+ Add Row</button>
+                </div>
+                <div style="overflow-x:auto;">
+                    <table class="edit-op-table">
+                        <thead>
+                            <tr>
+                                <th style="width:55px;">Op No</th>
+                                <th>Operation Name</th>
+                                <th style="width:75px;">SMV</th>
+                                <th style="width:85px;">M/C Type</th>
+                                <th style="width:70px;">EFF %</th>
+                                <th style="width:75px;">Op Type</th>
+                                <th style="width:75px;">Cost Center</th>
+                                <th style="width:70px;">Actual MP</th>
+                                <th style="width:45px;">Del</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody-${escapeHtml(cfg.key)}"></tbody>
+                    </table>
+                </div>
+            `;
+            container.appendChild(block);
+
+            secRows.forEach((rowData, idx) => {
+                appendRowToSectionTbody(cfg.key, {
+                    op: rowData.op || String(idx + 1),
+                    name: rowData.name || "",
+                    smv: rowData.smv ?? "",
+                    mc: rowData.mc ?? cfg.defaultMc,
+                    eff: rowData.eff ?? cfg.defaultEff,
+                    optype: rowData.optype ?? cfg.defaultOptype,
+                    cc: rowData.cc ?? cfg.defaultCc,
+                    act: rowData.act ?? ""
+                });
+            });
+            updateSectionRowCount(cfg.key);
+        });
+    }
+
+    function appendRowToSectionTbody(secKey, data = {}) {
+        const cfg = SECTION_CONFIGS.find(c => c.key === secKey) || SECTION_CONFIGS[0];
+        const tbody = document.getElementById(`tbody-${secKey}`);
+        if (!tbody) return;
+
+        const nextNum = tbody.querySelectorAll("tr").length + 1;
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+            <td><input type="text" class="e-op" value="${escapeHtml(data.op ?? String(nextNum))}"></td>
+            <td><input type="text" class="e-name" value="${escapeHtml(data.name ?? "")}" placeholder="${cfg.label} operation..."></td>
+            <td><input type="number" step="0.01" class="e-smv" value="${data.smv ?? ""}" placeholder="0.00"></td>
+            <td><input type="text" class="e-mc" value="${escapeHtml(data.mc ?? cfg.defaultMc)}"></td>
+            <td><input type="number" class="e-eff" value="${data.eff ?? cfg.defaultEff}"></td>
+            <td><input type="text" class="e-optype" value="${escapeHtml(data.optype ?? cfg.defaultOptype)}"></td>
+            <td><input type="text" class="e-cc" value="${escapeHtml(data.cc ?? cfg.defaultCc)}"></td>
+            <td><input type="number" step="0.1" class="e-act" value="${data.act ?? ""}" placeholder="0"></td>
+            <td><button type="button" class="btn-mini btn-rm-op" onclick="removeSectionRow(this, '${escapeHtml(secKey)}')">✖</button></td>
+        `;
+        tbody.appendChild(tr);
+        updateSectionRowCount(secKey);
+    }
+
+    function addSectionRow(secKey) {
+        appendRowToSectionTbody(secKey, {});
+    }
+
+    function removeSectionRow(btnEl, secKey) {
+        const tr = btnEl.closest("tr");
+        if (tr) tr.remove();
+        updateSectionRowCount(secKey);
+    }
+
+    function updateSectionRowCount(secKey) {
+        const block = document.querySelector(`.sec-block[data-sec="${secKey}"]`);
+        const tbody = document.getElementById(`tbody-${secKey}`);
+        if (block && tbody) {
+            const span = block.querySelector(".sec-row-count");
+            if (span) span.innerText = tbody.querySelectorAll("tr").length;
+        }
+    }
+
     function openNewStyleEditor() {
         document.getElementById("paper-wrap").style.display = "none";
         document.getElementById("editor-wrap").style.display = "block";
-        document.getElementById("editor-heading").innerText = "➕ Create New Style (Online COB Entry)";
+        document.getElementById("editor-heading").innerText = "➕ Create New Style (Section-Wise COB Entry)";
 
         document.getElementById("in-customer").value = "";
         document.getElementById("in-style").value = "";
@@ -727,13 +917,10 @@
         document.getElementById("in-st-date").value = "";
         document.getElementById("in-st-stage").value = "Fit";
         document.getElementById("in-st-rem").value = "";
+        document.getElementById("in-photo-file").value = "";
+        setEditorPhotoPreview("");
 
-        const tbody = document.getElementById("edit-op-tbody");
-        tbody.innerHTML = "";
-        addEditorOperationRow({ sec: "Knitting", op: "1", name: "Knitt Back", smv: "", mc: "7 GG", eff: 95, optype: "AK", cc: "K", act: "" });
-        addEditorOperationRow({ sec: "Linking", op: "1", name: "Sleeve Join", smv: "", mc: "14GG", eff: 70, optype: "LK", cc: "P2P", act: "" });
-        addEditorOperationRow({ sec: "Finishing", op: "1", name: "Light Check", smv: "", mc: "Hand", eff: 70, optype: "H", cc: "P2P", act: "" });
-        addEditorOperationRow({ sec: "Packing", op: "1", name: "Polybag", smv: "", mc: "Hand", eff: 70, optype: "H", cc: "P2P", act: "" });
+        renderSectionEditorBlocks(buildDefaultSectionItems());
     }
 
     function editCurrentStyle() {
@@ -744,7 +931,7 @@
             return;
         }
         const record = db[styleVal];
-        const m = record.meta;
+        const m = record.meta || {};
 
         document.getElementById("paper-wrap").style.display = "none";
         document.getElementById("editor-wrap").style.display = "block";
@@ -771,37 +958,15 @@
         document.getElementById("in-st-date").value = m.stageDate || "";
         document.getElementById("in-st-stage").value = m.stageName || "";
         document.getElementById("in-st-rem").value = m.stageRemarks || "";
+        document.getElementById("in-photo-file").value = "";
+        setEditorPhotoPreview(m.photoData || "");
 
-        const tbody = document.getElementById("edit-op-tbody");
-        tbody.innerHTML = "";
-        (record.items || []).forEach(it => addEditorOperationRow(it));
+        renderSectionEditorBlocks(record.items || buildDefaultSectionItems());
     }
 
     function cancelEditor() {
         document.getElementById("editor-wrap").style.display = "none";
         onStyleSelectChange();
-    }
-
-    function addEditorOperationRow(data = {}) {
-        const tbody = document.getElementById("edit-op-tbody");
-        const sections = ["Knitting", "Linking", "Assembly", "Button", "Finishing", "Packing"];
-        const secVal = data.sec || "Linking";
-        const secOptions = sections.map(s => `<option value="${s}" ${s === secVal ? "selected" : ""}>${s}</option>`).join("");
-
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-            <td><select class="e-sec">${secOptions}</select></td>
-            <td><input type="text" class="e-op" value="${escapeHtml(data.op ?? "")}" placeholder="1"></td>
-            <td><input type="text" class="e-name" value="${escapeHtml(data.name ?? "")}" placeholder="Operation description"></td>
-            <td><input type="number" step="0.01" class="e-smv" value="${data.smv ?? ""}" placeholder="0.00"></td>
-            <td><input type="text" class="e-mc" value="${escapeHtml(data.mc ?? "")}" placeholder="7 GG / Hand"></td>
-            <td><input type="number" class="e-eff" value="${data.eff ?? 70}"></td>
-            <td><input type="text" class="e-optype" value="${escapeHtml(data.optype ?? "")}" placeholder="AK / LK / H"></td>
-            <td><input type="text" class="e-cc" value="${escapeHtml(data.cc ?? "")}" placeholder="K / P2P"></td>
-            <td><input type="number" step="0.1" class="e-act" value="${data.act ?? ""}" placeholder="1"></td>
-            <td><button type="button" class="btn-mini btn-rm-op" onclick="this.closest('tr').remove()">✖</button></td>
-        `;
-        tbody.appendChild(tr);
     }
 
     function saveAndShowCOB() {
@@ -832,23 +997,30 @@
             comments: document.getElementById("in-comments").value.trim(),
             stageDate: document.getElementById("in-st-date").value.trim(),
             stageName: document.getElementById("in-st-stage").value.trim(),
-            stageRemarks: document.getElementById("in-st-rem").value.trim()
+            stageRemarks: document.getElementById("in-st-rem").value.trim(),
+            photoData: currentEditorPhotoData || ""
         };
 
         const items = [];
-        document.querySelectorAll("#edit-op-tbody tr").forEach(tr => {
-            const name = tr.querySelector(".e-name").value.trim();
-            if (!name) return;
-            items.push({
-                sec: tr.querySelector(".e-sec").value,
-                op: tr.querySelector(".e-op").value.trim(),
-                name: name,
-                smv: Number(tr.querySelector(".e-smv").value) || 0,
-                mc: tr.querySelector(".e-mc").value.trim(),
-                eff: Number(tr.querySelector(".e-eff").value) || 70,
-                optype: tr.querySelector(".e-optype").value.trim(),
-                cc: tr.querySelector(".e-cc").value.trim(),
-                act: tr.querySelector(".e-act").value.trim()
+        SECTION_CONFIGS.forEach(cfg => {
+            const tbody = document.getElementById(`tbody-${cfg.key}`);
+            if (!tbody) return;
+            tbody.querySelectorAll("tr").forEach(tr => {
+                const name = tr.querySelector(".e-name").value.trim();
+                const smvRaw = tr.querySelector(".e-smv").value.trim();
+                const actRaw = tr.querySelector(".e-act").value.trim();
+                if (!name && !smvRaw && !actRaw) return;
+                items.push({
+                    sec: cfg.key,
+                    op: tr.querySelector(".e-op").value.trim(),
+                    name: name,
+                    smv: Number(smvRaw) || 0,
+                    mc: tr.querySelector(".e-mc").value.trim(),
+                    eff: Number(tr.querySelector(".e-eff").value) || cfg.defaultEff,
+                    optype: tr.querySelector(".e-optype").value.trim(),
+                    cc: tr.querySelector(".e-cc").value.trim(),
+                    act: actRaw
+                });
             });
         });
 
@@ -904,7 +1076,7 @@
     }
 
     function renderDefaultCOBSheet(record) {
-        const m = record.meta;
+        const m = record.meta || {};
         const items = record.items || [];
 
         document.getElementById("m-customer").innerText = m.customer || "";
@@ -923,6 +1095,18 @@
         document.getElementById("m-desc").innerText = m.desc || "";
         document.getElementById("m-comments").innerText = m.comments || "";
 
+        const photoImg = document.getElementById("sheet-photo-img");
+        const photoSvg = document.getElementById("sheet-photo-svg");
+        if (m.photoData) {
+            photoImg.src = m.photoData;
+            photoImg.style.display = "block";
+            photoSvg.style.display = "none";
+        } else {
+            photoImg.src = "";
+            photoImg.style.display = "none";
+            photoSvg.style.display = "block";
+        }
+
         document.getElementById("stage-tbody").innerHTML = `
             <tr><td>${escapeHtml(m.stageDate || "") || "&nbsp;"}</td><td>${escapeHtml(m.stageName || "")}</td><td>${escapeHtml(m.stageRemarks || "")}</td></tr>
             <tr><td>&nbsp;</td><td></td><td></td></tr>
@@ -934,16 +1118,6 @@
         const wminDay = Number(m.wminDay) || 600;
         const wminKnit = Number(m.wminKnit) || 1200;
         const overallEff = Number(m.eff) || 70;
-
-        const sectionOrder = ["Knitting", "Linking", "Assembly", "Button", "Finishing", "Packing"];
-        const sectionTitles = {
-            Knitting: "Knitting SMV :",
-            Linking: "Linking",
-            Assembly: "Assembling",
-            Button: "Button",
-            Finishing: "Finishing :",
-            Packing: "Packing :"
-        };
 
         let linkingSmv = 0;
         let linkingActOp = 0;
@@ -984,8 +1158,8 @@
         document.getElementById("s-wmin-knit").innerText = wminKnit;
 
         const fragments = [];
-        sectionOrder.forEach(sec => {
-            const secItems = items.filter(it => it.sec === sec);
+        SECTION_CONFIGS.forEach(cfg => {
+            const secItems = items.filter(it => it.sec === cfg.key);
             if (secItems.length === 0) return;
 
             let secSmv = 0;
@@ -993,24 +1167,24 @@
             secItems.forEach(it => {
                 const smv = Number(it.smv) || 0;
                 const effDec = (Number(it.eff) || 70) / 100;
-                const mins = sec === "Knitting" ? wminKnit : wminDay;
+                const mins = cfg.key === "Knitting" ? wminKnit : wminDay;
                 const target = smv > 0 ? (mins * effDec) / smv : 0;
                 const calc = target > 0 ? (mins * effDec) / target : 0;
                 secSmv += smv;
                 secCalc += calc;
             });
 
-            const extraP2PRow = sec === "Knitting" ? 1 : 0;
+            const extraP2PRow = cfg.key === "Knitting" ? 1 : 0;
             const totalRowSpan = secItems.length + 1 + extraP2PRow;
-            const secEff = sec === "Knitting" ? "95%" : overallEff + "%";
+            const secEff = cfg.key === "Knitting" ? "95%" : overallEff + "%";
             const secTarget = secSmv > 0 ? ((wminDay * (overallEff / 100)) / secSmv).toFixed(2) : "";
 
             fragments.push(`
-                <tr class="row-${sec.toLowerCase()}">
-                    <td class="sec-vert" rowspan="${totalRowSpan}">${sec}</td>
-                    <td colspan="3" class="txt-l op-name-cell">${sectionTitles[sec]}</td>
+                <tr class="${cfg.rowClass}">
+                    <td class="sec-vert" rowspan="${totalRowSpan}">${cfg.label}</td>
+                    <td colspan="3" class="txt-l op-name-cell">${cfg.sheetTitle}</td>
                     <td class="txt-r">${secSmv.toFixed(2)}</td>
-                    <td class="txt-c">${sec === "Knitting" || sec === "Linking" ? "Gauge" : ""}</td>
+                    <td class="txt-c">${cfg.key === "Knitting" || cfg.key === "Linking" ? "Gauge" : ""}</td>
                     <td class="txt-c">${secEff}</td>
                     <td class="txt-r">${secTarget}</td>
                     <td class="txt-c"></td>
@@ -1024,7 +1198,7 @@
                 const smv = Number(it.smv) || 0;
                 const effNum = Number(it.eff) || 70;
                 const effDec = effNum / 100;
-                const mins = sec === "Knitting" ? wminKnit : wminDay;
+                const mins = cfg.key === "Knitting" ? wminKnit : wminDay;
                 const target = smv > 0 ? (mins * effDec) / smv : 0;
                 const calc = target > 0 ? (mins * effDec) / target : 0;
 
@@ -1036,7 +1210,7 @@
                         <td class="txt-r">${smv > 0 ? smv.toFixed(2) : ""}</td>
                         <td class="txt-c">${escapeHtml(it.mc)}</td>
                         <td class="txt-c">${effNum}%</td>
-                        <td class="txt-r">${target > 0 ? (sec === "Knitting" ? target.toFixed(2) : Math.round(target)) : ""}</td>
+                        <td class="txt-r">${target > 0 ? (cfg.key === "Knitting" ? target.toFixed(2) : Math.round(target)) : ""}</td>
                         <td class="txt-c">${escapeHtml(it.optype)}</td>
                         <td class="txt-c">${escapeHtml(it.cc)}</td>
                         <td class="txt-r">${calc > 0 ? calc.toFixed(2) : ""}</td>
@@ -1045,7 +1219,7 @@
                 `);
             });
 
-            if (sec === "Knitting") {
+            if (cfg.key === "Knitting") {
                 const p2pTarget = p2pSmv > 0 ? ((wminDay * (overallEff / 100)) / p2pSmv).toFixed(2) : "";
                 fragments.push(`
                     <tr class="row-knitting">
