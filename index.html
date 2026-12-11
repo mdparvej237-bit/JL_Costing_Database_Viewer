@@ -34,15 +34,17 @@
         .toolbar-title { font-size: 14px; font-weight: 800; letter-spacing: 0.2px; }
         .toolbar-sub { font-size: 10.5px; color: #94a3b8; }
         .toolbar-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-        .toolbar-actions input {
+
+        select#styleSelect {
             padding: 6px 10px;
             border-radius: 6px;
             border: 1px solid #475569;
             font-weight: 700;
             font-size: 12.5px;
-            width: 165px;
+            min-width: 190px;
             background: #ffffff;
             color: #0f172a;
+            cursor: pointer;
         }
 
         .t-btn {
@@ -57,8 +59,6 @@
             align-items: center;
             gap: 4px;
         }
-        .t-btn-search { background: #2563eb; }
-        .t-btn-search:hover { background: #1d4ed8; }
         .t-btn-upload { background: #0284c7; }
         .t-btn-upload:hover { background: #0369a1; }
         .t-btn-pdf { background: #16a34a; }
@@ -67,31 +67,6 @@
         .t-btn-print:hover { background: #334155; }
         .t-btn-close { background: #dc2626; }
         .t-btn-close:hover { background: #b91c1c; }
-
-        .style-bar {
-            max-width: 1080px;
-            margin: 0 auto 6px auto;
-            background: #ffffff;
-            padding: 6px 12px;
-            border-radius: 6px;
-            border: 1px solid #cbd5e1;
-            font-size: 11px;
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 5px;
-        }
-        .style-chip {
-            background: #f1f5f9;
-            border: 1px solid #94a3b8;
-            color: #0f172a;
-            padding: 2px 8px;
-            border-radius: 12px;
-            font-size: 11px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-        .style-chip:hover { background: #2563eb; color: #ffffff; border-color: #2563eb; }
 
         #msg-bar {
             max-width: 1080px;
@@ -115,7 +90,7 @@
         .modal-card {
             background: #ffffff;
             width: 100%;
-            max-width: 430px;
+            max-width: 420px;
             border-radius: 10px;
             padding: 18px;
             box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
@@ -169,6 +144,7 @@
         }
 
         .paper-wrap {
+            display: none;
             max-width: 1080px;
             margin: 0 auto;
             background: #ffffff;
@@ -349,7 +325,7 @@
                 -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
             }
-            .top-toolbar, .style-bar, #msg-bar, .modal-backdrop { display: none !important; }
+            .top-toolbar, #msg-bar, .modal-backdrop { display: none !important; }
             .paper-wrap { box-shadow: none !important; padding: 0 !important; margin: 0 !important; max-width: 100% !important; width: 100% !important; overflow: visible !important; }
             #cob-document { min-width: 100% !important; width: 100% !important; zoom: 0.86; }
             table.op-table { font-size: 7.4px !important; }
@@ -362,24 +338,20 @@
 <div class="top-toolbar">
     <div>
         <div class="toolbar-title">JL Fashions Limited — Costing Operation Bulletin</div>
-        <div class="toolbar-sub">Locked Standard Format • Clean Operation Filter • Single-Page A4 Print &amp; PDF</div>
+        <div class="toolbar-sub">Style List Auto-View • Single-Page A4 Print &amp; PDF</div>
     </div>
     <div class="toolbar-actions">
-        <input type="text" id="styleInput" list="styleDatalist" placeholder="Style No (e.g. 740683)" value="740683" onkeypress="if(event.key==='Enter') searchStyle()">
-        <datalist id="styleDatalist"></datalist>
-        <button class="t-btn t-btn-search" onclick="searchStyle()">🔍 Search</button>
+        <select id="styleSelect" onchange="onStyleListChange()">
+            <option value="">-- Select Style --</option>
+        </select>
         <button class="t-btn t-btn-upload" onclick="openUploadModal()">📤 Upload / Replace</button>
         <button class="t-btn t-btn-pdf" onclick="exportSinglePageA4PDF()">⬇️ Download A4 PDF</button>
         <button class="t-btn t-btn-print" onclick="window.print()">🖨️ Print A4</button>
-        <button class="t-btn t-btn-close" onclick="closeBulletin()">✖ Close</button>
+        <button class="t-btn t-btn-close" onclick="clearSelectedStyle()">✖ Close</button>
     </div>
 </div>
 
-<div class="style-bar" id="style-chips-bar">
-    <b>Saved Styles:</b> <span id="chips-container">740683</span>
-</div>
-
-<div id="msg-bar">Standard Format Locked — Style: 740683 (Single A4 Page)</div>
+<div id="msg-bar">লিস্ট থেকে একটি Style সিলেক্ট করুন (খালি রাখলে PDF/Sheet হাইড থাকবে)</div>
 
 <div class="modal-backdrop" id="uploadModal">
     <div class="modal-card">
@@ -388,7 +360,7 @@
             <button class="modal-close-x" onclick="closeUploadModal()">✖</button>
         </div>
         <div class="form-group">
-            <label for="upStyleNo">Style No (নতুন বা পুরোনো Style No লিখুন)</label>
+            <label for="upStyleNo">Style No</label>
             <input type="text" id="upStyleNo" placeholder="e.g. 878947">
         </div>
         <div class="form-group">
@@ -398,7 +370,7 @@
         <div class="modal-status" id="modalStatus"></div>
         <div class="modal-actions">
             <button class="t-btn t-btn-print" onclick="closeUploadModal()">Cancel</button>
-            <button class="t-btn t-btn-pdf" onclick="uploadExcelDirect()">💾 Save / Replace Style</button>
+            <button class="t-btn t-btn-pdf" onclick="uploadExcelDirect()">💾 Save / Replace</button>
         </div>
     </div>
 </div>
@@ -616,21 +588,24 @@
             updatedAt: new Date().toISOString()
         };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
-        refreshStyleChips();
+        populateStyleList(styleKey);
     }
 
-    function refreshStyleChips() {
+    function populateStyleList(selectedValue) {
         const store = getSavedStyles();
-        const keys = Object.keys(store);
-        const allKeys = ["740683", ...keys.filter(k => k !== "740683")];
+        const savedKeys = Object.keys(store);
+        const allStyles = ["740683", ...savedKeys.filter(k => k !== "740683")];
 
-        document.getElementById("chips-container").innerHTML = allKeys.map(k =>
-            `<button class="style-chip" onclick="quickPickStyle('${escapeHtml(k)}')">${escapeHtml(k)}</button>`
-        ).join("");
+        const selectEl = document.getElementById("styleSelect");
+        const currentVal = selectedValue !== undefined ? selectedValue : selectEl.value;
 
-        document.getElementById("styleDatalist").innerHTML = allKeys.map(k =>
-            `<option value="${escapeHtml(k)}">`
-        ).join("");
+        let optionsHtml = `<option value="">-- Select Style --</option>`;
+        for (let i = 0; i < allStyles.length; i++) {
+            const st = allStyles[i];
+            optionsHtml += `<option value="${escapeHtml(st)}">${escapeHtml(st)}</option>`;
+        }
+        selectEl.innerHTML = optionsHtml;
+        selectEl.value = allStyles.includes(currentVal) ? currentVal : "";
     }
 
     function escapeHtml(str) {
@@ -639,13 +614,9 @@
         }[m]));
     }
 
-    function quickPickStyle(styleKey) {
-        document.getElementById("styleInput").value = styleKey;
-        searchStyle();
-    }
-
     function openUploadModal() {
-        document.getElementById("upStyleNo").value = document.getElementById("styleInput").value.trim();
+        const currentVal = document.getElementById("styleSelect").value;
+        document.getElementById("upStyleNo").value = currentVal;
         document.getElementById("upExcelFile").value = "";
         document.getElementById("modalStatus").style.color = "#1e3a8a";
         document.getElementById("modalStatus").innerText = "Excel ফাইল সিলেক্ট করে Save / Replace চাপুন।";
@@ -711,23 +682,16 @@
             const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
             const parsedOps = parseExcelRowsToStandard(rows);
 
-            const existed = Boolean(getSavedStyles()[styleNo]);
             saveStyleToStore(styleNo, parsedOps);
-
-            document.getElementById("styleInput").value = styleNo;
             closeUploadModal();
-            searchStyle();
-
-            document.getElementById("msg-bar").innerText = existed
-                ? `🔄 Style "${styleNo}" Replaced & Clean Format Locked!`
-                : `✅ Style "${styleNo}" Uploaded & Clean Format Locked!`;
+            onStyleListChange();
+            document.getElementById("msg-bar").innerText = `Style "${styleNo}" লিস্টে যুক্ত হয়েছে — PDF ভিউ ওপেন আছে`;
         } catch (err) {
             modalStatus.style.color = "#dc2626";
             modalStatus.innerText = "❌ ফাইলটি পড়া যায়নি!";
         }
     }
 
-    // Start parsing strictly AFTER the operation header row ("Operation" + "SMV") and filter non-operation rows
     function parseExcelRowsToStandard(rows) {
         const parsed = [];
         let currentSec = "Knitting";
@@ -871,21 +835,26 @@
         tbody.innerHTML = fragments.join("");
     }
 
-    async function searchStyle() {
-        const styleVal = document.getElementById("styleInput").value.trim();
-        const msgBar = document.getElementById("msg-bar");
+    async function onStyleListChange() {
+        const styleVal = document.getElementById("styleSelect").value;
         const paperWrap = document.getElementById("paper-wrap");
+        const msgBar = document.getElementById("msg-bar");
+
+        // If blank / unselected, hide PDF sheet immediately
+        if (!styleVal) {
+            paperWrap.style.display = "none";
+            msgBar.innerText = "লিস্ট থেকে একটি Style সিলেক্ট করুন (খালি রাখলে PDF/Sheet হাইড থাকবে)";
+            return;
+        }
 
         paperWrap.style.display = "block";
         paperWrap.scrollLeft = 0;
-
-        if (!styleVal) return;
         document.getElementById("m-style").innerText = styleVal;
 
         const store = getSavedStyles();
         if (store[styleVal]) {
             renderStandardOperations(store[styleVal].operations);
-            msgBar.innerText = `Standard Format Locked — Style: ${styleVal} (Single A4 Page)`;
+            msgBar.innerText = `Style: ${styleVal} — PDF / Sheet View`;
             return;
         }
 
@@ -904,23 +873,23 @@
                     const ws = pickBestCOBSheet(wb);
                     const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
                     renderStandardOperations(parseExcelRowsToStandard(rows));
-                    msgBar.innerText = `Standard Format Locked — Style: ${styleVal} (Single A4 Page)`;
+                    msgBar.innerText = `Style: ${styleVal} — PDF / Sheet View`;
                     return;
                 }
             } catch (e) {}
         }
 
         renderStandardOperations(cloneStandardTemplate());
-        msgBar.innerText = `Standard Format Locked — Style: ${styleVal} (Single A4 Page)`;
+        msgBar.innerText = `Style: ${styleVal} — PDF / Sheet View`;
     }
 
-    function closeBulletin() {
-        document.getElementById("paper-wrap").style.display = "none";
-        document.getElementById("msg-bar").innerText = "Sheet closed.";
+    function clearSelectedStyle() {
+        document.getElementById("styleSelect").value = "";
+        onStyleListChange();
     }
 
     function exportSinglePageA4PDF() {
-        const styleNo = document.getElementById("styleInput").value.trim() || "COB";
+        const styleNo = document.getElementById("styleSelect").value || "COB";
         const element = document.getElementById("cob-document");
 
         html2pdf().set({
@@ -937,7 +906,7 @@
         }).save();
     }
 
-    refreshStyleChips();
+    populateStyleList("");
     renderStandardOperations(cloneStandardTemplate());
 </script>
 
