@@ -339,7 +339,7 @@
 <div class="top-toolbar">
     <div>
         <div class="toolbar-title">JL Fashions Limited — Costing Operation Bulletin</div>
-        <div class="toolbar-sub">Exact Cell Mapping • Clean Knitting • Dynamic Stage of Sample • Single-Page A4</div>
+        <div class="toolbar-sub">Auto-Recovered Saved Styles • Row 24 to Packing Total • Single-Page A4</div>
     </div>
     <div class="toolbar-actions">
         <select id="styleSelect" onchange="onStyleListChange()">
@@ -609,6 +609,34 @@
         return BASE_STANDARD_OPERATIONS.map(item => ({ ...item }));
     }
 
+    // Merge all older JL_COB_STYLES_* keys into current STORAGE_KEY so no previous style is lost
+    function migrateOldStylesToCurrent() {
+        try {
+            const currentStore = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+            const legacyKeys = [];
+            for (let i = 0; i < localStorage.length; i++) {
+                const k = localStorage.key(i);
+                if (k && k.startsWith("JL_COB_STYLES_") && k !== STORAGE_KEY) {
+                    legacyKeys.push(k);
+                }
+            }
+            legacyKeys.sort();
+
+            for (const lk of legacyKeys) {
+                try {
+                    const oldObj = JSON.parse(localStorage.getItem(lk) || "{}");
+                    for (const styleId of Object.keys(oldObj)) {
+                        if (!currentStore[styleId]) {
+                            currentStore[styleId] = oldObj[styleId];
+                        }
+                    }
+                } catch (e) {}
+            }
+
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(currentStore));
+        } catch (e) {}
+    }
+
     function getSavedStyles() {
         try {
             return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
@@ -662,7 +690,7 @@
         const savedKeys = Object.keys(store);
         const ghKeys = await fetchLiveGitHubStyles();
 
-        const merged = Array.from(new Set([DEFAULT_STYLE, ...ghKeys, ...savedKeys]));
+        const merged = Array.from(new Set([DEFAULT_STYLE, ...savedKeys, ...ghKeys]));
         const selectEl = document.getElementById("styleSelect");
         const currentVal = selectedValue !== undefined ? selectedValue : selectEl.value;
 
@@ -766,7 +794,6 @@
         return null;
     }
 
-    // Extract Stage of Sample rows (Date, Stage, Remarks) from Excel sheet
     function extractStageOfSample(rows) {
         const extracted = [];
         for (let r = 0; r < rows.length; r++) {
@@ -775,7 +802,7 @@
                 const cell = String(row[c] ?? "").trim().toLowerCase();
                 if (cell === "stage of sample" || cell === "date") {
                     const startR = cell === "stage of sample" ? r + 2 : r + 1;
-                    const dateCol = cell === "stage of sample" ? c : c;
+                    const dateCol = c;
                     for (let sr = startR; sr < Math.min(rows.length, startR + 5); sr++) {
                         const sRow = rows[sr] || [];
                         const dVal = String(sRow[dateCol] ?? "").trim();
@@ -882,7 +909,6 @@
         return forbiddenSubstrings.some(token => joinedText.includes(token));
     }
 
-    // Strict sanitizer so labels/headers never leak into value columns (SMV, M/C Type, Eff, Target, etc.)
     function cleanCellValue(rawVal, fieldKind) {
         if (rawVal === undefined || rawVal === null) return "";
         const txt = String(rawVal).trim();
@@ -905,7 +931,6 @@
         return txt;
     }
 
-    // Read from Row 24 (index 23) down to Packing TOTAL, hiding blank rows/cells and extra non-knitting junk
     function parseExcelStyleData(rows, styleNo) {
         const meta = {
             ...DEFAULT_META,
@@ -932,15 +957,13 @@
 
         const stageRows = extractStageOfSample(rows);
         const colMap = detectColumnMap(rows);
-        const startIdx = 23; // Row 24 (1-based) = index 23 (0-based)
+        const startIdx = 23;
 
         const ops = [];
         let currentSec = "Knitting";
 
         for (let idx = startIdx; idx < rows.length; idx++) {
             const r = rows[idx] || [];
-
-            // Auto-hide completely blank rows from Row 24 down to Packing Total
             const nonEmpty = r.some(c => String(c ?? "").trim() !== "");
             if (!nonEmpty) continue;
 
@@ -973,7 +996,6 @@
             const opNameLower = opName.toLowerCase();
             if (isForbiddenRow(opNameLower)) continue;
 
-            // Remove stray extra non-operation rows inside Knitting (e.g. yarn/gauge lookup rows without Op No or valid COB section title)
             const isNumericOp = /^\d+$/.test(opVal);
             const isGrandTotal = opNameLower === "total" || opNameLower.startsWith("grand total");
             const isKnownSectionRow =
@@ -1276,6 +1298,7 @@
         }).save();
     }
 
+    migrateOldStylesToCurrent();
     populateStyleList("");
     renderStandardOperations(cloneStandardTemplate());
 </script>
