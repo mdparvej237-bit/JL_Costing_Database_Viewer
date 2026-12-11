@@ -425,7 +425,7 @@
                         <tr><th colspan="3">Stage of Sample</th></tr>
                         <tr><th>Date</th><th>Stage</th><th>Remarks</th></tr>
                     </thead>
-                    <tbody>
+                    <tbody id="stage-tbody">
                         <tr><td>17-Oct</td><td>Fit</td><td></td></tr>
                         <tr><td>&nbsp;</td><td></td><td></td></tr>
                         <tr><td>&nbsp;</td><td></td><td></td></tr>
@@ -509,6 +509,14 @@
 <script>
     const STORAGE_KEY = "JL_COB_STYLES_V9";
     const DEFAULT_STYLE = "740683";
+
+    const DEFAULT_STAGE_ROWS = [
+        { date: "17-Oct", stage: "Fit", remarks: "" },
+        { date: "", stage: "", remarks: "" },
+        { date: "", stage: "", remarks: "" },
+        { date: "", stage: "", remarks: "" },
+        { date: "", stage: "", remarks: "" }
+    ];
 
     const DEFAULT_META = {
         customer: "Ann Tylor",
@@ -609,11 +617,12 @@
         }
     }
 
-    function saveStyleToStore(styleKey, metaObj, operations) {
+    function saveStyleToStore(styleKey, metaObj, stageRows, operations) {
         const store = getSavedStyles();
         store[styleKey] = {
             styleNo: styleKey,
             meta: metaObj,
+            stageRows: stageRows,
             operations: operations,
             updatedAt: new Date().toISOString()
         };
@@ -688,7 +697,7 @@
 
         populateStyleList("").then(() => {
             onStyleListChange();
-            msgBar.innerText = `🗑️ Style "${styleVal}" মুছে ফেলা হয়েছে।`;
+            msgBar.innerText = `🗑️ Style "${styleVal}" মুছে ফেলা হয়েছে।`;
         });
     }
 
@@ -757,7 +766,38 @@
         return null;
     }
 
+    // Extract Stage of Sample table rows (Date, Stage, Remarks) from Excel
+    function extractStageOfSample(rows) {
+        const extracted = [];
+        for (let r = 0; r < rows.length; r++) {
+            const row = rows[r] || [];
+            for (let c = 0; c < row.length; c++) {
+                const cell = String(row[c] ?? "").trim().toLowerCase();
+                if (cell === "stage of sample") {
+                    for (let sr = r + 2; sr < Math.min(rows.length, r + 7); sr++) {
+                        const sRow = rows[sr] || [];
+                        const dVal = String(sRow[c] ?? "").trim();
+                        const stVal = String(sRow[c + 1] ?? "").trim();
+                        const rmVal = String(sRow[c + 2] ?? "").trim();
+                        if (dVal || stVal || rmVal) {
+                            extracted.push({ date: dVal, stage: stVal, remarks: rmVal });
+                        }
+                    }
+                    break;
+                }
+            }
+            if (extracted.length > 0) break;
+        }
+        if (extracted.length === 0) return DEFAULT_STAGE_ROWS.map(x => ({ ...x }));
+        while (extracted.length < 5) {
+            extracted.push({ date: "", stage: "", remarks: "" });
+        }
+        return extracted.slice(0, 5);
+    }
+
+    // Detect the exact operation table header row (scan from bottom-up if duplicate headers exist)
     function detectColumnMap(rows) {
+        let headerRowIdx = -1;
         const colMap = {
             opCol: 0,
             sqCol: 1,
@@ -772,13 +812,14 @@
             actCol: 11
         };
 
-        for (let r = 0; r < rows.length; r++) {
+        for (let r = rows.length - 1; r >= 0; r--) {
             const row = rows[r] || [];
             const lowerCells = row.map(c => String(c ?? "").trim().toLowerCase().replace(/\s+/g, " "));
             const hasOperation = lowerCells.findIndex(t => t === "operation" || t.includes("operation name"));
-            const hasSmv = lowerCells.findIndex(t => t === "smv" || t.includes("sam"));
+            const hasSmv = lowerCells.findIndex(t => t === "smv" || t === "sam");
 
             if (hasOperation !== -1 && hasSmv !== -1) {
+                headerRowIdx = r;
                 colMap.nameCol = hasOperation;
                 colMap.smvCol = hasSmv;
 
@@ -802,7 +843,7 @@
             }
         }
 
-        return colMap;
+        return { headerRowIdx, colMap };
     }
 
     function isForbiddenRow(joinedText) {
@@ -841,6 +882,28 @@
         return forbiddenSubstrings.some(token => joinedText.includes(token));
     }
 
+    function sanitizeCellByColumn(rawVal, kind) {
+        if (rawVal === undefined || rawVal === null) return "";
+        const txt = String(rawVal).trim();
+        if (!txt) return "";
+        const low = txt.toLowerCase();
+
+        if (kind === "smv" && (low === "smv" || low === "sam" || low.includes("bulletin"))) return "";
+        if (kind === "mc" && (low.includes("m/c") || low.includes("machine") || low.includes("details") || low.includes("bulletin"))) return "";
+        if (kind === "eff" && (low.includes("efficiency") || low.includes("percentage"))) return "";
+        if (kind === "target" && (low.includes("target") || low.includes("pcs"))) return "";
+        if (kind === "optype" && (low.includes("operation type") || low === "type")) return "";
+        if (kind === "cc" && (low.includes("cost center") || low.includes("cm-cost"))) return "";
+        if (kind === "calc" && low.includes("calculated")) return "";
+        if (kind === "act" && low.includes("actual")) return "";
+
+        if (kind === "eff") return formatPercentOrText(txt);
+        if (kind === "smv" || kind === "target" || kind === "calc" || kind === "act") {
+            return formatTwoDecimals(txt);
+        }
+        return txt;
+    }
+
     // Read strictly from Row 24 (index 23) down to Packing TOTAL, hiding blank cells/rows
     function parseExcelStyleData(rows, styleNo) {
         const meta = {
@@ -866,8 +929,9 @@
             wminKnit: findCellValueByLabel(rows, ["working mins / day for knitting"]) || DEFAULT_META.wminKnit
         };
 
-        const colMap = detectColumnMap(rows);
-        const startIdx = Math.max(23, 0); // Row 24 (1-based) = index 23 (0-based)
+        const stageRows = extractStageOfSample(rows);
+        const { headerRowIdx, colMap } = detectColumnMap(rows);
+        const startIdx = Math.max(23, headerRowIdx !== -1 ? headerRowIdx + 1 : 23);
 
         const ops = [];
         let currentSec = "Knitting";
@@ -917,8 +981,14 @@
                 opNameLower === "trimming" ||
                 opNameLower.includes("special operation") ||
                 opNameLower === "button" ||
-                opNameLower.startsWith("finishing")
+                opNameLower.startsWith("finishing") ||
+                opNameLower === "packing"
             );
+
+            // In Knitting section, allow ONLY actual Knitting operations (numeric Op No) and Knitting SMV / Total P2P SMV headers
+            if (currentSec === "Knitting" && !isNumericOp && !isSectionHeader && !isGrandTotal) {
+                continue;
+            }
 
             ops.push({
                 sec: currentSec,
@@ -927,14 +997,14 @@
                 op: isNumericOp ? opVal : "",
                 sq: sqVal,
                 name: opName,
-                smv: formatTwoDecimals(r[colMap.smvCol]),
-                mc: String(r[colMap.mcCol] ?? "").trim(),
-                eff: formatPercentOrText(r[colMap.effCol]),
-                target: formatTwoDecimals(r[colMap.targetCol]),
-                optype: String(r[colMap.optypeCol] ?? "").trim(),
-                cc: String(r[colMap.ccCol] ?? "").trim(),
-                calc: formatTwoDecimals(r[colMap.calcCol]),
-                act: formatTwoDecimals(r[colMap.actCol])
+                smv: sanitizeCellByColumn(r[colMap.smvCol], "smv"),
+                mc: sanitizeCellByColumn(r[colMap.mcCol], "mc"),
+                eff: sanitizeCellByColumn(r[colMap.effCol], "eff"),
+                target: sanitizeCellByColumn(r[colMap.targetCol], "target"),
+                optype: sanitizeCellByColumn(r[colMap.optypeCol], "optype"),
+                cc: sanitizeCellByColumn(r[colMap.ccCol], "cc"),
+                calc: sanitizeCellByColumn(r[colMap.calcCol], "calc"),
+                act: sanitizeCellByColumn(r[colMap.actCol], "act")
             });
 
             // Stop after Packing TOTAL so nothing below Packing Total is included
@@ -945,6 +1015,7 @@
 
         return {
             meta,
+            stageRows,
             operations: ops.length > 0 ? ops : cloneStandardTemplate()
         };
     }
@@ -977,7 +1048,7 @@
         }
 
         modalStatus.style.color = "#2563eb";
-        modalStatus.innerText = "⏳ এক্সেল শিট পড়া হচ্ছে...";
+        modalStatus.innerText = "⏳ এক্সেল শিট পড়া হচ্ছে...";
 
         try {
             const buf = await readFileAsArrayBuffer(excelInput.files[0]);
@@ -986,18 +1057,18 @@
             const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
             const parsedData = parseExcelStyleData(rows, styleNo);
 
-            saveStyleToStore(styleNo, parsedData.meta, parsedData.operations);
+            saveStyleToStore(styleNo, parsedData.meta, parsedData.stageRows, parsedData.operations);
             closeUploadModal();
             await populateStyleList(styleNo);
             onStyleListChange();
-            document.getElementById("msg-bar").innerText = `✅ Style "${styleNo}" লোড হয়েছে (Row 24 → Packing Total)`;
+            document.getElementById("msg-bar").innerText = `✅ Style "${styleNo}" লোড হয়েছে (Row 24 → Packing Total)`;
         } catch (err) {
             modalStatus.style.color = "#dc2626";
-            modalStatus.innerText = "❌ ফাইলটি পড়া যায়নি!";
+            modalStatus.innerText = "❌ ফাইলটি পড়া যায়নি!";
         }
     }
 
-    function applyMetaToSheet(metaObj, styleVal) {
+    function applyMetaToSheet(metaObj, styleVal, stageRows) {
         const m = metaObj ? { ...metaObj, style: styleVal } : { ...DEFAULT_META, style: styleVal };
         document.getElementById("m-customer").innerText = m.customer || "";
         document.getElementById("m-style").innerText = m.style || "";
@@ -1021,6 +1092,16 @@
         document.getElementById("s-eff").innerText = formatPercentOrText(m.eff) || "";
         document.getElementById("s-eff-val").innerText = m.effVal || "";
         document.getElementById("s-wmin-knit").innerText = m.wminKnit || "";
+
+        const stRows = Array.isArray(stageRows) && stageRows.length > 0 ? stageRows : DEFAULT_STAGE_ROWS;
+        const stageTbody = document.getElementById("stage-tbody");
+        let stHtml = "";
+        for (let i = 0; i < 5; i++) {
+            const row = stRows[i] || { date: "", stage: "", remarks: "" };
+            const dText = row.date ? escapeHtml(row.date) : "&nbsp;";
+            stHtml += `<tr><td>${dText}</td><td>${escapeHtml(row.stage || "")}</td><td>${escapeHtml(row.remarks || "")}</td></tr>`;
+        }
+        stageTbody.innerHTML = stHtml;
     }
 
     function formatTwoDecimals(v) {
@@ -1043,14 +1124,14 @@
                 op: r.op || "",
                 sq: r.sq || "",
                 name: r.name || r.title || "",
-                smv: formatTwoDecimals(r.smv),
-                mc: r.mc || "",
-                eff: formatPercentOrText(r.eff),
-                target: formatTwoDecimals(r.target),
-                optype: r.optype || "",
-                cc: r.cc || "",
-                calc: formatTwoDecimals(r.calc),
-                act: formatTwoDecimals(r.act)
+                smv: sanitizeCellByColumn(r.smv, "smv"),
+                mc: sanitizeCellByColumn(r.mc, "mc"),
+                eff: sanitizeCellByColumn(r.eff, "eff"),
+                target: sanitizeCellByColumn(r.target, "target"),
+                optype: sanitizeCellByColumn(r.optype, "optype"),
+                cc: sanitizeCellByColumn(r.cc, "cc"),
+                calc: sanitizeCellByColumn(r.calc, "calc"),
+                act: sanitizeCellByColumn(r.act, "act")
             }))
             : cloneStandardTemplate();
 
@@ -1131,7 +1212,7 @@
 
         const store = getSavedStyles();
         if (store[styleVal]) {
-            applyMetaToSheet(store[styleVal].meta, styleVal);
+            applyMetaToSheet(store[styleVal].meta, styleVal, store[styleVal].stageRows);
             renderStandardOperations(store[styleVal].operations);
             msgBar.innerText = `Style: ${styleVal} — Row 24 to Packing Total (Single A4 Page)`;
             return;
@@ -1148,7 +1229,7 @@
                     const ws = pickBestCOBSheet(wb);
                     const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
                     const parsed = parseExcelStyleData(rows, styleVal);
-                    applyMetaToSheet(parsed.meta, styleVal);
+                    applyMetaToSheet(parsed.meta, styleVal, parsed.stageRows);
                     renderStandardOperations(parsed.operations);
                     msgBar.innerText = `Style: ${styleVal} — Row 24 to Packing Total (Single A4 Page)`;
                     return;
@@ -1156,7 +1237,7 @@
             } catch (e) {}
         }
 
-        applyMetaToSheet(DEFAULT_META, styleVal);
+        applyMetaToSheet(DEFAULT_META, styleVal, DEFAULT_STAGE_ROWS);
         renderStandardOperations(cloneStandardTemplate());
         msgBar.innerText = `Style: ${styleVal} — Row 24 to Packing Total (Single A4 Page)`;
     }
