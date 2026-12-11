@@ -334,7 +334,7 @@
 <div class="top-toolbar">
     <div>
         <div class="toolbar-title">JL Fashions Limited — Costing Operation Bulletin</div>
-        <div class="toolbar-sub">Locked COB Format • Zero Stray Header Rows • Single-Page A4</div>
+        <div class="toolbar-sub">Aligned Columns • 2-Decimal Rounding • Single-Page A4</div>
     </div>
     <div class="toolbar-actions">
         <select id="styleSelect" onchange="onStyleListChange()">
@@ -358,7 +358,7 @@
         </div>
         <div class="form-group">
             <label for="upStyleNo">Style No</label>
-            <input type="text" id="upStyleNo" placeholder="e.g. 34128 LEANA M-Y">
+            <input type="text" id="upStyleNo" placeholder="e.g. 34129 lizzy Y knitted cardigan">
         </div>
         <div class="form-group">
             <label for="upExcelFile">Excel File (.xlsx / .xls)</label>
@@ -501,7 +501,7 @@
 </div>
 
 <script>
-    const STORAGE_KEY = "JL_COB_STYLES_V8";
+    const STORAGE_KEY = "JL_COB_STYLES_V9";
     const DEFAULT_STYLE = "740683";
 
     const DEFAULT_META = {
@@ -751,91 +751,108 @@
         return null;
     }
 
-    function detectColumnMap(rows) {
-        let headerRowIdx = -1;
-        const colMap = {
-            opCol: 0,
-            sqCol: 1,
-            nameCol: 3,
-            smvCol: 4,
-            mcCol: 5,
-            effCol: 6,
-            targetCol: 7,
-            optypeCol: 8,
-            ccCol: 9,
-            calcCol: 10,
-            actCol: 11
-        };
+    function isForbiddenRow(joinedText) {
+        const forbiddenSubstrings = [
+            "wash", "bulletin", "customer", "style :", "sample size", "size range",
+            "season", "yarn type", "gauge", "guage", "k.structure", "working hr's",
+            "machine type", "system", "m/c speed", "sketch", "stage of sa",
+            "total linking sam", "working mins", "expected eff", "no of op / line",
+            "op no", "sq no", "manning level", "calculated", "actual", "minutes",
+            "percentage", "jl fashions limited", "industrial engineering",
+            "description:", "comments:"
+        ];
+        return forbiddenSubstrings.some(token => joinedText.includes(token));
+    }
 
-        for (let r = 0; r < rows.length; r++) {
-            const row = rows[r] || [];
-            const lowerCells = row.map(c => String(c ?? "").trim().toLowerCase().replace(/\s+/g, " "));
-            const hasOperation = lowerCells.findIndex(t => t === "operation" || t.includes("operation name"));
-            const hasSmv = lowerCells.findIndex(t => t === "smv" || t.includes("sam"));
+    // Normalize any row into clean aligned fields so columns never shift
+    function extractAlignedRowFields(r, currentSec) {
+        const cleanCells = r.map(c => String(c ?? "").trim());
+        const nonEmptyCells = cleanCells.filter(c => c !== "");
+        if (nonEmptyCells.length === 0) return null;
 
-            if (hasOperation !== -1 && hasSmv !== -1) {
-                headerRowIdx = r;
-                colMap.nameCol = hasOperation;
-                colMap.smvCol = hasSmv;
+        const joined = nonEmptyCells.join(" ").toLowerCase().replace(/\s+/g, " ").trim();
+        if (isForbiddenRow(joined)) return null;
 
-                const nextRow = (rows[r + 1] || []).map(c => String(c ?? "").trim().toLowerCase().replace(/\s+/g, " "));
-                for (let c = 0; c < Math.max(lowerCells.length, nextRow.length); c++) {
-                    const h1 = lowerCells[c] || "";
-                    const h2 = nextRow[c] || "";
-                    const combined = `${h1} ${h2}`;
+        let opVal = "";
+        let sqVal = "";
+        let opName = "";
+        const numList = [];
+        const textList = [];
 
-                    if (combined.includes("op no") || combined === "op") colMap.opCol = c;
-                    else if (combined.includes("sq no") || combined === "sq") colMap.sqCol = c;
-                    else if (combined.includes("m/c") || combined.includes("machine")) colMap.mcCol = c;
-                    else if (combined.includes("eff")) colMap.effCol = c;
-                    else if (combined.includes("target")) colMap.targetCol = c;
-                    else if (combined.includes("operation type") || combined === "type") colMap.optypeCol = c;
-                    else if (combined.includes("cost center") || combined.includes("cm-cost")) colMap.ccCol = c;
-                    else if (combined.includes("calculated")) colMap.calcCol = c;
-                    else if (combined.includes("actual")) colMap.actCol = c;
+        for (let i = 0; i < cleanCells.length; i++) {
+            const val = cleanCells[i];
+            if (!val) continue;
+
+            const low = val.toLowerCase();
+            if (["knitting", "linking", "assembly", "assembling", "button", "finishing", "packing", "trimming", "special operation"].includes(low)) {
+                if (!opName) opName = val;
+                continue;
+            }
+
+            if (/^\d+$/.test(val) && !opVal && i <= 2) {
+                opVal = val;
+            } else if (!isNaN(Number(val)) && isFinite(Number(val)) && !val.endsWith("%")) {
+                numList.push(formatTwoDecimals(val));
+            } else {
+                if (!opName && /[a-zA-Z]/.test(val) && val.length > 1) {
+                    opName = val;
+                } else {
+                    textList.push(val);
                 }
-                break;
             }
         }
 
-        return { headerRowIdx, colMap };
-    }
+        if (!opName) return null;
+        const opNameLower = opName.toLowerCase();
+        if (isForbiddenRow(opNameLower)) return null;
 
-    // Strict filter that removes all non-operation blocks (wash lookup, metadata blocks, stage tables, headers)
-    function isForbiddenRow(joinedText) {
-        const forbiddenSubstrings = [
-            "wash",
-            "bulletin",
-            "customer",
-            "style :",
-            "sample size",
-            "size range",
-            "season",
-            "yarn type",
-            "gauge",
-            "guage",
-            "k.structure",
-            "working hr's",
-            "machine type",
-            "system",
-            "m/c speed",
-            "sketch",
-            "stage of sa",
-            "total linking sam",
-            "working mins",
-            "expected eff",
-            "no of op / line",
-            "op no",
-            "sq no",
-            "manning level",
-            "calculated",
-            "actual",
-            "minutes",
-            "percentage",
-            "jl fashions limited",
-            "industrial engineering"
-        ];
-        return forbiddenSubstrings.some(token => joinedText.includes(token));
+        const isNumericOp = /^\d+$/.test(opVal);
+        const isGrandTotal = opNameLower === "total" || opNameLower.startsWith("grand total");
+        const isSectionHeader = !isNumericOp && !isGrandTotal && (
+            opNameLower.includes("smv") ||
+            opNameLower === "linking" ||
+            opNameLower === "assembling" ||
+            opNameLower === "trimming" ||
+            opNameLower.includes("special operation") ||
+            opNameLower === "button" ||
+            opNameLower.startsWith("finishing")
+        );
+
+        // Map numbers cleanly into SMV, Target, Calculated, Actual without overflowing into wrong columns
+        const smv = numList[0] || "";
+        const target = numList[1] || "";
+        const calc = numList[2] || "";
+        const act = numList[3] || "";
+
+        // Map remaining text cleanly into M/C Type, Eff, OpType, CC
+        let eff = "";
+        const otherTexts = [];
+        for (let t = 0; t < textList.length; t++) {
+            const tx = textList[t];
+            if (tx.endsWith("%") && !eff) eff = tx;
+            else otherTexts.push(tx);
+        }
+
+        const mc = otherTexts[0] || "";
+        const optype = otherTexts[1] || "";
+        const cc = otherTexts[2] || "";
+
+        return {
+            sec: currentSec,
+            type: isGrandTotal ? "grand" : (isSectionHeader ? "sec" : "op"),
+            title: opName,
+            op: isNumericOp ? opVal : "",
+            sq: sqVal,
+            name: opName,
+            smv,
+            mc,
+            eff: eff || (isSectionHeader || isNumericOp ? "70%" : ""),
+            target,
+            optype,
+            cc,
+            calc,
+            act
+        };
     }
 
     function parseExcelStyleData(rows, styleNo) {
@@ -862,13 +879,10 @@
             wminKnit: findCellValueByLabel(rows, ["working mins / day for knitting"]) || DEFAULT_META.wminKnit
         };
 
-        const { headerRowIdx, colMap } = detectColumnMap(rows);
-        const startRow = headerRowIdx !== -1 ? headerRowIdx + 1 : 0;
-
         const ops = [];
         let currentSec = "Knitting";
 
-        for (let idx = startRow; idx < rows.length; idx++) {
+        for (let idx = 0; idx < rows.length; idx++) {
             const r = rows[idx] || [];
             const rowNum = idx + 1;
             const nonEmpty = r.some(c => String(c ?? "").trim() !== "");
@@ -876,9 +890,8 @@
             if (!nonEmpty) continue;
 
             const joined = r.join(" ").toLowerCase().replace(/\s+/g, " ").trim();
-            if (isForbiddenRow(joined)) continue;
-
             const leftText = String(r[0] ?? "").trim().toLowerCase();
+
             if (leftText.includes("knitting") || joined.startsWith("knitting")) currentSec = "Knitting";
             else if (leftText.includes("linking") || joined.startsWith("linking")) currentSec = "Linking";
             else if (leftText.includes("assembl") || joined.startsWith("assembl")) currentSec = "Assembly";
@@ -886,52 +899,10 @@
             else if (leftText.includes("finishing") || joined.startsWith("finishing")) currentSec = "Finishing";
             else if (leftText.includes("packing") || joined.startsWith("packing")) currentSec = "Packing";
 
-            const opVal = String(r[colMap.opCol] ?? "").trim();
-            const sqVal = String(r[colMap.sqCol] ?? "").trim();
-            let opName = String(r[colMap.nameCol] ?? "").trim();
-
-            if (!opName) {
-                for (let c = Math.max(0, colMap.opCol); c < colMap.smvCol; c++) {
-                    const cand = String(r[c] ?? "").trim();
-                    if (cand && !/^\d+$/.test(cand) && !["knitting", "linking", "assembly", "button", "finishing", "packing"].includes(cand.toLowerCase())) {
-                        opName = cand;
-                        break;
-                    }
-                }
+            const mapped = extractAlignedRowFields(r, currentSec);
+            if (mapped) {
+                ops.push(mapped);
             }
-
-            if (!opName) continue;
-            const opNameLower = opName.toLowerCase();
-            if (isForbiddenRow(opNameLower)) continue;
-
-            const isNumericOp = /^\d+$/.test(opVal);
-            const isGrandTotal = opNameLower === "total" || opNameLower.startsWith("grand total");
-            const isSectionHeader = !isNumericOp && !isGrandTotal && (
-                opNameLower.includes("smv") ||
-                opNameLower === "linking" ||
-                opNameLower === "assembling" ||
-                opNameLower === "trimming" ||
-                opNameLower.includes("special operation") ||
-                opNameLower === "button" ||
-                opNameLower.startsWith("finishing")
-            );
-
-            ops.push({
-                sec: currentSec,
-                type: isGrandTotal ? "grand" : (isSectionHeader ? "sec" : "op"),
-                title: opName,
-                op: isNumericOp ? opVal : "",
-                sq: sqVal,
-                name: opName,
-                smv: formatTwoDecimals(r[colMap.smvCol]),
-                mc: String(r[colMap.mcCol] ?? "").trim(),
-                eff: formatPercentOrText(r[colMap.effCol]),
-                target: formatTwoDecimals(r[colMap.targetCol]),
-                optype: String(r[colMap.optypeCol] ?? "").trim(),
-                cc: String(r[colMap.ccCol] ?? "").trim(),
-                calc: formatTwoDecimals(r[colMap.calcCol]),
-                act: formatTwoDecimals(r[colMap.actCol])
-            });
         }
 
         return {
@@ -981,7 +952,7 @@
             closeUploadModal();
             await populateStyleList(styleNo);
             onStyleListChange();
-            document.getElementById("msg-bar").innerText = `✅ Style "${styleNo}" লোড ও সেভ হয়েছে (${parsedData.operations.length} rows)`;
+            document.getElementById("msg-bar").innerText = `✅ Style "${styleNo}" লোড ও সেভ হয়েছে`;
         } catch (err) {
             modalStatus.style.color = "#dc2626";
             modalStatus.innerText = "❌ ফাইলটি পড়া যায়নি!";
