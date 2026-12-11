@@ -338,7 +338,7 @@
 <div class="top-toolbar">
     <div>
         <div class="toolbar-title">JL Fashions Limited — Costing Operation Bulletin</div>
-        <div class="toolbar-sub">Style List Auto-View • Single-Page A4 Print &amp; PDF</div>
+        <div class="toolbar-sub">Style List Auto-View • Fixed 2-Decimal &amp; Clean Rows • Single-Page A4</div>
     </div>
     <div class="toolbar-actions">
         <select id="styleSelect" onchange="onStyleListChange()">
@@ -504,7 +504,7 @@
 </div>
 
 <script>
-    const STORAGE_KEY = "JL_COB_STYLES_V1";
+    const STORAGE_KEY = "JL_COB_STYLES_V2";
 
     const BASE_STANDARD_OPERATIONS = [
         { sec: "Knitting", type: "sec", title: "Knitting SMV :", smv: "24.70", mc: "Gauge", eff: "95%", target: "2.31", optype: "", cc: "", calc: "30.18", act: "" },
@@ -685,24 +685,26 @@
             saveStyleToStore(styleNo, parsedOps);
             closeUploadModal();
             onStyleListChange();
-            document.getElementById("msg-bar").innerText = `Style "${styleNo}" লিস্টে যুক্ত হয়েছে — PDF ভিউ ওপেন আছে`;
+            document.getElementById("msg-bar").innerText = `Style "${styleNo}" লিস্টে যুক্ত হয়েছে — Fixed A4 PDF ভিউ ওপেন আছে`;
         } catch (err) {
             modalStatus.style.color = "#dc2626";
             modalStatus.innerText = "❌ ফাইলটি পড়া যায়নি!";
         }
     }
 
+    // Strict filter: excludes sub-headers, metadata, and rounds decimals to 2 places
     function parseExcelRowsToStandard(rows) {
         const parsed = [];
         let currentSec = "Knitting";
-        let headerPassed = false;
 
         const blockWords = [
             "jl fashions limited", "industrial engineering", "costing operation bulletin",
             "customer :", "sample size", "size range", "yarn type", "k.structure",
             "working hr's", "machine type", "m/c speed", "total linking sam",
             "working mins / day", "engyme wash", "merino wash", "acid wash",
-            "normal wash", "percentage", "guage", "minutes", "stage of sample"
+            "normal wash", "percentage", "guage", "minutes", "stage of sample",
+            "op no", "sq no", "m/c type", "expected efficiency", "expected target pcs",
+            "operation type", "cm-cost center", "manning level"
         ];
 
         rows.forEach((r, idx) => {
@@ -712,14 +714,6 @@
             if (!nonEmpty) return;
 
             const joined = r.join(" ").toLowerCase().trim();
-
-            if (!headerPassed) {
-                if (joined.includes("operation") && (joined.includes("smv") || joined.includes("manning"))) {
-                    headerPassed = true;
-                }
-                return;
-            }
-
             if (blockWords.some(bw => joined.includes(bw))) return;
 
             if (joined.includes("knitting") || joined.includes("knitt ")) currentSec = "Knitting";
@@ -745,23 +739,24 @@
                 op: isNumericOp ? opCell : "",
                 sq: sqCell,
                 name: opName,
-                smv: formatNumCell(r[4]),
+                smv: formatTwoDecimals(r[4]),
                 mc: String(r[5] ?? "").trim(),
                 eff: String(r[6] ?? "").trim(),
-                target: formatNumCell(r[7]),
+                target: formatTwoDecimals(r[7]),
                 optype: String(r[8] ?? "").trim(),
                 cc: String(r[9] ?? "").trim(),
-                calc: formatNumCell(r[10]),
-                act: formatNumCell(r[11])
+                calc: formatTwoDecimals(r[10]),
+                act: formatTwoDecimals(r[11])
             });
         });
 
         return parsed.length > 0 ? parsed : cloneStandardTemplate();
     }
 
-    function formatNumCell(v) {
+    function formatTwoDecimals(v) {
         if (v === undefined || v === null || String(v).trim() === "") return "";
         const s = String(v).trim();
+        if (s.endsWith("%")) return s;
         const n = Number(s);
         if (!isNaN(n) && isFinite(n)) {
             return Number.isInteger(n) ? String(n) : n.toFixed(2);
@@ -771,7 +766,13 @@
 
     function renderStandardOperations(sourceRows) {
         const rows = (sourceRows && sourceRows.length > 0)
-            ? sourceRows.map(r => ({ ...r }))
+            ? sourceRows.map(r => ({
+                ...r,
+                smv: formatTwoDecimals(r.smv),
+                target: formatTwoDecimals(r.target),
+                calc: formatTwoDecimals(r.calc),
+                act: formatTwoDecimals(r.act)
+            }))
             : cloneStandardTemplate();
 
         const tbody = document.getElementById("op-tbody");
@@ -840,7 +841,6 @@
         const paperWrap = document.getElementById("paper-wrap");
         const msgBar = document.getElementById("msg-bar");
 
-        // If blank / unselected, hide PDF sheet immediately
         if (!styleVal) {
             paperWrap.style.display = "none";
             msgBar.innerText = "লিস্ট থেকে একটি Style সিলেক্ট করুন (খালি রাখলে PDF/Sheet হাইড থাকবে)";
@@ -854,7 +854,7 @@
         const store = getSavedStyles();
         if (store[styleVal]) {
             renderStandardOperations(store[styleVal].operations);
-            msgBar.innerText = `Style: ${styleVal} — PDF / Sheet View`;
+            msgBar.innerText = `Style: ${styleVal} — Fixed A4 PDF / Sheet View`;
             return;
         }
 
@@ -873,14 +873,14 @@
                     const ws = pickBestCOBSheet(wb);
                     const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
                     renderStandardOperations(parseExcelRowsToStandard(rows));
-                    msgBar.innerText = `Style: ${styleVal} — PDF / Sheet View`;
+                    msgBar.innerText = `Style: ${styleVal} — Fixed A4 PDF / Sheet View`;
                     return;
                 }
             } catch (e) {}
         }
 
         renderStandardOperations(cloneStandardTemplate());
-        msgBar.innerText = `Style: ${styleVal} — PDF / Sheet View`;
+        msgBar.innerText = `Style: ${styleVal} — Fixed A4 PDF / Sheet View`;
     }
 
     function clearSelectedStyle() {
