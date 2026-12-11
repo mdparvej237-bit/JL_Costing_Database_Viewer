@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Style Wise PDF Viewer</title>
+    <!-- Excel & PDF Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f0f4f8; margin: 0; padding: 20px; }
+        .container { max-width: 900px; margin: auto; background: #fff; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); }
+        h2 { text-align: center; color: #1e293b; margin-bottom: 20px; }
+        .search-box { display: flex; gap: 10px; justify-content: center; margin-bottom: 20px; flex-wrap: wrap; }
+        input { padding: 12px 15px; width: 280px; border: 2px solid #cbd5e1; border-radius: 8px; font-size: 16px; outline: none; }
+        input:focus { border-color: #2563eb; }
+        button { padding: 12px 20px; font-size: 15px; font-weight: bold; border: none; border-radius: 8px; cursor: pointer; transition: 0.2s; }
+        .btn-search { background: #2563eb; color: white; }
+        .btn-search:hover { background: #1d4ed8; }
+        .btn-pdf { background: #16a34a; color: white; display: none; }
+        .btn-pdf:hover { background: #15803d; }
+        #status { text-align: center; font-weight: 600; color: #dc2626; margin-bottom: 15px; }
+        #pdf-area { padding: 20px; background: white; border: 1px solid #e2e8f0; border-radius: 8px; overflow-x: auto; display: none; }
+        .style-header { text-align: center; border-bottom: 2px solid #1e293b; padding-bottom: 10px; margin-bottom: 15px; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 20px; }
+        th, td { border: 1px solid #94a3b8; padding: 8px; text-align: left; }
+        th { background-color: #f1f5f9; font-weight: bold; }
+        .sheet-title { background: #1e293b; color: white; padding: 6px 12px; font-size: 14px; border-radius: 4px; margin-top: 15px; display: inline-block; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>🔍 Style Search & PDF Viewer</h2>
+    <div class="search-box">
+        <input type="text" id="styleInput" placeholder="Enter Style No (e.g. ST-101)" onkeypress="if(event.key==='Enter') searchStyle()">
+        <button class="btn-search" onclick="searchStyle()">Search Style</button>
+        <button class="btn-pdf" id="downloadBtn" onclick="downloadPDF()">⬇️ Download PDF</button>
+    </div>
+    <div id="status"></div>
+    <div id="pdf-area"></div>
+</div>
+
+<script>
+    // এখানে আপনার GitHub Username এবং Repository Name বসান
+    const GITHUB_USER = "YOUR_USERNAME"; 
+    const REPO_NAME = "YOUR_REPO_NAME"; 
+
+    async function searchStyle() {
+        const styleNo = document.getElementById('styleInput').value.trim();
+        const status = document.getElementById('status');
+        const pdfArea = document.getElementById('pdf-area');
+        const downloadBtn = document.getElementById('downloadBtn');
+
+        if (!styleNo) {
+            status.innerText = "অনুগ্রহ করে একটি Style No লিখুন!";
+            return;
+        }
+
+        status.style.color = "#2563eb";
+        status.innerText = "ফাইল খোঁজা হচ্ছে...";
+        pdfArea.style.display = "none";
+        downloadBtn.style.display = "none";
+
+        // GitHub থেকে Excel ফাইল লোড করার লিংক
+        const fileUrl = `https://raw.githubusercontent.com/${GITHUB_USER}/${REPO_NAME}/main/styles/${encodeURIComponent(styleNo)}.xlsx`;
+
+        try {
+            const response = await fetch(fileUrl);
+            if (!response.ok) throw new Error("Style ফাইলটি পাওয়া যায়নি!");
+
+            const arrayBuffer = await response.arrayBuffer();
+            const workbook = XLSX.read(arrayBuffer, { type: 'array' });
+
+            let htmlContent = `<div class="style-header"><h2>STYLE SHEET: ${styleNo.toUpperCase()}</h2></div>`;
+
+            // ফাইলের সবগুলো Sheet পড়ে টেবিল বানানো
+            workbook.SheetNames.forEach(sheetName => {
+                const worksheet = workbook.Sheets[sheetName];
+                const htmlTable = XLSX.utils.sheet_to_html(worksheet);
+                htmlContent += `<div class="sheet-title">Sheet: ${sheetName}</div>` + htmlTable;
+            });
+
+            pdfArea.innerHTML = htmlContent;
+            pdfArea.style.display = "block";
+            downloadBtn.style.display = "inline-block";
+            status.innerText = "";
+
+        } catch (error) {
+            status.style.color = "#dc2626";
+            status.innerText = "❌ এই স্টাইলের কোনো Excel ফাইল আপলোড করা নেই!";
+        }
+    }
+
+    function downloadPDF() {
+        const styleNo = document.getElementById('styleInput').value.trim();
+        const element = document.getElementById('pdf-area');
+        const opt = {
+            margin: 0.4,
+            filename: `${styleNo}.pdf`,
+            image: { type: 'jpeg', quality: 0.98 },
+            html2canvas: { scale: 2 },
+            jsPDF: { unit: 'in', format: 'a4', orientation: 'landscape' }
+        };
+        html2pdf().set(opt).from(element).save();
+    }
+</script>
+
+</body>
+</html>
