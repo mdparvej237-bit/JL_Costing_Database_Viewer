@@ -3,255 +3,199 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>JL Costing Database Viewer</title>
-    <!-- Excel & PDF Libraries -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <title>JL Fashions Limited — Costing Operation Bulletin</title>
+    <!-- SheetJS with style/merge support & html2pdf -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <style>
         * { box-sizing: border-box; }
         body {
-            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-            background: #e2e8f0;
+            font-family: Calibri, 'Segoe UI', Arial, sans-serif;
+            background: #dce3ec;
             margin: 0;
-            padding: 12px;
-            color: #0f172a;
-        }
-        .header-banner {
-            max-width: 1150px;
-            margin: 0 auto 12px auto;
-            background: linear-gradient(135deg, #0f172a, #1e3a8a);
-            color: white;
-            padding: 14px 20px;
-            border-radius: 10px;
-            text-align: center;
-            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
-        }
-        .header-banner h1 { margin: 0; font-size: 20px; letter-spacing: 0.8px; font-weight: 800; }
-        .header-banner p { margin: 4px 0 0 0; font-size: 12px; color: #cbd5e1; }
-
-        .container {
-            max-width: 1150px;
-            margin: auto;
-            background: #ffffff;
-            padding: 18px;
-            border-radius: 10px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            padding: 10px;
+            color: #000000;
         }
 
-        .search-section {
-            display: flex;
-            gap: 8px;
-            justify-content: center;
-            align-items: center;
-            flex-wrap: wrap;
-            margin-bottom: 12px;
-        }
-        .search-input-wrap {
-            position: relative;
-            width: 280px;
-            max-width: 100%;
-        }
-        input {
-            width: 100%;
-            padding: 10px 14px;
-            border: 2px solid #cbd5e1;
+        /* Top Control Bar (Excluded from PDF & Print) */
+        .control-panel {
+            max-width: 1280px;
+            margin: 0 auto 10px auto;
+            background: #0f172a;
+            color: #ffffff;
+            padding: 12px 16px;
             border-radius: 8px;
-            font-size: 14px;
-            font-weight: 700;
-            outline: none;
-            transition: 0.2s;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
         }
-        input:focus { border-color: #2563eb; }
-
-        button {
-            padding: 10px 16px;
+        .control-top {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+        .brand-title {
+            font-size: 16px;
+            font-weight: 800;
+            letter-spacing: 0.4px;
+        }
+        .brand-sub {
+            font-size: 11px;
+            color: #94a3b8;
+        }
+        .search-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+        input#styleInput {
+            padding: 8px 12px;
+            border: 2px solid #334155;
+            border-radius: 6px;
             font-size: 13px;
             font-weight: 700;
+            width: 220px;
+            outline: none;
+            background: #ffffff;
+            color: #0f172a;
+        }
+        input#styleInput:focus { border-color: #38bdf8; }
+
+        button.ctrl-btn {
+            padding: 8px 14px;
+            font-size: 12px;
+            font-weight: 700;
             border: none;
-            border-radius: 8px;
+            border-radius: 6px;
             cursor: pointer;
-            transition: 0.2s;
             display: inline-flex;
             align-items: center;
-            gap: 6px;
+            gap: 5px;
         }
-        .btn-search { background: #2563eb; color: white; }
+        .btn-search { background: #2563eb; color: #fff; }
         .btn-search:hover { background: #1d4ed8; }
-        .btn-pdf { background: #16a34a; color: white; display: none; }
+        .btn-pdf { background: #16a34a; color: #fff; display: none; }
         .btn-pdf:hover { background: #15803d; }
-        .btn-print { background: #475569; color: white; display: none; }
+        .btn-print { background: #475569; color: #fff; display: none; }
         .btn-print:hover { background: #334155; }
 
         .style-tags {
-            text-align: center;
-            margin-bottom: 12px;
-            font-size: 12px;
-            color: #475569;
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid #1e293b;
+            font-size: 11.5px;
+            color: #cbd5e1;
         }
         .tag-btn {
-            background: #f1f5f9;
-            color: #0f172a;
-            padding: 4px 10px;
-            border-radius: 16px;
-            font-size: 12px;
+            background: #1e293b;
+            color: #e2e8f0;
+            border: 1px solid #475569;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 11px;
             font-weight: 700;
-            margin: 3px;
-            border: 1px solid #cbd5e1;
+            margin: 2px;
             cursor: pointer;
         }
-        .tag-btn:hover { background: #2563eb; color: white; border-color: #2563eb; }
+        .tag-btn:hover { background: #2563eb; color: #fff; border-color: #2563eb; }
 
         #status {
+            max-width: 1280px;
+            margin: 6px auto;
             text-align: center;
             font-weight: 700;
             font-size: 13px;
-            margin-bottom: 10px;
         }
 
-        /* AI Smart Summary Card */
-        #ai-summary-box {
-            display: none;
-            background: linear-gradient(to right, #eff6ff, #f8fafc);
-            border: 1.5px solid #93c5fd;
-            border-left: 5px solid #2563eb;
-            border-radius: 8px;
-            padding: 12px 15px;
-            margin-bottom: 14px;
-        }
-        .ai-title {
-            font-size: 13px;
-            font-weight: 800;
-            color: #1e3a8a;
-            margin-bottom: 8px;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-        .ai-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-            gap: 8px;
-        }
-        .ai-item {
-            background: #ffffff;
-            border: 1px solid #dbeafe;
-            padding: 6px 10px;
-            border-radius: 6px;
-            font-size: 12px;
-        }
-        .ai-item span { display: block; color: #64748b; font-size: 11px; font-weight: 600; }
-        .ai-item strong { color: #0f172a; font-size: 13px; }
-
-        /* PDF & Fitting Area */
-        #pdf-wrapper {
-            width: 100%;
+        /* COB Sheet Viewport */
+        .sheet-viewport {
+            max-width: 1280px;
+            margin: 0 auto;
             overflow-x: auto;
-        }
-        #pdf-area {
-            padding: 14px;
             background: #ffffff;
-            border: 1.5px solid #94a3b8;
             border-radius: 6px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+        }
+
+        #cob-sheet {
             display: none;
+            background: #ffffff;
+            padding: 8px;
             width: 100%;
         }
-        .doc-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 2px solid #0f172a;
-            padding-bottom: 6px;
-            margin-bottom: 10px;
-        }
-        .doc-header h2 { margin: 0; font-size: 16px; color: #0f172a; font-weight: 800; }
-        .doc-meta { font-size: 11px; color: #334155; text-align: right; font-weight: 600; }
 
-        .sheet-badge {
-            background: #1e3a8a;
-            color: #ffffff;
-            padding: 3px 10px;
-            font-size: 11px;
-            font-weight: 700;
-            border-radius: 4px;
-            margin: 10px 0 6px 0;
-            display: inline-block;
-        }
-
-        /* Compact & Clean Table Formatting */
-        table.costing-table {
+        table.cob-table {
             width: 100%;
             border-collapse: collapse;
-            font-size: 10.5px;
-            table-layout: auto;
-            margin-bottom: 12px;
-        }
-        table.costing-table td, table.costing-table th {
-            border: 1px solid #64748b;
-            padding: 4px 6px;
-            text-align: left;
-            vertical-align: middle;
-            word-break: break-word;
-            line-height: 1.25;
-        }
-        table.costing-table tr:first-child td,
-        table.costing-table tr.header-row td {
-            background-color: #e2e8f0;
-            font-weight: 800;
-            color: #0f172a;
-        }
-        table.costing-table tr:nth-child(even) {
-            background-color: #f8fafc;
-        }
-        table.costing-table tr.total-row td {
-            background-color: #fef3c7;
-            font-weight: 800;
-            color: #0f172a;
-        }
-        td.num-cell {
-            text-align: right !important;
-            font-variant-numeric: tabular-nums;
+            table-layout: fixed;
+            font-family: Calibri, Arial, sans-serif;
+            font-size: 9.5px;
+            line-height: 1.15;
+            color: #000000;
         }
 
+        table.cob-table td {
+            border: 0.75px solid #5a6772;
+            padding: 2px 4px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            vertical-align: middle;
+        }
+
+        /* Default COB Section Styling (Fallback if Excel cell has no explicit fill) */
+        .cob-title-row td {
+            font-weight: 800;
+            text-align: center !important;
+            background-color: #ffffff;
+        }
+        .cob-sec-knitting td { background-color: #92d050 !important; font-weight: 700; }
+        .cob-sec-linking td  { background-color: #b4c6e7 !important; font-weight: 700; }
+        .cob-sec-assembly td { background-color: #d9e1f2 !important; font-weight: 700; }
+        .cob-sec-button td   { background-color: #fce4d6 !important; font-weight: 700; }
+        .cob-sec-finishing td{ background-color: #ededed !important; font-weight: 700; }
+        .cob-sec-packing td  { background-color: #f2f2f2 !important; font-weight: 700; }
+        .cob-total-row td    { background-color: #d9d9d9 !important; font-weight: 800; border-top: 1.5px solid #000; border-bottom: 1.5px solid #000; }
+        .cob-tbl-header td   { background-color: #d9e1f2 !important; font-weight: 700; text-align: center !important; }
+
+        .num-val { text-align: right !important; }
+        .center-val { text-align: center !important; }
+
         @media print {
-            @page { size: A4 landscape; margin: 6mm; }
-            body { background: white; padding: 0; }
-            .header-banner, .search-section, .style-tags, #status, #ai-summary-box { display: none !important; }
-            .container { box-shadow: none; padding: 0; max-width: 100%; }
-            #pdf-area { border: none; padding: 0; display: block !important; }
-            table.costing-table { font-size: 9.5px; }
+            @page { size: A4 portrait; margin: 4mm; }
+            body { background: #ffffff; padding: 0; }
+            .control-panel, #status { display: none !important; }
+            .sheet-viewport { box-shadow: none; overflow: visible; max-width: 100%; }
+            #cob-sheet { display: block !important; padding: 0; }
+            table.cob-table { font-size: 7.5px; line-height: 1.08; }
+            table.cob-table td { padding: 1px 2.5px; }
         }
     </style>
 </head>
 <body>
 
-<div class="header-banner">
-    <h1>JL COSTING DATABASE VIEWER</h1>
-    <p>Smart Costing Sheet Viewer • Auto Empty-Row Filter • One-Page PDF Export</p>
+<div class="control-panel">
+    <div class="control-top">
+        <div>
+            <div class="brand-title">JL FASHIONS LIMITED — COSTING OPERATION BULLETIN</div>
+            <div class="brand-sub">Exact Sheet Layout Viewer • Auto Empty-Row Trim • Full-Page PDF Export</div>
+        </div>
+        <div class="search-controls">
+            <input type="text" id="styleInput" list="styleList" placeholder="Style No (e.g. 740683)" onkeypress="if(event.key==='Enter') searchStyle()">
+            <datalist id="styleList"></datalist>
+            <button class="ctrl-btn btn-search" onclick="searchStyle()">🔍 Search Style</button>
+            <button class="ctrl-btn btn-pdf" id="downloadBtn" onclick="downloadExactPDF()">⬇️ Download PDF</button>
+            <button class="ctrl-btn btn-print" id="printBtn" onclick="window.print()">🖨️ Print</button>
+        </div>
+    </div>
+    <div class="style-tags" id="quickTags">Loading styles...</div>
 </div>
 
-<div class="container">
-    <div class="search-section">
-        <div class="search-input-wrap">
-            <input type="text" id="styleInput" list="styleList" placeholder="Enter or Select Style No..." onkeypress="if(event.key==='Enter') searchStyle()">
-            <datalist id="styleList"></datalist>
-        </div>
-        <button class="btn-search" onclick="searchStyle()">🔍 Search Style</button>
-        <button class="btn-pdf" id="downloadBtn" onclick="downloadPDF()">⬇️ Download Fit PDF</button>
-        <button class="btn-print" id="printBtn" onclick="window.print()">🖨️ Print</button>
-    </div>
+<div id="status"></div>
 
-    <div class="style-tags" id="quickTags">লোড হচ্ছে...</div>
-    <div id="status"></div>
-
-    <!-- AI Smart Costing Summary -->
-    <div id="ai-summary-box">
-        <div class="ai-title">✨ AI Costing Quick Insights</div>
-        <div class="ai-grid" id="ai-insights-grid"></div>
-    </div>
-
-    <div id="pdf-wrapper">
-        <div id="pdf-area"></div>
-    </div>
+<div class="sheet-viewport">
+    <div id="cob-sheet"></div>
 </div>
 
 <script>
@@ -272,14 +216,14 @@
             if (!res.ok) throw new Error("Folder not found");
             const files = await res.json();
 
-            const excelFiles = files.filter(f => f.name.endsWith('.xlsx') || f.name.endsWith('.xls'));
+            const excelFiles = files.filter(f => /\.(xlsx|xls)$/i.test(f.name));
 
             if (excelFiles.length === 0) {
                 quickTags.innerHTML = "⚠️ <b>styles</b> ফোল্ডারে এখনো কোনো Excel ফাইল আপলোড করা হয়নি।";
                 return;
             }
 
-            let tagsHtml = "<b>Available Styles:</b> ";
+            let tagsHtml = "<b>Styles:</b> ";
             let optionsHtml = "";
 
             excelFiles.forEach(file => {
@@ -301,147 +245,183 @@
         searchStyle();
     }
 
-    // AI Smart Extractor: শিট থেকে গুরুত্বপূর্ণ কস্টিং মেট্রিক্স খুঁজে বের করা
-    function generateAISummary(rows, styleNo) {
-        const keywords = [
-            { label: "Buyer / Customer", keys: ["buyer", "customer", "client"] },
-            { label: "Order Qty", keys: ["order qty", "quantity", "qty", "pcs"] },
-            { label: "Fabric / Yarn Cost", keys: ["yarn", "fabric", "knitting"] },
-            { label: "Accessories / Trims", keys: ["trims", "accessories", "trimming"] },
-            { label: "CM / SMV", keys: ["cm", "cost of making", "smv"] },
-            { label: "FOB / Total Price", keys: ["fob", "total price", "unit price", "quoted price", "grand total"] }
-        ];
-
-        let foundInsights = [{ label: "Selected Style", value: styleNo.toUpperCase() }];
-
-        keywords.forEach(item => {
-            let matchedVal = null;
-            for (let r = 0; r < rows.length; r++) {
-                const row = rows[r] || [];
-                for (let c = 0; c < row.length; c++) {
-                    const cellText = String(row[c] ?? "").trim().toLowerCase();
-                    if (!cellText) continue;
-
-                    if (item.keys.some(k => cellText === k || cellText.includes(k))) {
-                        // ডানপাশের প্রথম নন-এম্পটি সেল থেকে ভ্যালু নেওয়া
-                        for (let nextC = c + 1; nextC < Math.min(row.length, c + 5); nextC++) {
-                            const candidate = String(row[nextC] ?? "").trim();
-                            if (candidate && candidate !== ":" && candidate !== "-") {
-                                matchedVal = candidate;
-                                break;
-                            }
-                        }
-                    }
-                    if (matchedVal) break;
-                }
-                if (matchedVal) break;
-            }
-            if (matchedVal) {
-                foundInsights.push({ label: item.label, value: matchedVal });
-            }
-        });
-
-        const summaryBox = document.getElementById('ai-summary-box');
-        const grid = document.getElementById('ai-insights-grid');
-
-        if (foundInsights.length > 1) {
-            grid.innerHTML = foundInsights.map(i => `
-                <div class="ai-item">
-                    <span>${i.label}</span>
-                    <strong>${i.value}</strong>
-                </div>
-            `).join('');
-            summaryBox.style.display = "block";
-        } else {
-            summaryBox.style.display = "none";
+    function excelColorToHex(colorObj) {
+        if (!colorObj) return null;
+        if (colorObj.rgb) {
+            const hex = colorObj.rgb.replace(/^FF/i, '');
+            if (/^[0-9A-Fa-f]{6}$/.test(hex)) return "#" + hex;
         }
+        return null;
     }
 
-    // Excel শিট থেকে ৩৯ নম্বর রো-এর পরের খালি ঘর বাদ দিয়ে ক্লিন HTML টেবিল তৈরি
-    function buildCleanTable(worksheet) {
-        const rawRows = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: "" });
-        if (!rawRows || rawRows.length === 0) return { html: "", rows: [] };
+    function renderCOBWorksheet(worksheet) {
+        const ref = worksheet['!ref'];
+        if (!ref) return "";
 
-        // ডানপাশের সম্পূর্ণ খালি কলাম বাদ দেওয়া
-        let maxCol = 0;
-        rawRows.forEach(row => {
-            for (let c = row.length - 1; c >= 0; c--) {
-                if (String(row[c] ?? "").trim() !== "") {
-                    if (c + 1 > maxCol) maxCol = c + 1;
-                    break;
+        const range = XLSX.utils.decode_range(ref);
+        const merges = worksheet['!merges'] || [];
+
+        // Build merge map: skipMap["r,c"] = true if covered by a merge; spanMap["r,c"] = { rowspan, colspan }
+        const skipMap = {};
+        const spanMap = {};
+
+        merges.forEach(m => {
+            spanMap[`${m.s.r},${m.s.c}`] = {
+                rowspan: m.e.r - m.s.r + 1,
+                colspan: m.e.c - m.s.c + 1
+            };
+            for (let r = m.s.r; r <= m.e.r; r++) {
+                for (let c = m.s.c; c <= m.e.c; c++) {
+                    if (r !== m.s.r || c !== m.s.c) {
+                        skipMap[`${r},${c}`] = true;
+                    }
                 }
             }
         });
 
-        if (maxCol === 0) return { html: "", rows: [] };
+        // Find last non-empty row (also respecting Row 39 empty-row rule) and last non-empty column
+        let maxUsedRow = 0;
+        let maxUsedCol = 0;
 
-        let tableHtml = `<table class="costing-table"><tbody>`;
+        for (let r = range.s.r; r <= range.e.r; r++) {
+            let rowHasValue = false;
+            for (let c = range.s.c; c <= range.e.c; c++) {
+                const addr = XLSX.utils.encode_cell({ r, c });
+                const cell = worksheet[addr];
+                const val = cell && cell.v !== undefined && cell.v !== null ? String(cell.v).trim() : "";
+                if (val !== "") {
+                    rowHasValue = true;
+                    if (c > maxUsedCol) maxUsedCol = c;
+                }
+            }
+            const excelRowNum = r + 1;
+            if (excelRowNum < 39) {
+                if (r > maxUsedRow) maxUsedRow = r;
+            } else if (rowHasValue) {
+                if (r > maxUsedRow) maxUsedRow = r;
+            }
+        }
 
-        rawRows.forEach((row, rowIndex) => {
-            const excelRowNumber = rowIndex + 1; // 1-based Excel row index
+        let html = `<table class="cob-table"><colgroup>`;
+        for (let c = range.s.c; c <= maxUsedCol; c++) {
+            html += `<col>`;
+        }
+        html += `</colgroup><tbody>`;
 
-            // ওই রো-তে কোনো ডেটা আছে কি না চেক করা
-            let hasContent = false;
-            for (let c = 0; c < maxCol; c++) {
-                if (String(row[c] ?? "").trim() !== "") {
-                    hasContent = true;
-                    break;
+        for (let r = range.s.r; r <= maxUsedRow; r++) {
+            const excelRowNum = r + 1;
+            let rowText = "";
+            let rowHasAnyText = false;
+
+            for (let c = range.s.c; c <= maxUsedCol; c++) {
+                const cell = worksheet[XLSX.utils.encode_cell({ r, c })];
+                const txt = cell && cell.v !== undefined && cell.v !== null ? String(cell.v).trim() : "";
+                if (txt !== "") {
+                    rowHasAnyText = true;
+                    rowText += " " + txt.toLowerCase();
                 }
             }
 
-            // শর্ত: Row 39 বা তার পর থেকে কোনো ঘর খালি থাকলে সেটি হাইড করা হবে
-            if (excelRowNumber >= 39 && !hasContent) {
-                return;
+            // Skip completely empty rows from Row 39 downward
+            if (excelRowNum >= 39 && !rowHasAnyText) {
+                continue;
             }
 
-            // ৩৯-এর আগেও যদি একেবারে ফাঁকা রো থাকে তবে পাতলা স্পেসার বা বাদ দেওয়া
-            if (!hasContent) {
-                return;
+            // Detect COB section / summary rows for clean fallback styling
+            let rowClass = "";
+            if (rowText.includes("jl fashions limited") || rowText.includes("costing operation bulletin")) {
+                rowClass = "cob-title-row";
+            } else if (rowText.includes("knitting smv") || rowText.includes("total p2p smv")) {
+                rowClass = "cob-sec-knitting";
+            } else if (rowText.includes("linking") && !rowText.includes("total linking sam")) {
+                rowClass = "cob-sec-linking";
+            } else if (rowText.includes("assembling") || rowText.includes("trimming") || rowText.includes("special operation")) {
+                rowClass = "cob-sec-assembly";
+            } else if (rowText.includes("button") && rowText.includes("marking")) {
+                rowClass = "cob-sec-button";
+            } else if (rowText.includes("finishing :") || rowText.includes("washing sweater")) {
+                rowClass = "cob-sec-finishing";
+            } else if (rowText.includes("packing")) {
+                rowClass = "cob-sec-packing";
+            } else if (rowText.includes("total") && (rowText.includes("58.94") || rowText.includes("81.41") || rowText.includes("93.59") || rowText.trim().endsWith("total"))) {
+                rowClass = "cob-total-row";
+            } else if (rowText.includes("op") && rowText.includes("operation") && rowText.includes("manning level")) {
+                rowClass = "cob-tbl-header";
             }
 
-            const rowTextLower = row.slice(0, maxCol).join(" ").toLowerCase();
-            const isTotalRow = rowTextLower.includes("total") || rowTextLower.includes("fob") || rowTextLower.includes("grand");
+            html += `<tr class="${rowClass}">`;
 
-            tableHtml += `<tr class="${isTotalRow ? 'total-row' : ''}">`;
+            for (let c = range.s.c; c <= maxUsedCol; c++) {
+                if (skipMap[`${r},${c}`]) continue;
 
-            for (let c = 0; c < maxCol; c++) {
-                let val = row[c] !== undefined && row[c] !== null ? String(row[c]).trim() : "";
+                const span = spanMap[`${r},${c}`] || { rowspan: 1, colspan: 1 };
+                const cell = worksheet[XLSX.utils.encode_cell({ r, c })];
 
-                // দশমিক সংখ্যা সুন্দরভাবে ফরম্যাট করা
-                const isNumber = val !== "" && !isNaN(val) && !val.startsWith("0");
-                if (isNumber && val.includes(".")) {
-                    const num = parseFloat(val);
-                    if (!isNaN(num)) val = num.toFixed(2);
+                let displayVal = "";
+                let cellClass = "";
+                let inlineStyle = "";
+
+                if (cell && cell.v !== undefined && cell.v !== null) {
+                    if (typeof cell.v === "number") {
+                        displayVal = Number.isInteger(cell.v) ? String(cell.v) : cell.v.toFixed(2);
+                        cellClass = "num-val";
+                    } else {
+                        displayVal = cell.w !== undefined ? String(cell.w) : String(cell.v);
+                        if (!isNaN(parseFloat(displayVal)) && isFinite(displayVal) && displayVal.trim() !== "") {
+                            cellClass = "num-val";
+                        }
+                    }
+
+                    // Extract Excel cell styling if present
+                    if (cell.s) {
+                        const bgHex = excelColorToHex(cell.s.fgColor);
+                        const fgHex = excelColorToHex(cell.s.font && cell.s.font.color);
+                        if (bgHex && bgHex.toUpperCase() !== "#FFFFFF") {
+                            inlineStyle += `background-color:${bgHex};`;
+                        }
+                        if (fgHex) {
+                            inlineStyle += `color:${fgHex};`;
+                        }
+                        if (cell.s.font && cell.s.font.bold) {
+                            inlineStyle += `font-weight:700;`;
+                        }
+                        if (cell.s.alignment && cell.s.alignment.horizontal) {
+                            inlineStyle += `text-align:${cell.s.alignment.horizontal};`;
+                        }
+                    }
                 }
 
-                tableHtml += `<td class="${isNumber ? 'num-cell' : ''}">${val}</td>`;
+                const rowspanAttr = span.rowspan > 1 ? ` rowspan="${span.rowspan}"` : "";
+                const colspanAttr = span.colspan > 1 ? ` colspan="${span.colspan}"` : "";
+                const styleAttr = inlineStyle ? ` style="${inlineStyle}"` : "";
+                const classAttr = cellClass ? ` class="${cellClass}"` : "";
+
+                html += `<td${rowspanAttr}${colspanAttr}${classAttr}${styleAttr}>${displayVal}</td>`;
             }
 
-            tableHtml += `</tr>`;
-        });
+            html += `</tr>`;
+        }
 
-        tableHtml += `</tbody></table>`;
-        return { html: tableHtml, rows: rawRows };
+        html += `</tbody></table>`;
+        return html;
     }
 
     async function searchStyle() {
         const rawInput = document.getElementById('styleInput').value.trim();
         const status = document.getElementById('status');
-        const pdfArea = document.getElementById('pdf-area');
+        const cobSheet = document.getElementById('cob-sheet');
         const downloadBtn = document.getElementById('downloadBtn');
         const printBtn = document.getElementById('printBtn');
-        const summaryBox = document.getElementById('ai-summary-box');
 
         if (!rawInput) {
-            status.style.color = "#dc2626";
+            status.style.color = "#b91c1c";
             status.innerText = "⚠️ অনুগ্রহ করে একটি Style No লিখুন!";
             return;
         }
 
-        status.style.color = "#2563eb";
-        status.innerText = "⏳ Costing ফাইল লোড হচ্ছে ও ফরম্যাট করা হচ্ছে...";
-        pdfArea.style.display = "none";
-        summaryBox.style.display = "none";
+        status.style.color = "#1d4ed8";
+        status.innerText = "⏳ Costing Operation Bulletin লোড হচ্ছে...";
+        cobSheet.style.display = "none";
         downloadBtn.style.display = "none";
         printBtn.style.display = "none";
 
@@ -452,58 +432,31 @@
             if (!response.ok) throw new Error("File not found");
 
             const arrayBuffer = await response.arrayBuffer();
-            const workbook = XLSX.read(arrayBuffer, { type: 'array' });
+            const workbook = XLSX.read(arrayBuffer, { type: 'array', cellStyles: true });
 
-            const today = new Date().toLocaleDateString('en-GB');
-            let htmlContent = `
-                <div class="doc-header">
-                    <div>
-                        <h2>COSTING SHEET — STYLE: ${rawInput.toUpperCase()}</h2>
-                    </div>
-                    <div class="doc-meta">
-                        <div>Date: ${today}</div>
-                        <div>JL Costing Database</div>
-                    </div>
-                </div>
-            `;
+            const firstSheetName = workbook.SheetNames[0];
+            const worksheet = workbook.Sheets[firstSheetName];
+            const tableHtml = renderCOBWorksheet(worksheet);
 
-            let firstSheetRows = [];
-
-            workbook.SheetNames.forEach((sheetName, idx) => {
-                const worksheet = workbook.Sheets[sheetName];
-                const { html, rows } = buildCleanTable(worksheet);
-                if (idx === 0) firstSheetRows = rows;
-                if (html) {
-                    if (workbook.SheetNames.length > 1) {
-                        htmlContent += `<div class="sheet-badge">Sheet: ${sheetName}</div>`;
-                    }
-                    htmlContent += html;
-                }
-            });
-
-            // AI Summary জেনারেট করা
-            generateAISummary(firstSheetRows, rawInput);
-
-            pdfArea.innerHTML = htmlContent;
-            pdfArea.style.display = "block";
+            cobSheet.innerHTML = tableHtml;
+            cobSheet.style.display = "block";
             downloadBtn.style.display = "inline-flex";
             printBtn.style.display = "inline-flex";
             status.innerText = "";
 
         } catch (error) {
-            status.style.color = "#dc2626";
-            status.innerText = `❌ "${rawInput}" স্টাইলের কোনো Excel ফাইল খুঁজে পাওয়া যায়নি!`;
+            status.style.color = "#b91c1c";
+            status.innerText = `❌ "${rawInput}" স্টাইলের Excel ফাইলটি পাওয়া যায়নি!`;
         }
     }
 
-    // পুরো শিট যেন এক পেজে সুন্দরভাবে ফিট হয় সেজন্য ডাইনামিক স্কেলিং PDF
-    function downloadPDF() {
-        const styleNo = document.getElementById('styleInput').value.trim();
-        const element = document.getElementById('pdf-area');
+    function downloadExactPDF() {
+        const styleNo = document.getElementById('styleInput').value.trim() || "COB";
+        const element = document.getElementById('cob-sheet');
 
         const opt = {
-            margin: [0.2, 0.2, 0.2, 0.2],
-            filename: `${styleNo}_Costing.pdf`,
+            margin: [0.15, 0.15, 0.15, 0.15],
+            filename: `${styleNo}_COB.pdf`,
             image: { type: 'jpeg', quality: 0.98 },
             html2canvas: {
                 scale: 2,
@@ -514,7 +467,7 @@
             jsPDF: {
                 unit: 'in',
                 format: 'a4',
-                orientation: 'landscape'
+                orientation: 'portrait'
             },
             pagebreak: { mode: ['avoid-all', 'css'] }
         };
