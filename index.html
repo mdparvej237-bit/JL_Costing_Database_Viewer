@@ -17,7 +17,6 @@
             color: #111827;
         }
 
-        /* Standard Top Control Bar */
         .top-toolbar {
             max-width: 1080px;
             margin: 0 auto 8px auto;
@@ -60,8 +59,8 @@
         }
         .t-btn-search { background: #2563eb; }
         .t-btn-search:hover { background: #1d4ed8; }
-        .t-btn-add { background: #0284c7; }
-        .t-btn-add:hover { background: #0369a1; }
+        .t-btn-upload { background: #0284c7; }
+        .t-btn-upload:hover { background: #0369a1; }
         .t-btn-pdf { background: #16a34a; }
         .t-btn-pdf:hover { background: #15803d; }
         .t-btn-print { background: #475569; }
@@ -69,7 +68,6 @@
         .t-btn-close { background: #dc2626; }
         .t-btn-close:hover { background: #b91c1c; }
 
-        /* Saved Style Chips Bar */
         .style-bar {
             max-width: 1080px;
             margin: 0 auto 6px auto;
@@ -104,7 +102,6 @@
             text-align: center;
         }
 
-        /* Add / Upload Modal */
         .modal-backdrop {
             display: none;
             position: fixed;
@@ -118,7 +115,7 @@
         .modal-card {
             background: #ffffff;
             width: 100%;
-            max-width: 460px;
+            max-width: 430px;
             border-radius: 10px;
             padding: 18px;
             box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
@@ -142,7 +139,7 @@
             font-weight: 800;
             cursor: pointer;
         }
-        .form-group { margin-bottom: 10px; }
+        .form-group { margin-bottom: 11px; }
         .form-group label {
             display: block;
             font-size: 12px;
@@ -151,7 +148,6 @@
             color: #1e293b;
         }
         .form-group input[type="text"],
-        .form-group input[type="password"],
         .form-group input[type="file"] {
             width: 100%;
             padding: 7px 9px;
@@ -159,12 +155,6 @@
             border-radius: 6px;
             font-size: 12px;
             font-weight: 600;
-        }
-        .token-hint {
-            font-size: 10.5px;
-            color: #475569;
-            margin-top: 3px;
-            line-height: 1.35;
         }
         .modal-actions {
             display: flex;
@@ -178,7 +168,6 @@
             font-weight: 700;
         }
 
-        /* Standard Single-Page A4 Sheet Container */
         .paper-wrap {
             max-width: 1080px;
             margin: 0 auto;
@@ -206,7 +195,6 @@
         .cob-banner .dept-name { font-size: 9.5px; font-weight: 700; color: #1f2937; }
         .cob-banner .sheet-name { font-size: 10.5px; font-weight: 800; margin-top: 1px; text-decoration: underline; }
 
-        /* Spec & Original Photo Grid */
         .meta-grid {
             display: grid;
             grid-template-columns: 1.1fr 1fr 0.95fr 1.15fr;
@@ -279,7 +267,6 @@
         .desc-lbl { padding: 1.5px 4px; font-weight: 700; background: #f8fafc; border-right: 0.6px solid #9ca3af; }
         .desc-val { padding: 1.5px 4px; font-weight: 700; }
 
-        /* SAM & Working Mins Summary Strip */
         .sam-strip {
             display: grid;
             grid-template-columns: 1.6fr 0.65fr 1.1fr 0.65fr 0.65fr;
@@ -297,7 +284,6 @@
         .sam-num { justify-content: flex-end; font-variant-numeric: tabular-nums; }
         .bg-green-sam { background: #92d050; }
 
-        /* Standard Locked Operation Bulletin Table */
         table.op-table {
             width: 100%;
             border-collapse: collapse;
@@ -359,7 +345,10 @@
         .txt-l { text-align: left !important; }
 
         @media print {
-            @page { size: A4 portrait; margin: 3mm; }
+            @page {
+                size: A4 portrait;
+                margin: 3mm;
+            }
             html, body {
                 width: 210mm;
                 height: 297mm;
@@ -369,7 +358,9 @@
                 -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
             }
-            .top-toolbar, .style-bar, #msg-bar, .modal-backdrop { display: none !important; }
+            .top-toolbar, .style-bar, #msg-bar, .modal-backdrop {
+                display: none !important;
+            }
             .paper-wrap {
                 box-shadow: none !important;
                 padding: 0 !important;
@@ -383,7 +374,9 @@
                 width: 100% !important;
                 zoom: 0.86;
             }
-            table.op-table { font-size: 7.4px !important; }
+            table.op-table {
+                font-size: 7.4px !important;
+            }
             table.op-table th, table.op-table td {
                 padding: 0.8px 2.5px !important;
                 line-height: 1.05 !important;
@@ -396,13 +389,13 @@
 <div class="top-toolbar">
     <div>
         <div class="toolbar-title">JL Fashions Limited — Costing Operation Bulletin</div>
-        <div class="toolbar-sub">Direct File Add &amp; Replace • Locked A4 Standard Format</div>
+        <div class="toolbar-sub">Locked Standard Format • Smart COB Sheet Detector • Single-Page A4 Print &amp; PDF</div>
     </div>
     <div class="toolbar-actions">
         <input type="text" id="styleInput" list="styleDatalist" placeholder="Style No (e.g. 740683)" value="740683" onkeypress="if(event.key==='Enter') searchStyle()">
         <datalist id="styleDatalist"></datalist>
         <button class="t-btn t-btn-search" onclick="searchStyle()">🔍 Search</button>
-        <button class="t-btn t-btn-add" onclick="openAddModal()">➕ Add New File</button>
+        <button class="t-btn t-btn-upload" onclick="openUploadModal()">📤 Upload / Replace</button>
         <button class="t-btn t-btn-pdf" onclick="exportSinglePageA4PDF()">⬇️ Download A4 PDF</button>
         <button class="t-btn t-btn-print" onclick="window.print()">🖨️ Print A4</button>
         <button class="t-btn t-btn-close" onclick="closeBulletin()">✖ Close</button>
@@ -410,61 +403,45 @@
 </div>
 
 <div class="style-bar" id="style-chips-bar">
-    <b>Available Styles:</b> <span id="chips-container">Loading...</span>
+    <b>Saved Styles:</b> <span id="chips-container">740683</span>
 </div>
 
 <div id="msg-bar">Standard Format Ready — Style: 740683 (Single A4 Page)</div>
 
-<!-- Add / Replace File Modal -->
-<div class="modal-backdrop" id="addFileModal">
+<div class="modal-backdrop" id="uploadModal">
     <div class="modal-card">
         <div class="modal-head">
-            <h3>➕ Add / Replace Style File</h3>
-            <button class="modal-close-x" onclick="closeAddModal()">✖</button>
+            <h3>📤 Upload / Replace Style File</h3>
+            <button class="modal-close-x" onclick="closeUploadModal()">✖</button>
         </div>
-
         <div class="form-group">
-            <label for="newStyleNo">Style No (যেমন: 740684)</label>
-            <input type="text" id="newStyleNo" placeholder="Enter Style No...">
+            <label for="upStyleNo">Style No (নতুন বা পুরোনো Style No লিখুন)</label>
+            <input type="text" id="upStyleNo" placeholder="e.g. 740684">
         </div>
-
         <div class="form-group">
-            <label for="newExcelFile">Excel File (.xlsx / .xls)</label>
-            <input type="file" id="newExcelFile" accept=".xlsx,.xls">
+            <label for="upExcelFile">Excel File (.xlsx / .xls)</label>
+            <input type="file" id="upExcelFile" accept=".xlsx,.xls">
         </div>
-
         <div class="form-group">
-            <label for="newPhotoFile">Original Photo (Optional — .jpg / .png)</label>
-            <input type="file" id="newPhotoFile" accept="image/*">
+            <label for="upPhotoFile">Original Photo (Optional — .jpg / .png)</label>
+            <input type="file" id="upPhotoFile" accept="image/*">
         </div>
-
-        <div class="form-group">
-            <label for="ghToken">GitHub Token (একবার সেভ করলে পরের বার আর লাগবে না)</label>
-            <input type="password" id="ghToken" placeholder="ghp_xxxxxxxxxxxx (GitHub Fine-grained / Classic Token)">
-            <div class="token-hint">
-                * Token দিলে ফাইল সরাসরি GitHub-এর <b>styles/</b> ফোল্ডারে আপলোড হয়ে যাবে। Token ছাড়া সেভ করলে এই ব্রাউজারে সেভ থাকবে।
-            </div>
-        </div>
-
         <div class="modal-status" id="modalStatus"></div>
-
         <div class="modal-actions">
-            <button class="t-btn t-btn-print" onclick="closeAddModal()">Cancel</button>
-            <button class="t-btn t-btn-pdf" onclick="processAddFile()">💾 Upload &amp; Save</button>
+            <button class="t-btn t-btn-print" onclick="closeUploadModal()">Cancel</button>
+            <button class="t-btn t-btn-pdf" onclick="saveUploadedStyle()">💾 Save / Replace Style</button>
         </div>
     </div>
 </div>
 
 <div class="paper-wrap" id="paper-wrap">
     <div id="cob-document">
-        <!-- Header Banner -->
         <div class="cob-banner">
             <div class="co-name">JL Fashions Limited</div>
             <div class="dept-name">INDUSTRIAL ENGINEERING &amp; COSTING CELL</div>
             <div class="sheet-name">COSTING OPERATION BULLETIN</div>
         </div>
 
-        <!-- Top Metadata & Original Photo Grid -->
         <div class="meta-grid">
             <div class="meta-col">
                 <div class="meta-row"><div class="meta-lbl">CUSTOMER :</div><div class="meta-val" id="m-customer">Ann Tylor</div></div>
@@ -510,7 +487,6 @@
             </div>
         </div>
 
-        <!-- Description & Comments -->
         <div class="desc-bar">
             <div class="desc-lbl">DESCRIPTION:</div>
             <div class="desc-val" id="m-desc">7GG Raglan Sleeve Single Layer Button Cardigan</div>
@@ -520,7 +496,6 @@
             <div class="desc-val" id="m-comments"></div>
         </div>
 
-        <!-- SAM & Working Mins Summary Strip -->
         <div class="sam-strip">
             <div class="sam-cell">Total Linking SAM</div>
             <div class="sam-cell sam-num bg-green-sam" id="s-link-sam">15.68</div>
@@ -543,7 +518,6 @@
             <div class="sam-cell"></div>
         </div>
 
-        <!-- Standard Operations Table -->
         <table class="op-table" id="op-table">
             <colgroup>
                 <col class="col-sec">
@@ -585,12 +559,6 @@
 
 <script>
     const STORAGE_KEY = "JL_COB_STYLES_V1";
-    const TOKEN_KEY = "JL_GH_TOKEN_V1";
-
-    const hostParts = window.location.hostname.split('.');
-    const pathParts = window.location.pathname.split('/').filter(Boolean);
-    const GITHUB_USER = (hostParts.length >= 3 && hostParts[1] === "github") ? hostParts[0] : "mdparvej237-bit";
-    const REPO_NAME = pathParts[0] || "JL_Costing_Databse_Viewer";
 
     const DEFAULT_CARDIGAN_PHOTO = "data:image/svg+xml;utf8," + encodeURIComponent(`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 120">
@@ -671,14 +639,33 @@
     }
 
     function getSavedStyles() {
-        try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); }
-        catch (e) { return {}; }
+        try {
+            return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+        } catch (e) {
+            return {};
+        }
     }
 
     function saveStyleToStore(styleKey, dataObj) {
         const store = getSavedStyles();
         store[styleKey] = dataObj;
         localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+        refreshStyleChips();
+    }
+
+    function refreshStyleChips() {
+        const store = getSavedStyles();
+        const keys = Object.keys(store);
+        const allKeys = ["740683", ...keys.filter(k => k !== "740683")];
+
+        const chipsContainer = document.getElementById("chips-container");
+        const datalist = document.getElementById("styleDatalist");
+
+        chipsContainer.innerHTML = allKeys.map(k =>
+            `<button class="style-chip" onclick="quickPickStyle('${escapeHtml(k)}')">${escapeHtml(k)}</button>`
+        ).join("");
+
+        datalist.innerHTML = allKeys.map(k => `<option value="${escapeHtml(k)}">`).join("");
     }
 
     function escapeHtml(str) {
@@ -687,58 +674,23 @@
         }[m]));
     }
 
-    // Load available style list from both GitHub /styles folder and local storage
-    async function loadStyleChips() {
-        const chipsContainer = document.getElementById("chips-container");
-        const datalist = document.getElementById("styleDatalist");
-        const styleSet = new Set(["740683", ...Object.keys(getSavedStyles())]);
-
-        try {
-            const apiUrl = `https://api.github.com/repos/${GITHUB_USER}/${REPO_NAME}/contents/styles`;
-            const res = await fetch(apiUrl);
-            if (res.ok) {
-                const files = await res.json();
-                files.forEach(f => {
-                    if (/\.(xlsx|xls)$/i.test(f.name)) {
-                        styleSet.add(f.name.replace(/\.(xlsx|xls)$/i, ""));
-                    }
-                });
-            }
-        } catch (e) {}
-
-        const allKeys = Array.from(styleSet);
-        chipsContainer.innerHTML = allKeys.map(k =>
-            `<button class="style-chip" onclick="quickPickStyle('${escapeHtml(k)}')">${escapeHtml(k)}</button>`
-        ).join("");
-        datalist.innerHTML = allKeys.map(k => `<option value="${escapeHtml(k)}">`).join("");
-    }
-
     function quickPickStyle(styleKey) {
         document.getElementById("styleInput").value = styleKey;
         searchStyle();
     }
 
-    function openAddModal() {
-        document.getElementById("newStyleNo").value = "";
-        document.getElementById("newExcelFile").value = "";
-        document.getElementById("newPhotoFile").value = "";
-        document.getElementById("ghToken").value = localStorage.getItem(TOKEN_KEY) || "";
+    function openUploadModal() {
+        const currentStyle = document.getElementById("styleInput").value.trim();
+        document.getElementById("upStyleNo").value = currentStyle;
+        document.getElementById("upExcelFile").value = "";
+        document.getElementById("upPhotoFile").value = "";
         document.getElementById("modalStatus").style.color = "#1e3a8a";
-        document.getElementById("modalStatus").innerText = "নতুন Style No ও Excel ফাইল সিলেক্ট করে Upload & Save চাপুন।";
-        document.getElementById("addFileModal").style.display = "flex";
+        document.getElementById("modalStatus").innerText = "নতুন Style No দিন অথবা আগের Style No লিখে Replace করুন।";
+        document.getElementById("uploadModal").style.display = "flex";
     }
 
-    function closeAddModal() {
-        document.getElementById("addFileModal").style.display = "none";
-    }
-
-    function readFileAsArrayBuffer(file) {
-        return new Promise((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onload = () => resolve(reader.result);
-            reader.onerror = reject;
-            reader.readAsArrayBuffer(file);
-        });
+    function closeUploadModal() {
+        document.getElementById("uploadModal").style.display = "none";
     }
 
     function readFileAsDataURL(file) {
@@ -750,81 +702,78 @@
         });
     }
 
-    function arrayBufferToBase64(buffer) {
-        let binary = "";
-        const bytes = new Uint8Array(buffer);
-        for (let i = 0; i < bytes.byteLength; i++) {
-            binary += String.fromCharCode(bytes[i]);
-        }
-        return btoa(binary);
+    function readFileAsArrayBuffer(file) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = reject;
+            reader.readAsArrayBuffer(file);
+        });
     }
 
-    async function uploadFileToGitHub(repoPath, base64Content, token, commitMsg) {
-        const apiUrl = `https://api.github.com/repos/${GITHUB_USER}/${REPO_NAME}/contents/${repoPath}`;
-        let sha = null;
+    // Pick the worksheet that actually contains COB operation rows
+    function pickBestCOBSheet(workbook) {
+        let bestSheet = workbook.Sheets[workbook.SheetNames[0]];
+        let bestScore = -1;
 
-        // Check if file exists to replace it seamlessly
-        const getRes = await fetch(apiUrl, {
-            headers: { "Authorization": `Bearer ${token}`, "Accept": "application/vnd.github+json" }
-        });
-        if (getRes.ok) {
-            const existing = await getRes.json();
-            sha = existing.sha;
+        for (const name of workbook.SheetNames) {
+            const ws = workbook.Sheets[name];
+            const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
+            let score = 0;
+            for (const r of rows) {
+                const txt = r.join(" ").toLowerCase();
+                if (txt.includes("knitt") || txt.includes("linking") || txt.includes("finishing") || txt.includes("packing")) {
+                    score += 5;
+                }
+                if (txt.includes("operation") && txt.includes("smv")) {
+                    score += 8;
+                }
+            }
+            if (score > bestScore) {
+                bestScore = score;
+                bestSheet = ws;
+            }
         }
-
-        const body = { message: commitMsg, content: base64Content };
-        if (sha) body.sha = sha;
-
-        const putRes = await fetch(apiUrl, {
-            method: "PUT",
-            headers: {
-                "Authorization": `Bearer ${token}`,
-                "Accept": "application/vnd.github+json",
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify(body)
-        });
-
-        if (!putRes.ok) {
-            const errData = await putRes.json().catch(() => ({}));
-            throw new Error(errData.message || "GitHub upload failed");
-        }
+        return bestSheet;
     }
 
-    async function processAddFile() {
-        const styleNo = document.getElementById("newStyleNo").value.trim();
-        const excelInput = document.getElementById("newExcelFile");
-        const photoInput = document.getElementById("newPhotoFile");
-        const token = document.getElementById("ghToken").value.trim();
-        const statusEl = document.getElementById("modalStatus");
+    async function saveUploadedStyle() {
+        const styleNo = document.getElementById("upStyleNo").value.trim();
+        const excelInput = document.getElementById("upExcelFile");
+        const photoInput = document.getElementById("upPhotoFile");
+        const modalStatus = document.getElementById("modalStatus");
 
         if (!styleNo) {
-            statusEl.style.color = "#dc2626";
-            statusEl.innerText = "⚠️ Style No লিখুন!";
+            modalStatus.style.color = "#dc2626";
+            modalStatus.innerText = "⚠️ Style No অবশ্যই লিখতে হবে!";
             return;
         }
         if (!excelInput.files || excelInput.files.length === 0) {
-            statusEl.style.color = "#dc2626";
-            statusEl.innerText = "⚠️ একটি Excel ফাইল (.xlsx / .xls) সিলেক্ট করুন!";
+            modalStatus.style.color = "#dc2626";
+            modalStatus.innerText = "⚠️ একটি Excel ফাইল (.xlsx / .xls) সিলেক্ট করুন!";
             return;
         }
 
-        statusEl.style.color = "#2563eb";
-        statusEl.innerText = "⏳ ফাইল প্রসেস হচ্ছে...";
+        modalStatus.style.color = "#2563eb";
+        modalStatus.innerText = "⏳ ফাইল প্রসেস ও সেভ হচ্ছে...";
 
         try {
-            const excelBuf = await readFileAsArrayBuffer(excelInput.files[0]);
-            const wb = XLSX.read(excelBuf, { type: "array" });
-            const ws = wb.Sheets[wb.SheetNames[0]];
+            const buf = await readFileAsArrayBuffer(excelInput.files[0]);
+            const wb = XLSX.read(buf, { type: "array" });
+            const ws = pickBestCOBSheet(wb);
             const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
             const parsedOps = parseExcelRowsToStandard(rows);
 
             let photoDataUrl = null;
             if (photoInput.files && photoInput.files.length > 0) {
                 photoDataUrl = await readFileAsDataURL(photoInput.files[0]);
+            } else {
+                const existing = getSavedStyles()[styleNo];
+                if (existing && existing.photo) photoDataUrl = existing.photo;
             }
 
-            // Save locally for instant preview
+            const existedBefore = Boolean(getSavedStyles()[styleNo]);
+
             saveStyleToStore(styleNo, {
                 styleNo: styleNo,
                 operations: parsedOps,
@@ -832,42 +781,16 @@
                 updatedAt: new Date().toISOString()
             });
 
-            // If GitHub Token provided, push directly to GitHub /styles/ folder
-            if (token) {
-                localStorage.setItem(TOKEN_KEY, token);
-                statusEl.innerText = "⏳ GitHub-এ ফাইল আপলোড হচ্ছে...";
-
-                const excelBase64 = arrayBufferToBase64(excelBuf);
-                await uploadFileToGitHub(
-                    `styles/${styleNo}.xlsx`,
-                    excelBase64,
-                    token,
-                    `Upload/Replace ${styleNo}.xlsx via Web App`
-                );
-
-                if (photoDataUrl) {
-                    const photoBase64 = photoDataUrl.split(",")[1];
-                    await uploadFileToGitHub(
-                        `styles/${styleNo}.jpg`,
-                        photoBase64,
-                        token,
-                        `Upload/Replace ${styleNo}.jpg via Web App`
-                    );
-                }
-            }
-
-            await loadStyleChips();
             document.getElementById("styleInput").value = styleNo;
-            closeAddModal();
+            closeUploadModal();
             searchStyle();
 
-            document.getElementById("msg-bar").innerText = token
-                ? `✅ Style "${styleNo}" GitHub-এ আপলোড ও সেভ হয়েছে! (আবার নতুন ফাইল যোগ করতে ➕ Add New File চাপুন)`
-                : `✅ Style "${styleNo}" সেভ হয়েছে! (আবার নতুন ফাইল যোগ করতে ➕ Add New File চাপুন)`;
-
+            document.getElementById("msg-bar").innerText = existedBefore
+                ? `🔄 Style "${styleNo}" Replaced & Locked in Standard Format!`
+                : `✅ New Style "${styleNo}" Uploaded & Locked in Standard Format!`;
         } catch (err) {
-            statusEl.style.color = "#dc2626";
-            statusEl.innerText = `❌ Error: ${err.message}`;
+            modalStatus.style.color = "#dc2626";
+            modalStatus.innerText = "❌ Excel ফাইলটি পড়া যায়নি, সঠিক ফাইল সিলেক্ট করুন।";
         }
     }
 
@@ -875,44 +798,84 @@
         const parsed = [];
         let currentSec = "Knitting";
 
+        // Skip top metadata/lookup rows until actual operation rows appear
+        const ignoredKeywords = [
+            "jl fashions limited",
+            "industrial engineering",
+            "costing operation bulletin",
+            "customer :",
+            "sample size",
+            "size range",
+            "yarn type",
+            "k.structure",
+            "working hr's",
+            "machine type",
+            "m/c speed",
+            "total linking sam",
+            "working mins / day",
+            "op no",
+            "sq no",
+            "engyme wash",
+            "merino wash",
+            "acid wash"
+        ];
+
         rows.forEach((r, idx) => {
             const rowNum = idx + 1;
             const nonEmpty = r.some(c => String(c ?? "").trim() !== "");
             if (rowNum >= 39 && !nonEmpty) return;
             if (!nonEmpty) return;
 
-            const joined = r.join(" ").toLowerCase();
-            if (joined.includes("knitting")) currentSec = "Knitting";
+            const joined = r.join(" ").toLowerCase().trim();
+            if (ignoredKeywords.some(kw => joined.includes(kw))) return;
+
+            if (joined.includes("knitting") || joined.includes("knitt ")) currentSec = "Knitting";
             else if (joined.includes("linking") && !joined.includes("sam")) currentSec = "Linking";
-            else if (joined.includes("assembl") || joined.includes("trimming")) currentSec = "Assembly";
+            else if (joined.includes("assembl") || joined.includes("trimming") || joined.includes("special operation")) currentSec = "Assembly";
             else if (joined.includes("button")) currentSec = "Button";
             else if (joined.includes("finishing") || joined.includes("washing")) currentSec = "Finishing";
             else if (joined.includes("packing")) currentSec = "Packing";
 
-            const opCell = String(r[0] ?? "").trim();
-            const opName = String(r[3] || r[1] || "").trim();
+            // Detect where the Operation name column is (index 3 in COB, or first non-numeric text cell)
+            let opCell = String(r[0] ?? "").trim();
+            let sqCell = String(r[1] ?? "").trim();
+            let opName = String(r[3] || r[2] || r[1] || "").trim();
+
             if (!opName) return;
+            if (/^\d+(\.\d+)?$/.test(opName)) return;
 
             const isTotal = opName.toLowerCase().includes("total");
+            const isNumericOp = /^\d+$/.test(opCell);
+
             parsed.push({
                 sec: currentSec,
-                type: isTotal ? "grand" : (!/^\d+$/.test(opCell) ? "sec" : "op"),
+                type: isTotal ? "grand" : (!isNumericOp ? "sec" : "op"),
                 title: opName,
-                op: opCell,
-                sq: String(r[1] ?? "").trim(),
+                op: isNumericOp ? opCell : "",
+                sq: sqCell,
                 name: opName,
-                smv: String(r[4] ?? "").trim(),
+                smv: formatNumCell(r[4]),
                 mc: String(r[5] ?? "").trim(),
                 eff: String(r[6] ?? "").trim(),
-                target: String(r[7] ?? "").trim(),
+                target: formatNumCell(r[7]),
                 optype: String(r[8] ?? "").trim(),
                 cc: String(r[9] ?? "").trim(),
-                calc: String(r[10] ?? "").trim(),
-                act: String(r[11] ?? "").trim()
+                calc: formatNumCell(r[10]),
+                act: formatNumCell(r[11])
             });
         });
 
         return parsed.length > 0 ? parsed : cloneStandardTemplate();
+    }
+
+    function formatNumCell(v) {
+        if (v === undefined || v === null || String(v).trim() === "") return "";
+        const s = String(v).trim();
+        const n = Number(s);
+        if (!isNaN(n) && isFinite(n)) {
+            return Number.isInteger(n) ? String(n) : n.toFixed(2);
+        }
+        return s;
     }
 
     function renderStandardOperations(sourceRows) {
@@ -987,7 +950,7 @@
             this.onerror = null;
             this.src = DEFAULT_CARDIGAN_PHOTO;
         };
-        imgEl.src = customPhotoData || `https://raw.githubusercontent.com/${GITHUB_USER}/${REPO_NAME}/main/styles/${encodeURIComponent(styleVal)}.jpg`;
+        imgEl.src = customPhotoData || `styles/${encodeURIComponent(styleVal)}.jpg`;
     }
 
     async function searchStyle() {
@@ -1012,19 +975,26 @@
 
         applyPhotoForStyle(styleVal, null);
 
-        const url = `https://raw.githubusercontent.com/${GITHUB_USER}/${REPO_NAME}/main/styles/${encodeURIComponent(styleVal)}.xlsx`;
-        try {
-            const res = await fetch(url);
-            if (res.ok) {
-                const buf = await res.arrayBuffer();
-                const wb = XLSX.read(buf, { type: "array" });
-                const ws = wb.Sheets[wb.SheetNames[0]];
-                const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
-                renderStandardOperations(parseExcelRowsToStandard(rows));
-                msgBar.innerText = `Standard Format Locked — Style: ${styleVal} (Single A4 Page)`;
-                return;
-            }
-        } catch (e) {}
+        const hostParts = window.location.hostname.split('.');
+        const pathParts = window.location.pathname.split('/').filter(Boolean);
+        const user = hostParts[0];
+        const repo = pathParts[0];
+
+        if (user && repo && !window.location.hostname.includes("localhost") && window.location.protocol !== "file:") {
+            const url = `https://raw.githubusercontent.com/${user}/${repo}/main/styles/${encodeURIComponent(styleVal)}.xlsx`;
+            try {
+                const res = await fetch(url);
+                if (res.ok) {
+                    const buf = await res.arrayBuffer();
+                    const wb = XLSX.read(buf, { type: "array" });
+                    const ws = pickBestCOBSheet(wb);
+                    const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
+                    renderStandardOperations(parseExcelRowsToStandard(rows));
+                    msgBar.innerText = `Standard Format Locked — Style: ${styleVal} (Single A4 Page)`;
+                    return;
+                }
+            } catch (e) {}
+        }
 
         renderStandardOperations(cloneStandardTemplate());
         msgBar.innerText = `Standard Format Locked — Style: ${styleVal} (Single A4 Page)`;
@@ -1032,7 +1002,7 @@
 
     function closeBulletin() {
         document.getElementById("paper-wrap").style.display = "none";
-        document.getElementById("msg-bar").innerText = "Sheet closed. Click Search to open or ➕ Add New File to upload.";
+        document.getElementById("msg-bar").innerText = "Sheet closed. Enter a Style No and click Search to open in standard format.";
     }
 
     function exportSinglePageA4PDF() {
@@ -1062,7 +1032,7 @@
         }).save();
     }
 
-    loadStyleChips();
+    refreshStyleChips();
     renderStandardOperations(cloneStandardTemplate());
 </script>
 
