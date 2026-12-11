@@ -17,7 +17,7 @@
 
         /* Top Navigation Bar */
         .top-toolbar {
-            max-width: 1160px;
+            max-width: 1180px;
             margin: 0 auto 8px auto;
             background: #0f172a;
             color: #ffffff;
@@ -71,7 +71,7 @@
         .t-btn-close:hover { background: #c2410c; }
 
         #msg-bar {
-            max-width: 1160px;
+            max-width: 1180px;
             margin: 0 auto 6px auto;
             font-size: 11.5px;
             font-weight: 700;
@@ -79,9 +79,9 @@
             text-align: center;
         }
 
-        /* ================= ONLINE DATA ENTRY EDITOR ================= */
+        /* ================= ONLINE DATA ENTRY EDITOR (ADMIN ONLY) ================= */
         .editor-wrap {
-            max-width: 1160px;
+            max-width: 1180px;
             margin: 0 auto;
             background: #ffffff;
             padding: 16px;
@@ -152,7 +152,6 @@
             align-items: center;
         }
 
-        /* Preset Check-Box Picker Strip */
         .preset-picker-box {
             background: #f1f5f9;
             border: 1px dashed #64748b;
@@ -235,6 +234,10 @@
             color: #ffffff;
             font-weight: 700;
         }
+        table.edit-op-table th.admin-study-th {
+            background: #312e81;
+            color: #fef08a;
+        }
         table.edit-op-table input {
             width: 100%;
             padding: 3.5px 5px;
@@ -242,6 +245,12 @@
             border-radius: 4px;
             font-size: 11.5px;
             font-weight: 600;
+        }
+        table.edit-op-table input.e-study {
+            background: #eef2ff;
+            border-color: #6366f1;
+            color: #1e1b4b;
+            font-weight: 700;
         }
         .btn-mini {
             padding: 3px 8px;
@@ -458,7 +467,7 @@
 <div class="top-toolbar">
     <div>
         <div class="toolbar-title">JL Fashions Limited — Online Costing Operation Bulletin</div>
-        <div class="toolbar-sub">Preset Checkboxes + Custom Blank Rows • Photo Upload • Single-Page A4</div>
+        <div class="toolbar-sub">Preset Checkboxes + Custom Rows • Admin Study Min • Single-Page A4</div>
     </div>
     <div class="toolbar-actions">
         <select id="styleSelect" onchange="onStyleSelectChange()">
@@ -475,10 +484,10 @@
 
 <div id="msg-bar">নতুন স্টাইল তৈরি করতে "➕ Create New Style" চাপুন অথবা লিস্ট থেকে সেভ করা স্টাইল সিলেক্ট করুন</div>
 
-<!-- ================= ONLINE DATA INPUT FORM ================= -->
+<!-- ================= ONLINE DATA INPUT FORM (ADMIN ONLY) ================= -->
 <div class="editor-wrap" id="editor-wrap" style="display:none;">
     <div class="editor-header">
-        <h2 id="editor-heading">📝 Online COB Data Entry Form</h2>
+        <h2 id="editor-heading">📝 Online COB Data Entry Form (Admin)</h2>
         <div style="display:flex; gap:8px;">
             <button class="t-btn t-btn-save" onclick="saveAndShowCOB()">💾 Save &amp; Show Default Sheet</button>
             <button class="t-btn t-btn-close" onclick="cancelEditor()">Cancel</button>
@@ -528,7 +537,7 @@
 
     <div class="sub-box">
         <div class="sub-box-title">
-            <span>3. Section-Wise Operations (টিক চিহ্ন দিলে খালি ঘরে বসবে, বাকি ঘর হাতে লিখতে বা + Add Row দিয়ে বাড়াতে পারবেন)</span>
+            <span>3. Section-Wise Operations (Study Min শুধু Admin দেখতে পাবেন, Sheet/PDF-এ শো হবে না)</span>
         </div>
         <div id="sections-editor-container"></div>
     </div>
@@ -663,13 +672,18 @@
 </div>
 
 <script>
-    const ONLINE_STORE_KEY = "JL_ONLINE_COB_DB_V3";
+    const ONLINE_STORE_KEY = "JL_ONLINE_COB_DB_V4";
 
     const KNITTING_PRESETS = [
         "Knitt Back",
         "Knitt Front",
         "Sleeve X 2",
-        "Neck"
+        "Neck",
+        "Pocket X 2",
+        "Piping X 2",
+        "Potty",
+        "Hood",
+        "Hood Piping"
     ];
 
     const LINKING_PRESETS = [
@@ -695,9 +709,6 @@
         "Neck Close"
     ];
 
-    // Section row counts:
-    // Knitting: 8 (4 preset + 4 blank for custom/preset), Linking: 10 (with extra blank rows available),
-    // Assembly: 10, Special Operation: 10, Finishing: 15, Packing: 12
     const SECTION_CONFIGS = [
         {
             key: "Knitting",
@@ -803,7 +814,8 @@
                     eff: cfg.defaultEff,
                     optype: cfg.defaultOptype,
                     cc: cfg.defaultCc,
-                    act: ""
+                    act: "",
+                    studyMin: ""
                 });
             }
         });
@@ -836,41 +848,41 @@
             photoData: ""
         },
         items: [
-            { sec: "Knitting", op: "1", name: "Knitt Back", smv: 5.30, mc: "7 GG", eff: 95, optype: "AK", cc: "K", act: 6 },
-            { sec: "Knitting", op: "2", name: "Knitt Front", smv: 7.10, mc: "7 GG", eff: 95, optype: "AK", cc: "K", act: 9 },
-            { sec: "Knitting", op: "3", name: "Sleeve X 2", smv: 10.50, mc: "7 GG", eff: 95, optype: "AK", cc: "K", act: 13 },
-            { sec: "Knitting", op: "4", name: "Neck", smv: 1.80, mc: "7 GG", eff: 95, optype: "AK", cc: "K", act: 2 },
+            { sec: "Knitting", op: "1", name: "Knitt Back", smv: 5.30, mc: "7 GG", eff: 95, optype: "AK", cc: "K", act: 6, studyMin: "4.85" },
+            { sec: "Knitting", op: "2", name: "Knitt Front", smv: 7.10, mc: "7 GG", eff: 95, optype: "AK", cc: "K", act: 9, studyMin: "6.40" },
+            { sec: "Knitting", op: "3", name: "Sleeve X 2", smv: 10.50, mc: "7 GG", eff: 95, optype: "AK", cc: "K", act: 13, studyMin: "9.60" },
+            { sec: "Knitting", op: "4", name: "Neck", smv: 1.80, mc: "7 GG", eff: 95, optype: "AK", cc: "K", act: 2, studyMin: "1.55" },
 
-            { sec: "Linking", op: "1", name: "Back Part Interlock Shoulder Point", smv: 0.60, mc: "14GG", eff: 70, optype: "LK", cc: "P2P", act: 1 },
-            { sec: "Linking", op: "2", name: "Sleeve Join With F/R", smv: 4.63, mc: "14GG", eff: 70, optype: "LK", cc: "P2P", act: 8 },
-            { sec: "Linking", op: "3", name: "Side Seam By Dial", smv: 3.20, mc: "14GG", eff: 70, optype: "LK", cc: "P2P", act: 5 },
-            { sec: "Linking", op: "4", name: "Plaket Join With F/R", smv: 3.35, mc: "H/W", eff: 70, optype: "LK", cc: "P2P", act: 6 },
-            { sec: "Linking", op: "5", name: "Neck Separation", smv: 0.20, mc: "16GG", eff: 70, optype: "LK", cc: "P2P", act: 0 },
-            { sec: "Linking", op: "6", name: "Neck Join With F/R", smv: 3.00, mc: "H/W", eff: 70, optype: "LK", cc: "P2P", act: 5 },
-            { sec: "Linking", op: "7", name: "Neck Close", smv: 0.70, mc: "14GG", eff: 70, optype: "LK", cc: "P2P", act: 1 },
+            { sec: "Linking", op: "1", name: "Back Part Interlock Shoulder Point", smv: 0.60, mc: "14GG", eff: 70, optype: "LK", cc: "P2P", act: 1, studyMin: "0.52" },
+            { sec: "Linking", op: "2", name: "Sleeve Join With F/R", smv: 4.63, mc: "14GG", eff: 70, optype: "LK", cc: "P2P", act: 8, studyMin: "4.10" },
+            { sec: "Linking", op: "3", name: "Side Seam By Dial", smv: 3.20, mc: "14GG", eff: 70, optype: "LK", cc: "P2P", act: 5, studyMin: "2.95" },
+            { sec: "Linking", op: "4", name: "Plaket Join With F/R", smv: 3.35, mc: "H/W", eff: 70, optype: "LK", cc: "P2P", act: 6, studyMin: "3.05" },
+            { sec: "Linking", op: "5", name: "Neck Separation", smv: 0.20, mc: "16GG", eff: 70, optype: "LK", cc: "P2P", act: 0, studyMin: "0.18" },
+            { sec: "Linking", op: "6", name: "Neck Join With F/R", smv: 3.00, mc: "H/W", eff: 70, optype: "LK", cc: "P2P", act: 5, studyMin: "2.75" },
+            { sec: "Linking", op: "7", name: "Neck Close", smv: 0.70, mc: "14GG", eff: 70, optype: "LK", cc: "P2P", act: 1, studyMin: "0.62" },
 
-            { sec: "Assembly", op: "1", name: "Bartack (6 point)", smv: 0.56, mc: "Bartack", eff: 70, optype: "BT M/C", cc: "P2P", act: 1 },
-            { sec: "Assembly", op: "2", name: "Light Check", smv: 0.60, mc: "H/W", eff: 70, optype: "L/M", cc: "P2P", act: 1 },
-            { sec: "Assembly", op: "3", name: "Yarn cut (10 Point)", smv: 0.50, mc: "Hand", eff: 70, optype: "H", cc: "P2P", act: 1 },
-            { sec: "Assembly", op: "4", name: "Plaket Stich", smv: 4.40, mc: "Hand", eff: 70, optype: "H", cc: "P2P", act: 7 },
+            { sec: "Assembly", op: "1", name: "Bartack (6 point)", smv: 0.56, mc: "Bartack", eff: 70, optype: "BT M/C", cc: "P2P", act: 1, studyMin: "0.50" },
+            { sec: "Assembly", op: "2", name: "Light Check", smv: 0.60, mc: "H/W", eff: 70, optype: "L/M", cc: "P2P", act: 1, studyMin: "0.54" },
+            { sec: "Assembly", op: "3", name: "Yarn cut (10 Point)", smv: 0.50, mc: "Hand", eff: 70, optype: "H", cc: "P2P", act: 1, studyMin: "0.45" },
+            { sec: "Assembly", op: "4", name: "Plaket Stich", smv: 4.40, mc: "Hand", eff: 70, optype: "H", cc: "P2P", act: 7, studyMin: "3.90" },
 
-            { sec: "Special Operation", op: "1", name: "Marking for Button Hole & Attach x 5", smv: 0.40, mc: "Hand", eff: 70, optype: "Hand", cc: "P2P", act: 0.7 },
-            { sec: "Special Operation", op: "2", name: "Button hole x 5", smv: 0.65, mc: "HL MC", eff: 70, optype: "HL MC", cc: "P2P", act: 1.1 },
-            { sec: "Special Operation", op: "3", name: "Button Att x 5", smv: 0.50, mc: "BT MC", eff: 70, optype: "BT MC", cc: "P2P", act: 0.8 },
+            { sec: "Special Operation", op: "1", name: "Marking for Button Hole & Attach x 5", smv: 0.40, mc: "Hand", eff: 70, optype: "Hand", cc: "P2P", act: 0.7, studyMin: "0.35" },
+            { sec: "Special Operation", op: "2", name: "Button hole x 5", smv: 0.65, mc: "HL MC", eff: 70, optype: "HL MC", cc: "P2P", act: 1.1, studyMin: "0.58" },
+            { sec: "Special Operation", op: "3", name: "Button Att x 5", smv: 0.50, mc: "BT MC", eff: 70, optype: "BT MC", cc: "P2P", act: 0.8, studyMin: "0.44" },
 
-            { sec: "Finishing", op: "1", name: "Sizing Before Sewing", smv: 0.10, mc: "Hand", eff: 70, optype: "H", cc: "P2P", act: 1 },
-            { sec: "Finishing", op: "2", name: "Att. Main label", smv: 0.45, mc: "S/N", eff: 70, optype: "SN", cc: "P2P", act: 1 },
-            { sec: "Finishing", op: "3", name: "Att. Care Label", smv: 0.40, mc: "S/N", eff: 70, optype: "SN", cc: "P2P", act: 1 },
-            { sec: "Finishing", op: "4", name: "Att. size Label", smv: 0.25, mc: "S/N", eff: 70, optype: "SN", cc: "P2P", act: 1 },
-            { sec: "Finishing", op: "5", name: "Light Check", smv: 0.60, mc: "Hand", eff: 70, optype: "H", cc: "P2P", act: 1 },
-            { sec: "Finishing", op: "6", name: "FQC/PQC", smv: 1.80, mc: "Hand", eff: 70, optype: "H", cc: "P2P", act: 1 },
-            { sec: "Finishing", op: "7", name: "Ironning sleeve", smv: 0.60, mc: "Iron", eff: 70, optype: "IR", cc: "P2P", act: 1 },
-            { sec: "Finishing", op: "8", name: "Ironning body", smv: 0.93, mc: "Iron", eff: 70, optype: "IR", cc: "P2P", act: 1 },
+            { sec: "Finishing", op: "1", name: "Sizing Before Sewing", smv: 0.10, mc: "Hand", eff: 70, optype: "H", cc: "P2P", act: 1, studyMin: "0.09" },
+            { sec: "Finishing", op: "2", name: "Att. Main label", smv: 0.45, mc: "S/N", eff: 70, optype: "SN", cc: "P2P", act: 1, studyMin: "0.40" },
+            { sec: "Finishing", op: "3", name: "Att. Care Label", smv: 0.40, mc: "S/N", eff: 70, optype: "SN", cc: "P2P", act: 1, studyMin: "0.36" },
+            { sec: "Finishing", op: "4", name: "Att. size Label", smv: 0.25, mc: "S/N", eff: 70, optype: "SN", cc: "P2P", act: 1, studyMin: "0.22" },
+            { sec: "Finishing", op: "5", name: "Light Check", smv: 0.60, mc: "Hand", eff: 70, optype: "H", cc: "P2P", act: 1, studyMin: "0.52" },
+            { sec: "Finishing", op: "6", name: "FQC/PQC", smv: 1.80, mc: "Hand", eff: 70, optype: "H", cc: "P2P", act: 1, studyMin: "1.60" },
+            { sec: "Finishing", op: "7", name: "Ironning sleeve", smv: 0.60, mc: "Iron", eff: 70, optype: "IR", cc: "P2P", act: 1, studyMin: "0.53" },
+            { sec: "Finishing", op: "8", name: "Ironning body", smv: 0.93, mc: "Iron", eff: 70, optype: "IR", cc: "P2P", act: 1, studyMin: "0.82" },
 
-            { sec: "Packing", op: "1", name: "Dust Remove by Gum tape", smv: 0.30, mc: "Hand", eff: 70, optype: "H", cc: "P2P", act: 1 },
-            { sec: "Packing", op: "2", name: "Half Folding", smv: 0.40, mc: "Hand", eff: 70, optype: "H", cc: "P2P", act: 1 },
-            { sec: "Packing", op: "3", name: "Polybag", smv: 0.20, mc: "Hand", eff: 70, optype: "H", cc: "P2P", act: 1 },
-            { sec: "Packing", op: "4", name: "Making carton", smv: 0.30, mc: "Hand", eff: 70, optype: "H", cc: "P2P", act: 1 }
+            { sec: "Packing", op: "1", name: "Dust Remove by Gum tape", smv: 0.30, mc: "Hand", eff: 70, optype: "H", cc: "P2P", act: 1, studyMin: "0.26" },
+            { sec: "Packing", op: "2", name: "Half Folding", smv: 0.40, mc: "Hand", eff: 70, optype: "H", cc: "P2P", act: 1, studyMin: "0.35" },
+            { sec: "Packing", op: "3", name: "Polybag", smv: 0.20, mc: "Hand", eff: 70, optype: "H", cc: "P2P", act: 1, studyMin: "0.18" },
+            { sec: "Packing", op: "4", name: "Making carton", smv: 0.30, mc: "Hand", eff: 70, optype: "H", cc: "P2P", act: 1, studyMin: "0.27" }
         ]
     };
 
@@ -966,7 +978,7 @@
 
                 presetHtml = `
                     <div class="preset-picker-box">
-                        <span class="preset-picker-label">☑️ Quick Select (${cfg.label} — টিক দিলে খালি ঘরে অটোমেটিক বসবে, আন-টিক করলে সরে যাবে):</span>
+                        <span class="preset-picker-label">☑️ Quick Select (${cfg.label} — টিক দিলে খালি ঘরে অটোমেটিক বসবে):</span>
                         <div class="preset-chips-grid" id="presets-${escapeHtml(cfg.key)}">${chips}</div>
                     </div>
                 `;
@@ -982,15 +994,16 @@
                     <table class="edit-op-table">
                         <thead>
                             <tr>
-                                <th style="width:55px;">Op No</th>
+                                <th style="width:52px;">Op No</th>
                                 <th>Operation Name</th>
-                                <th style="width:75px;">SMV</th>
-                                <th style="width:85px;">M/C Type</th>
-                                <th style="width:70px;">EFF %</th>
-                                <th style="width:75px;">Op Type</th>
-                                <th style="width:75px;">Cost Center</th>
-                                <th style="width:70px;">Actual MP</th>
-                                <th style="width:45px;">Del</th>
+                                <th style="width:72px;">SMV</th>
+                                <th style="width:82px;">M/C Type</th>
+                                <th style="width:66px;">EFF %</th>
+                                <th style="width:72px;">Op Type</th>
+                                <th style="width:72px;">Cost Center</th>
+                                <th style="width:68px;">Actual MP</th>
+                                <th class="admin-study-th" style="width:86px;" title="Admin only: time study minutes">Study Min 🔒</th>
+                                <th style="width:42px;">Del</th>
                             </tr>
                         </thead>
                         <tbody id="tbody-${escapeHtml(cfg.key)}"></tbody>
@@ -1008,14 +1021,14 @@
                     eff: rowData.eff ?? cfg.defaultEff,
                     optype: rowData.optype ?? cfg.defaultOptype,
                     cc: rowData.cc ?? cfg.defaultCc,
-                    act: rowData.act ?? ""
+                    act: rowData.act ?? "",
+                    studyMin: rowData.studyMin ?? ""
                 });
             });
             updateSectionRowCount(cfg.key);
         });
     }
 
-    // When a preset checkbox is toggled, fill the first blank row or add one if needed
     function togglePresetIntoSection(secKey, presetIdx, chkEl) {
         const cfg = SECTION_CONFIGS.find(c => c.key === secKey);
         if (!cfg || !cfg.presets || !cfg.presets[presetIdx]) return;
@@ -1046,7 +1059,8 @@
                     eff: cfg.defaultEff,
                     optype: cfg.defaultOptype,
                     cc: cfg.defaultCc,
-                    act: ""
+                    act: "",
+                    studyMin: ""
                 });
             }
         } else {
@@ -1056,6 +1070,7 @@
                 matchRow.querySelector(".e-name").value = "";
                 matchRow.querySelector(".e-smv").value = "";
                 matchRow.querySelector(".e-act").value = "";
+                matchRow.querySelector(".e-study").value = "";
             }
         }
     }
@@ -1076,6 +1091,7 @@
             <td><input type="text" class="e-optype" value="${escapeHtml(data.optype ?? cfg.defaultOptype)}"></td>
             <td><input type="text" class="e-cc" value="${escapeHtml(data.cc ?? cfg.defaultCc)}"></td>
             <td><input type="number" step="0.1" class="e-act" value="${data.act ?? ""}" placeholder="0"></td>
+            <td><input type="text" class="e-study" value="${escapeHtml(data.studyMin ?? "")}" placeholder="Min"></td>
             <td><button type="button" class="btn-mini btn-rm-op" onclick="removeSectionRow(this, '${escapeHtml(secKey)}')">✖</button></td>
         `;
         tbody.appendChild(tr);
@@ -1104,7 +1120,7 @@
     function openNewStyleEditor() {
         document.getElementById("paper-wrap").style.display = "none";
         document.getElementById("editor-wrap").style.display = "block";
-        document.getElementById("editor-heading").innerText = "➕ Create New Style (Section-Wise COB Entry)";
+        document.getElementById("editor-heading").innerText = "➕ Create New Style (Admin Entry)";
 
         document.getElementById("in-customer").value = "";
         document.getElementById("in-style").value = "";
@@ -1145,7 +1161,7 @@
 
         document.getElementById("paper-wrap").style.display = "none";
         document.getElementById("editor-wrap").style.display = "block";
-        document.getElementById("editor-heading").innerText = `✏️ Editing Style: ${styleVal}`;
+        document.getElementById("editor-heading").innerText = `✏️ Editing Style: ${styleVal} (Admin View — Study Min Visible)`;
 
         document.getElementById("in-customer").value = m.customer || "";
         document.getElementById("in-style").value = m.style || styleVal;
@@ -1219,7 +1235,8 @@
                 const name = tr.querySelector(".e-name").value.trim();
                 const smvRaw = tr.querySelector(".e-smv").value.trim();
                 const actRaw = tr.querySelector(".e-act").value.trim();
-                if (!name && !smvRaw && !actRaw) return;
+                const studyRaw = tr.querySelector(".e-study").value.trim();
+                if (!name && !smvRaw && !actRaw && !studyRaw) return;
                 items.push({
                     sec: cfg.key,
                     op: tr.querySelector(".e-op").value.trim(),
@@ -1229,7 +1246,8 @@
                     eff: Number(tr.querySelector(".e-eff").value) || cfg.defaultEff,
                     optype: tr.querySelector(".e-optype").value.trim(),
                     cc: tr.querySelector(".e-cc").value.trim(),
-                    act: actRaw
+                    act: actRaw,
+                    studyMin: studyRaw
                 });
             });
         });
@@ -1241,7 +1259,7 @@
         document.getElementById("editor-wrap").style.display = "none";
         refreshStyleDropdown(styleNo);
         onStyleSelectChange();
-        document.getElementById("msg-bar").innerText = `✅ Style "${styleNo}" সেভ হয়েছে এবং Default COB ফরম্যাটে দেখাচ্ছে`;
+        document.getElementById("msg-bar").innerText = `✅ Style "${styleNo}" সেভ হয়েছে (Study Min সেভ আছে, Sheet-এ লুকানো)`;
     }
 
     function deleteCurrentStyle() {
@@ -1282,7 +1300,7 @@
         editorWrap.style.display = "none";
         paperWrap.style.display = "block";
         renderDefaultCOBSheet(record);
-        document.getElementById("msg-bar").innerText = `Showing Style: ${styleVal} (Auto-Calculated Single A4 COB Format)`;
+        document.getElementById("msg-bar").innerText = `Showing Style: ${styleVal} (Study Min Hidden in Sheet — Visible in Edit Data)`;
     }
 
     function renderDefaultCOBSheet(record) {
