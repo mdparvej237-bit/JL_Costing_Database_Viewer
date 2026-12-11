@@ -334,7 +334,7 @@
 <div class="top-toolbar">
     <div>
         <div class="toolbar-title">JL Fashions Limited — Costing Operation Bulletin</div>
-        <div class="toolbar-sub">Clean COB Sheet View • 2-Decimal Rounding • Single-Page A4</div>
+        <div class="toolbar-sub">Locked COB Format • Zero Stray Header Rows • Single-Page A4</div>
     </div>
     <div class="toolbar-actions">
         <select id="styleSelect" onchange="onStyleListChange()">
@@ -358,7 +358,7 @@
         </div>
         <div class="form-group">
             <label for="upStyleNo">Style No</label>
-            <input type="text" id="upStyleNo" placeholder="e.g. 878947">
+            <input type="text" id="upStyleNo" placeholder="e.g. 34128 LEANA M-Y">
         </div>
         <div class="form-group">
             <label for="upExcelFile">Excel File (.xlsx / .xls)</label>
@@ -501,7 +501,7 @@
 </div>
 
 <script>
-    const STORAGE_KEY = "JL_COB_STYLES_V7";
+    const STORAGE_KEY = "JL_COB_STYLES_V8";
     const DEFAULT_STYLE = "740683";
 
     const DEFAULT_META = {
@@ -801,6 +801,43 @@
         return { headerRowIdx, colMap };
     }
 
+    // Strict filter that removes all non-operation blocks (wash lookup, metadata blocks, stage tables, headers)
+    function isForbiddenRow(joinedText) {
+        const forbiddenSubstrings = [
+            "wash",
+            "bulletin",
+            "customer",
+            "style :",
+            "sample size",
+            "size range",
+            "season",
+            "yarn type",
+            "gauge",
+            "guage",
+            "k.structure",
+            "working hr's",
+            "machine type",
+            "system",
+            "m/c speed",
+            "sketch",
+            "stage of sa",
+            "total linking sam",
+            "working mins",
+            "expected eff",
+            "no of op / line",
+            "op no",
+            "sq no",
+            "manning level",
+            "calculated",
+            "actual",
+            "minutes",
+            "percentage",
+            "jl fashions limited",
+            "industrial engineering"
+        ];
+        return forbiddenSubstrings.some(token => joinedText.includes(token));
+    }
+
     function parseExcelStyleData(rows, styleNo) {
         const meta = {
             ...DEFAULT_META,
@@ -831,15 +868,6 @@
         const ops = [];
         let currentSec = "Knitting";
 
-        // Filter out stray lookup/wash/header/duplicate blocks that sometimes appear inside sheets
-        const junkRowPatterns = [
-            "wash", "normal wash", "engyme wash", "merino wash", "acid wash",
-            "k.structure", "costingoperationbulletin", "minutes", "percentage", "guage",
-            "stage of sample", "customer :", "sample size", "size range", "yarn type",
-            "working hr's", "machine type", "m/c speed", "total linking sam",
-            "working mins / day", "op no", "sq no", "manning level", "calculated", "actual"
-        ];
-
         for (let idx = startRow; idx < rows.length; idx++) {
             const r = rows[idx] || [];
             const rowNum = idx + 1;
@@ -848,14 +876,14 @@
             if (!nonEmpty) continue;
 
             const joined = r.join(" ").toLowerCase().replace(/\s+/g, " ").trim();
-            if (junkRowPatterns.some(p => joined.includes(p))) continue;
+            if (isForbiddenRow(joined)) continue;
 
             const leftText = String(r[0] ?? "").trim().toLowerCase();
             if (leftText.includes("knitting") || joined.startsWith("knitting")) currentSec = "Knitting";
             else if (leftText.includes("linking") || joined.startsWith("linking")) currentSec = "Linking";
             else if (leftText.includes("assembl") || joined.startsWith("assembl")) currentSec = "Assembly";
             else if (leftText.includes("button") || joined.startsWith("button")) currentSec = "Button";
-            else if (leftText.includes("finishing") || joined.startsWith("finishing") || joined.includes("washing sweater")) currentSec = "Finishing";
+            else if (leftText.includes("finishing") || joined.startsWith("finishing")) currentSec = "Finishing";
             else if (leftText.includes("packing") || joined.startsWith("packing")) currentSec = "Packing";
 
             const opVal = String(r[colMap.opCol] ?? "").trim();
@@ -874,7 +902,7 @@
 
             if (!opName) continue;
             const opNameLower = opName.toLowerCase();
-            if (["no", "sq", "op", "operation", "smv", "m/c type", "calculated", "actual"].includes(opNameLower)) continue;
+            if (isForbiddenRow(opNameLower)) continue;
 
             const isNumericOp = /^\d+$/.test(opVal);
             const isGrandTotal = opNameLower === "total" || opNameLower.startsWith("grand total");
@@ -885,8 +913,7 @@
                 opNameLower === "trimming" ||
                 opNameLower.includes("special operation") ||
                 opNameLower === "button" ||
-                opNameLower.startsWith("finishing") ||
-                opNameLower.includes("washing")
+                opNameLower.startsWith("finishing")
             );
 
             ops.push({
