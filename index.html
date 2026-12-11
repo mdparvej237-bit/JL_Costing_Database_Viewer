@@ -3,92 +3,291 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Style Wise PDF Viewer</title>
+    <title>JL Costing Database Viewer</title>
     <!-- Excel & PDF Libraries -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <style>
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f0f4f8; margin: 0; padding: 20px; }
-        .container { max-width: 900px; margin: auto; background: #fff; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); }
-        h2 { text-align: center; color: #1e293b; margin-bottom: 20px; }
-        .search-box { display: flex; gap: 10px; justify-content: center; margin-bottom: 20px; flex-wrap: wrap; }
-        input { padding: 12px 15px; width: 280px; border: 2px solid #cbd5e1; border-radius: 8px; font-size: 16px; outline: none; }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: #f1f5f9;
+            margin: 0;
+            padding: 15px;
+            color: #1e293b;
+        }
+        .header-banner {
+            max-width: 1000px;
+            margin: 0 auto 15px auto;
+            background: linear-gradient(135deg, #0f172a, #1e3a8a);
+            color: white;
+            padding: 18px 25px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
+        }
+        .header-banner h1 { margin: 0; font-size: 22px; letter-spacing: 0.5px; }
+        .header-banner p { margin: 5px 0 0 0; font-size: 13px; color: #cbd5e1; }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+            background: #ffffff;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+        }
+
+        .search-section {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+        .search-input-wrap {
+            position: relative;
+            width: 300px;
+            max-width: 100%;
+        }
+        input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            outline: none;
+            transition: 0.2s;
+        }
         input:focus { border-color: #2563eb; }
-        button { padding: 12px 20px; font-size: 15px; font-weight: bold; border: none; border-radius: 8px; cursor: pointer; transition: 0.2s; }
+
+        button {
+            padding: 12px 18px;
+            font-size: 14px;
+            font-weight: 700;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
         .btn-search { background: #2563eb; color: white; }
         .btn-search:hover { background: #1d4ed8; }
         .btn-pdf { background: #16a34a; color: white; display: none; }
         .btn-pdf:hover { background: #15803d; }
-        #status { text-align: center; font-weight: 600; color: #dc2626; margin-bottom: 15px; }
-        #pdf-area { padding: 20px; background: white; border: 1px solid #e2e8f0; border-radius: 8px; overflow-x: auto; display: none; }
-        .style-header { text-align: center; border-bottom: 2px solid #1e293b; padding-bottom: 10px; margin-bottom: 15px; }
-        table { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 20px; }
-        th, td { border: 1px solid #94a3b8; padding: 8px; text-align: left; }
-        th { background-color: #f1f5f9; font-weight: bold; }
-        .sheet-title { background: #1e293b; color: white; padding: 6px 12px; font-size: 14px; border-radius: 4px; margin-top: 15px; display: inline-block; }
+        .btn-print { background: #475569; color: white; display: none; }
+        .btn-print:hover { background: #334155; }
+
+        .style-tags {
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 13px;
+            color: #475569;
+        }
+        .tag-btn {
+            background: #e2e8f0;
+            color: #1e293b;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin: 3px;
+            border: none;
+            cursor: pointer;
+        }
+        .tag-btn:hover { background: #2563eb; color: white; }
+
+        #status {
+            text-align: center;
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        #pdf-area {
+            padding: 20px;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            overflow-x: auto;
+            display: none;
+        }
+        .doc-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #0f172a;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+        .doc-header h2 { margin: 0; font-size: 18px; color: #0f172a; }
+        .doc-meta { font-size: 12px; color: #475569; text-align: right; }
+
+        .sheet-badge {
+            background: #1e3a8a;
+            color: #ffffff;
+            padding: 5px 12px;
+            font-size: 13px;
+            font-weight: 700;
+            border-radius: 4px;
+            margin: 18px 0 8px 0;
+            display: inline-block;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+            margin-bottom: 15px;
+        }
+        td, th {
+            border: 1px solid #94a3b8;
+            padding: 6px 8px;
+            text-align: left;
+            white-space: nowrap;
+        }
+        tr:nth-child(even) { background-color: #f8fafc; }
+
+        @media print {
+            body { background: white; padding: 0; }
+            .header-banner, .search-section, .style-tags, #status { display: none !important; }
+            .container { box-shadow: none; padding: 0; max-width: 100%; }
+            #pdf-area { border: none; padding: 0; display: block !important; }
+        }
     </style>
 </head>
 <body>
 
+<div class="header-banner">
+    <h1>JL COSTING DATABASE VIEWER</h1>
+    <p>Search Style No to View & Export Costing Sheet as PDF</p>
+</div>
+
 <div class="container">
-    <h2>🔍 Style Search & PDF Viewer</h2>
-    <div class="search-box">
-        <input type="text" id="styleInput" placeholder="Enter Style No (e.g. ST-101)" onkeypress="if(event.key==='Enter') searchStyle()">
-        <button class="btn-search" onclick="searchStyle()">Search Style</button>
+    <div class="search-section">
+        <div class="search-input-wrap">
+            <input type="text" id="styleInput" list="styleList" placeholder="Enter or Select Style No..." onkeypress="if(event.key==='Enter') searchStyle()">
+            <datalist id="styleList"></datalist>
+        </div>
+        <button class="btn-search" onclick="searchStyle()">🔍 Search Style</button>
         <button class="btn-pdf" id="downloadBtn" onclick="downloadPDF()">⬇️ Download PDF</button>
+        <button class="btn-print" id="printBtn" onclick="window.print()">🖨️ Print</button>
     </div>
+
+    <div class="style-tags" id="quickTags">লোড হচ্ছে...</div>
     <div id="status"></div>
     <div id="pdf-area"></div>
 </div>
 
 <script>
-    // এখানে আপনার GitHub Username এবং Repository Name বসান
-    const GITHUB_USER = "YOUR_USERNAME"; 
-    const REPO_NAME = "YOUR_REPO_NAME"; 
+    // GitHub Pages URL থেকে অটোমেটিক Username ও Repo Name বের করা
+    const hostParts = window.location.hostname.split('.');
+    const pathParts = window.location.pathname.split('/').filter(Boolean);
+
+    const GITHUB_USER = hostParts[0] || "YOUR_USERNAME";
+    const REPO_NAME = pathParts[0] || "JL_Costing_Databse_Viewer";
+    const FOLDER_NAME = "styles";
+
+    // পেজ লোড হলে 'styles' ফোল্ডারে থাকা সব Excel ফাইলের লিস্ট আনা
+    window.onload = async function() {
+        const quickTags = document.getElementById('quickTags');
+        const styleList = document.getElementById('styleList');
+        const apiUrl = `https://api.github.com/repos/${GITHUB_USER}/${REPO_NAME}/contents/${FOLDER_NAME}`;
+
+        try {
+            const res = await fetch(apiUrl);
+            if (!res.ok) throw new Error("Folder not found");
+            const files = await res.json();
+
+            const excelFiles = files.filter(f => f.name.endsWith('.xlsx') || f.name.endsWith('.xls'));
+
+            if (excelFiles.length === 0) {
+                quickTags.innerHTML = "⚠️ <b>styles</b> ফোল্ডারে এখনো কোনো Excel ফাইল আপলোড করা হয়নি।";
+                return;
+            }
+
+            let tagsHtml = "<b>Available Styles:</b> ";
+            let optionsHtml = "";
+
+            excelFiles.forEach(file => {
+                const styleName = file.name.replace(/\.(xlsx|xls)$/i, '');
+                optionsHtml += `<option value="${styleName}">`;
+                tagsHtml += `<button class="tag-btn" onclick="selectAndSearch('${styleName}')">${styleName}</button>`;
+            });
+
+            styleList.innerHTML = optionsHtml;
+            quickTags.innerHTML = tagsHtml;
+
+        } catch (err) {
+            quickTags.innerHTML = "ℹ️ সার্চ বক্সে সরাসরি Style No লিখে Search বাটনে চাপুন।";
+        }
+    };
+
+    function selectAndSearch(styleName) {
+        document.getElementById('styleInput').value = styleName;
+        searchStyle();
+    }
 
     async function searchStyle() {
-        const styleNo = document.getElementById('styleInput').value.trim();
+        const rawInput = document.getElementById('styleInput').value.trim();
         const status = document.getElementById('status');
         const pdfArea = document.getElementById('pdf-area');
         const downloadBtn = document.getElementById('downloadBtn');
+        const printBtn = document.getElementById('printBtn');
 
-        if (!styleNo) {
-            status.innerText = "অনুগ্রহ করে একটি Style No লিখুন!";
+        if (!rawInput) {
+            status.style.color = "#dc2626";
+            status.innerText = "⚠️ অনুগ্রহ করে একটি Style No লিখুন!";
             return;
         }
 
         status.style.color = "#2563eb";
-        status.innerText = "ফাইল খোঁজা হচ্ছে...";
+        status.innerText = "⏳ Costing ফাইল লোড হচ্ছে...";
         pdfArea.style.display = "none";
         downloadBtn.style.display = "none";
+        printBtn.style.display = "none";
 
-        // GitHub থেকে Excel ফাইল লোড করার লিংক
-        const fileUrl = `https://raw.githubusercontent.com/${GITHUB_USER}/${REPO_NAME}/main/styles/${encodeURIComponent(styleNo)}.xlsx`;
+        const fileUrl = `https://raw.githubusercontent.com/${GITHUB_USER}/${REPO_NAME}/main/${FOLDER_NAME}/${encodeURIComponent(rawInput)}.xlsx`;
 
         try {
             const response = await fetch(fileUrl);
-            if (!response.ok) throw new Error("Style ফাইলটি পাওয়া যায়নি!");
+            if (!response.ok) throw new Error("File not found");
 
             const arrayBuffer = await response.arrayBuffer();
             const workbook = XLSX.read(arrayBuffer, { type: 'array' });
 
-            let htmlContent = `<div class="style-header"><h2>STYLE SHEET: ${styleNo.toUpperCase()}</h2></div>`;
+            const today = new Date().toLocaleDateString('en-GB');
+            let htmlContent = `
+                <div class="doc-header">
+                    <div>
+                        <h2>COSTING SHEET — STYLE: ${rawInput.toUpperCase()}</h2>
+                    </div>
+                    <div class="doc-meta">
+                        <div>Date: ${today}</div>
+                        <div>JL Costing Database</div>
+                    </div>
+                </div>
+            `;
 
-            // ফাইলের সবগুলো Sheet পড়ে টেবিল বানানো
             workbook.SheetNames.forEach(sheetName => {
                 const worksheet = workbook.Sheets[sheetName];
                 const htmlTable = XLSX.utils.sheet_to_html(worksheet);
-                htmlContent += `<div class="sheet-title">Sheet: ${sheetName}</div>` + htmlTable;
+                htmlContent += `<div class="sheet-badge">Sheet: ${sheetName}</div>` + htmlTable;
             });
 
             pdfArea.innerHTML = htmlContent;
             pdfArea.style.display = "block";
-            downloadBtn.style.display = "inline-block";
+            downloadBtn.style.display = "inline-flex";
+            printBtn.style.display = "inline-flex";
             status.innerText = "";
 
         } catch (error) {
             status.style.color = "#dc2626";
-            status.innerText = "❌ এই স্টাইলের কোনো Excel ফাইল আপলোড করা নেই!";
+            status.innerText = `❌ "${rawInput}" স্টাইলের কোনো Excel ফাইল খুঁজে পাওয়া যায়নি! (ফাইলের নাম ও বড়/ছোট হাতের অক্ষর চেক করুন)`;
         }
     }
 
@@ -96,10 +295,10 @@
         const styleNo = document.getElementById('styleInput').value.trim();
         const element = document.getElementById('pdf-area');
         const opt = {
-            margin: 0.4,
-            filename: `${styleNo}.pdf`,
+            margin: 0.3,
+            filename: `${styleNo}_Costing.pdf`,
             image: { type: 'jpeg', quality: 0.98 },
-            html2canvas: { scale: 2 },
+            html2canvas: { scale: 2, useCORS: true },
             jsPDF: { unit: 'in', format: 'a4', orientation: 'landscape' }
         };
         html2pdf().set(opt).from(element).save();
