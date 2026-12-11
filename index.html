@@ -339,7 +339,7 @@
 <div class="top-toolbar">
     <div>
         <div class="toolbar-title">JL Fashions Limited — Costing Operation Bulletin</div>
-        <div class="toolbar-sub">Auto-Recovered Saved Styles • Row 24 to Packing Total • Single-Page A4</div>
+        <div class="toolbar-sub">Row 24 to Packing Total • Auto-Hide Blank Rows • Single-Page A4 PDF</div>
     </div>
     <div class="toolbar-actions">
         <select id="styleSelect" onchange="onStyleListChange()">
@@ -425,7 +425,7 @@
                         <tr><th colspan="3">Stage of Sample</th></tr>
                         <tr><th>Date</th><th>Stage</th><th>Remarks</th></tr>
                     </thead>
-                    <tbody id="stage-tbody">
+                    <tbody>
                         <tr><td>17-Oct</td><td>Fit</td><td></td></tr>
                         <tr><td>&nbsp;</td><td></td><td></td></tr>
                         <tr><td>&nbsp;</td><td></td><td></td></tr>
@@ -507,16 +507,8 @@
 </div>
 
 <script>
-    const STORAGE_KEY = "JL_COB_STYLES_V10";
+    const STORAGE_KEY = "JL_COB_STYLES_V9";
     const DEFAULT_STYLE = "740683";
-
-    const DEFAULT_STAGE_ROWS = [
-        { date: "17-Oct", stage: "Fit", remarks: "" },
-        { date: "", stage: "", remarks: "" },
-        { date: "", stage: "", remarks: "" },
-        { date: "", stage: "", remarks: "" },
-        { date: "", stage: "", remarks: "" }
-    ];
 
     const DEFAULT_META = {
         customer: "Ann Tylor",
@@ -609,34 +601,6 @@
         return BASE_STANDARD_OPERATIONS.map(item => ({ ...item }));
     }
 
-    // Merge all older JL_COB_STYLES_* keys into current STORAGE_KEY so no previous style is lost
-    function migrateOldStylesToCurrent() {
-        try {
-            const currentStore = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-            const legacyKeys = [];
-            for (let i = 0; i < localStorage.length; i++) {
-                const k = localStorage.key(i);
-                if (k && k.startsWith("JL_COB_STYLES_") && k !== STORAGE_KEY) {
-                    legacyKeys.push(k);
-                }
-            }
-            legacyKeys.sort();
-
-            for (const lk of legacyKeys) {
-                try {
-                    const oldObj = JSON.parse(localStorage.getItem(lk) || "{}");
-                    for (const styleId of Object.keys(oldObj)) {
-                        if (!currentStore[styleId]) {
-                            currentStore[styleId] = oldObj[styleId];
-                        }
-                    }
-                } catch (e) {}
-            }
-
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(currentStore));
-        } catch (e) {}
-    }
-
     function getSavedStyles() {
         try {
             return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
@@ -645,12 +609,11 @@
         }
     }
 
-    function saveStyleToStore(styleKey, metaObj, stageRows, operations) {
+    function saveStyleToStore(styleKey, metaObj, operations) {
         const store = getSavedStyles();
         store[styleKey] = {
             styleNo: styleKey,
             meta: metaObj,
-            stageRows: stageRows,
             operations: operations,
             updatedAt: new Date().toISOString()
         };
@@ -690,7 +653,7 @@
         const savedKeys = Object.keys(store);
         const ghKeys = await fetchLiveGitHubStyles();
 
-        const merged = Array.from(new Set([DEFAULT_STYLE, ...savedKeys, ...ghKeys]));
+        const merged = Array.from(new Set([DEFAULT_STYLE, ...ghKeys, ...savedKeys]));
         const selectEl = document.getElementById("styleSelect");
         const currentVal = selectedValue !== undefined ? selectedValue : selectEl.value;
 
@@ -766,8 +729,8 @@
             let score = 0;
             for (const r of rows) {
                 const txt = r.join(" ").toLowerCase();
-                if (txt.includes("knitt back") || txt.includes("sleeve join") || txt.includes("light check")) score += 15;
                 if (txt.includes("knitt") || txt.includes("linking") || txt.includes("finishing") || txt.includes("packing")) score += 5;
+                if (txt.includes("smv") || txt.includes("operation")) score += 4;
             }
             if (score > bestScore) {
                 bestScore = score;
@@ -792,37 +755,6 @@
             }
         }
         return null;
-    }
-
-    function extractStageOfSample(rows) {
-        const extracted = [];
-        for (let r = 0; r < rows.length; r++) {
-            const row = rows[r] || [];
-            for (let c = 0; c < row.length; c++) {
-                const cell = String(row[c] ?? "").trim().toLowerCase();
-                if (cell === "stage of sample" || cell === "date") {
-                    const startR = cell === "stage of sample" ? r + 2 : r + 1;
-                    const dateCol = c;
-                    for (let sr = startR; sr < Math.min(rows.length, startR + 5); sr++) {
-                        const sRow = rows[sr] || [];
-                        const dVal = String(sRow[dateCol] ?? "").trim();
-                        const stVal = String(sRow[dateCol + 1] ?? "").trim();
-                        const rmVal = String(sRow[dateCol + 2] ?? "").trim();
-                        if (dVal || stVal || rmVal) {
-                            extracted.push({ date: dVal, stage: stVal, remarks: rmVal });
-                        }
-                    }
-                    if (extracted.length > 0) break;
-                }
-            }
-            if (extracted.length > 0) break;
-        }
-
-        if (extracted.length === 0) return DEFAULT_STAGE_ROWS.map(x => ({ ...x }));
-        while (extracted.length < 5) {
-            extracted.push({ date: "", stage: "", remarks: "" });
-        }
-        return extracted.slice(0, 5);
     }
 
     function detectColumnMap(rows) {
@@ -909,28 +841,7 @@
         return forbiddenSubstrings.some(token => joinedText.includes(token));
     }
 
-    function cleanCellValue(rawVal, fieldKind) {
-        if (rawVal === undefined || rawVal === null) return "";
-        const txt = String(rawVal).trim();
-        if (!txt) return "";
-        const low = txt.toLowerCase();
-
-        if (fieldKind === "smv" && (low === "smv" || low === "sam" || low.includes("bulletin"))) return "";
-        if (fieldKind === "mc" && (low.includes("m/c type") || low.includes("machine type") || low.includes("details") || low.includes("bulletin"))) return "";
-        if (fieldKind === "eff" && (low.includes("efficiency") || low.includes("percentage"))) return "";
-        if (fieldKind === "target" && (low.includes("target") || low.includes("pcs"))) return "";
-        if (fieldKind === "optype" && (low.includes("operation type") || low === "type")) return "";
-        if (fieldKind === "cc" && (low.includes("cost center") || low.includes("cm-cost"))) return "";
-        if (fieldKind === "calc" && low.includes("calculated")) return "";
-        if (fieldKind === "act" && low.includes("actual")) return "";
-
-        if (fieldKind === "eff") return formatPercentOrText(txt);
-        if (fieldKind === "smv" || fieldKind === "target" || fieldKind === "calc" || fieldKind === "act") {
-            return formatTwoDecimals(txt);
-        }
-        return txt;
-    }
-
+    // Read strictly from Row 24 (index 23) down to Packing TOTAL, hiding blank cells/rows
     function parseExcelStyleData(rows, styleNo) {
         const meta = {
             ...DEFAULT_META,
@@ -955,15 +866,16 @@
             wminKnit: findCellValueByLabel(rows, ["working mins / day for knitting"]) || DEFAULT_META.wminKnit
         };
 
-        const stageRows = extractStageOfSample(rows);
         const colMap = detectColumnMap(rows);
-        const startIdx = 23;
+        const startIdx = Math.max(23, 0); // Row 24 (1-based) = index 23 (0-based)
 
         const ops = [];
         let currentSec = "Knitting";
 
         for (let idx = startIdx; idx < rows.length; idx++) {
             const r = rows[idx] || [];
+
+            // Check if the row has any non-blank cell; if completely blank, auto-hide (skip)
             const nonEmpty = r.some(c => String(c ?? "").trim() !== "");
             if (!nonEmpty) continue;
 
@@ -998,38 +910,34 @@
 
             const isNumericOp = /^\d+$/.test(opVal);
             const isGrandTotal = opNameLower === "total" || opNameLower.startsWith("grand total");
-            const isKnownSectionRow =
-                opNameLower.includes("knitting smv") ||
-                opNameLower.includes("total p2p smv") ||
+            const isSectionHeader = !isNumericOp && !isGrandTotal && (
+                opNameLower.includes("smv") ||
                 opNameLower === "linking" ||
                 opNameLower === "assembling" ||
                 opNameLower === "trimming" ||
                 opNameLower.includes("special operation") ||
                 opNameLower === "button" ||
-                opNameLower.startsWith("finishing") ||
-                opNameLower === "packing";
-
-            if (currentSec === "Knitting" && !isNumericOp && !isKnownSectionRow && !isGrandTotal) {
-                continue;
-            }
+                opNameLower.startsWith("finishing")
+            );
 
             ops.push({
                 sec: currentSec,
-                type: isGrandTotal ? "grand" : (isKnownSectionRow ? "sec" : "op"),
+                type: isGrandTotal ? "grand" : (isSectionHeader ? "sec" : "op"),
                 title: opName,
                 op: isNumericOp ? opVal : "",
                 sq: sqVal,
                 name: opName,
-                smv: cleanCellValue(r[colMap.smvCol], "smv"),
-                mc: cleanCellValue(r[colMap.mcCol], "mc"),
-                eff: cleanCellValue(r[colMap.effCol], "eff"),
-                target: cleanCellValue(r[colMap.targetCol], "target"),
-                optype: cleanCellValue(r[colMap.optypeCol], "optype"),
-                cc: cleanCellValue(r[colMap.ccCol], "cc"),
-                calc: cleanCellValue(r[colMap.calcCol], "calc"),
-                act: cleanCellValue(r[colMap.actCol], "act")
+                smv: formatTwoDecimals(r[colMap.smvCol]),
+                mc: String(r[colMap.mcCol] ?? "").trim(),
+                eff: formatPercentOrText(r[colMap.effCol]),
+                target: formatTwoDecimals(r[colMap.targetCol]),
+                optype: String(r[colMap.optypeCol] ?? "").trim(),
+                cc: String(r[colMap.ccCol] ?? "").trim(),
+                calc: formatTwoDecimals(r[colMap.calcCol]),
+                act: formatTwoDecimals(r[colMap.actCol])
             });
 
+            // Stop after Packing TOTAL so nothing below Packing Total is included
             if (isGrandTotal && currentSec === "Packing") {
                 break;
             }
@@ -1037,7 +945,6 @@
 
         return {
             meta,
-            stageRows,
             operations: ops.length > 0 ? ops : cloneStandardTemplate()
         };
     }
@@ -1079,7 +986,7 @@
             const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
             const parsedData = parseExcelStyleData(rows, styleNo);
 
-            saveStyleToStore(styleNo, parsedData.meta, parsedData.stageRows, parsedData.operations);
+            saveStyleToStore(styleNo, parsedData.meta, parsedData.operations);
             closeUploadModal();
             await populateStyleList(styleNo);
             onStyleListChange();
@@ -1090,7 +997,7 @@
         }
     }
 
-    function applyMetaToSheet(metaObj, styleVal, stageRows) {
+    function applyMetaToSheet(metaObj, styleVal) {
         const m = metaObj ? { ...metaObj, style: styleVal } : { ...DEFAULT_META, style: styleVal };
         document.getElementById("m-customer").innerText = m.customer || "";
         document.getElementById("m-style").innerText = m.style || "";
@@ -1114,18 +1021,6 @@
         document.getElementById("s-eff").innerText = formatPercentOrText(m.eff) || "";
         document.getElementById("s-eff-val").innerText = m.effVal || "";
         document.getElementById("s-wmin-knit").innerText = m.wminKnit || "";
-
-        const stRows = Array.isArray(stageRows) && stageRows.length > 0
-            ? stageRows
-            : DEFAULT_STAGE_ROWS;
-        const stageTbody = document.getElementById("stage-tbody");
-        let stHtml = "";
-        for (let i = 0; i < 5; i++) {
-            const row = stRows[i] || { date: "", stage: "", remarks: "" };
-            const dText = row.date ? escapeHtml(row.date) : "&nbsp;";
-            stHtml += `<tr><td>${dText}</td><td>${escapeHtml(row.stage || "")}</td><td>${escapeHtml(row.remarks || "")}</td></tr>`;
-        }
-        stageTbody.innerHTML = stHtml;
     }
 
     function formatTwoDecimals(v) {
@@ -1148,14 +1043,14 @@
                 op: r.op || "",
                 sq: r.sq || "",
                 name: r.name || r.title || "",
-                smv: cleanCellValue(r.smv, "smv"),
-                mc: cleanCellValue(r.mc, "mc"),
-                eff: cleanCellValue(r.eff, "eff"),
-                target: cleanCellValue(r.target, "target"),
-                optype: cleanCellValue(r.optype, "optype"),
-                cc: cleanCellValue(r.cc, "cc"),
-                calc: cleanCellValue(r.calc, "calc"),
-                act: cleanCellValue(r.act, "act")
+                smv: formatTwoDecimals(r.smv),
+                mc: r.mc || "",
+                eff: formatPercentOrText(r.eff),
+                target: formatTwoDecimals(r.target),
+                optype: r.optype || "",
+                cc: r.cc || "",
+                calc: formatTwoDecimals(r.calc),
+                act: formatTwoDecimals(r.act)
             }))
             : cloneStandardTemplate();
 
@@ -1236,7 +1131,7 @@
 
         const store = getSavedStyles();
         if (store[styleVal]) {
-            applyMetaToSheet(store[styleVal].meta, styleVal, store[styleVal].stageRows);
+            applyMetaToSheet(store[styleVal].meta, styleVal);
             renderStandardOperations(store[styleVal].operations);
             msgBar.innerText = `Style: ${styleVal} — Row 24 to Packing Total (Single A4 Page)`;
             return;
@@ -1253,7 +1148,7 @@
                     const ws = pickBestCOBSheet(wb);
                     const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
                     const parsed = parseExcelStyleData(rows, styleVal);
-                    applyMetaToSheet(parsed.meta, styleVal, parsed.stageRows);
+                    applyMetaToSheet(parsed.meta, styleVal);
                     renderStandardOperations(parsed.operations);
                     msgBar.innerText = `Style: ${styleVal} — Row 24 to Packing Total (Single A4 Page)`;
                     return;
@@ -1261,7 +1156,7 @@
             } catch (e) {}
         }
 
-        applyMetaToSheet(DEFAULT_META, styleVal, DEFAULT_STAGE_ROWS);
+        applyMetaToSheet(DEFAULT_META, styleVal);
         renderStandardOperations(cloneStandardTemplate());
         msgBar.innerText = `Style: ${styleVal} — Row 24 to Packing Total (Single A4 Page)`;
     }
@@ -1271,6 +1166,7 @@
         onStyleListChange();
     }
 
+    // Strict Single A4 Page PDF Export (never splits across pages)
     function exportSinglePageA4PDF() {
         const styleNo = document.getElementById("styleSelect").value || "COB";
         const element = document.getElementById("cob-document");
@@ -1298,7 +1194,6 @@
         }).save();
     }
 
-    migrateOldStylesToCurrent();
     populateStyleList("");
     renderStandardOperations(cloneStandardTemplate());
 </script>
