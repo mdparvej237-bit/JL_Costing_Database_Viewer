@@ -17,7 +17,7 @@
 
         /* Top Navigation Bar */
         .top-toolbar {
-            max-width: 1240px;
+            max-width: 1200px;
             margin: 0 auto 8px auto;
             background: #0f172a;
             color: #ffffff;
@@ -71,7 +71,7 @@
         .t-btn-close:hover { background: #c2410c; }
 
         #msg-bar {
-            max-width: 1240px;
+            max-width: 1200px;
             margin: 0 auto 6px auto;
             font-size: 11.5px;
             font-weight: 700;
@@ -81,7 +81,7 @@
 
         /* ================= ONLINE DATA ENTRY EDITOR (ADMIN ONLY) ================= */
         .editor-wrap {
-            max-width: 1240px;
+            max-width: 1200px;
             margin: 0 auto;
             background: #ffffff;
             padding: 16px;
@@ -251,17 +251,6 @@
             border-color: #6366f1;
             color: #1e1b4b;
             font-weight: 700;
-        }
-        table.edit-op-table input.e-allow {
-            background: #fefce8;
-            border-color: #ca8a04;
-            color: #713f12;
-            font-weight: 700;
-        }
-        table.edit-op-table input.e-smv {
-            background: #f0fdf4;
-            border-color: #16a34a;
-            font-weight: 800;
         }
         .btn-mini {
             padding: 3px 8px;
@@ -478,7 +467,7 @@
 <div class="top-toolbar">
     <div>
         <div class="toolbar-title">JL Fashions Limited — Online Costing Operation Bulletin</div>
-        <div class="toolbar-sub">Auto GG (7GG→7/8GG, 12GG→14GG) • Study Min × (EFF+Allow)% → SMV • Enter Moves Down</div>
+        <div class="toolbar-sub">5 Rows Per Section (+ Add Row) • Manual SMV • Admin Study Min • Single-Page A4</div>
     </div>
     <div class="toolbar-actions">
         <select id="styleSelect" onchange="onStyleSelectChange()">
@@ -551,7 +540,7 @@
 
     <div class="sub-box">
         <div class="sub-box-title">
-            <span>3. Section-Wise Operations (SMV = Study Min × (EFF% + Allow%) ÷ 100; ম্যানুয়ালিও এডিট করা যাবে; Enter চাপলে নিচে নামবে)</span>
+            <span>3. Section-Wise Operations (প্রতিটি সেকশনে ৫টি করে ঘর — প্রসেস বাড়লে + Add Row চাপুন; SMV হাতে বসান)</span>
         </div>
         <div id="sections-editor-container"></div>
     </div>
@@ -686,7 +675,7 @@
 </div>
 
 <script>
-    const ONLINE_STORE_KEY = "JL_ONLINE_COB_DB_V6";
+    const ONLINE_STORE_KEY = "JL_ONLINE_COB_DB_V7";
 
     const KNITTING_PRESETS = [
         "Knitt Back",
@@ -723,17 +712,17 @@
         "Neck Close"
     ];
 
+    // 5 default rows per section; add more anytime using "+ Add Row"
     const SECTION_CONFIGS = [
         {
             key: "Knitting",
             label: "Knitting",
-            defaultCount: 8,
+            defaultCount: 5,
             headClass: "sec-head-knitting",
             rowClass: "row-knitting",
             sheetTitle: "Knitting SMV :",
             defaultMc: "7 GG",
             defaultEff: 95,
-            defaultAllow: 15,
             defaultOptype: "AK",
             defaultCc: "K",
             presets: KNITTING_PRESETS,
@@ -742,13 +731,12 @@
         {
             key: "Linking",
             label: "Linking",
-            defaultCount: 10,
+            defaultCount: 5,
             headClass: "sec-head-linking",
             rowClass: "row-linking",
             sheetTitle: "Linking",
             defaultMc: "8 GG",
             defaultEff: 70,
-            defaultAllow: 15,
             defaultOptype: "LK",
             defaultCc: "P2P",
             presets: LINKING_PRESETS,
@@ -757,13 +745,12 @@
         {
             key: "Assembly",
             label: "Assembly",
-            defaultCount: 10,
+            defaultCount: 5,
             headClass: "sec-head-assembly",
             rowClass: "row-assembly",
             sheetTitle: "Assembling",
             defaultMc: "H/W",
             defaultEff: 70,
-            defaultAllow: 15,
             defaultOptype: "H",
             defaultCc: "P2P",
             presets: [],
@@ -772,13 +759,12 @@
         {
             key: "Special Operation",
             label: "Special Operation",
-            defaultCount: 10,
+            defaultCount: 5,
             headClass: "sec-head-special",
             rowClass: "row-special",
             sheetTitle: "Special Operation",
             defaultMc: "Hand",
             defaultEff: 70,
-            defaultAllow: 15,
             defaultOptype: "H",
             defaultCc: "P2P",
             presets: [],
@@ -787,13 +773,12 @@
         {
             key: "Finishing",
             label: "Finishing",
-            defaultCount: 15,
+            defaultCount: 5,
             headClass: "sec-head-finishing",
             rowClass: "row-finishing",
             sheetTitle: "Finishing :",
             defaultMc: "Hand",
             defaultEff: 70,
-            defaultAllow: 15,
             defaultOptype: "H",
             defaultCc: "P2P",
             presets: [],
@@ -802,13 +787,12 @@
         {
             key: "Packing",
             label: "Packing",
-            defaultCount: 12,
+            defaultCount: 5,
             headClass: "sec-head-packing",
             rowClass: "row-packing",
             sheetTitle: "Packing :",
             defaultMc: "Hand",
             defaultEff: 70,
-            defaultAllow: 15,
             defaultOptype: "H",
             defaultCc: "P2P",
             presets: [],
@@ -817,15 +801,6 @@
     ];
 
     let currentEditorPhotoData = "";
-
-    // Formula: SMV = Study Min * ((EFF% + Allowance%) / 100)
-    function computeSmvFromStudy(studyMinVal, effPctVal, allowPctVal) {
-        const sMin = parseFloat(studyMinVal);
-        if (isNaN(sMin) || sMin <= 0) return null;
-        const ePct = isNaN(parseFloat(effPctVal)) ? 0 : parseFloat(effPctVal);
-        const aPct = isNaN(parseFloat(allowPctVal)) ? 0 : parseFloat(allowPctVal);
-        return Number((sMin * ((ePct + aPct) / 100)).toFixed(2));
-    }
 
     function buildDefaultSectionItems() {
         const list = [];
@@ -840,7 +815,6 @@
                     name: presetName,
                     studyMin: "",
                     eff: cfg.defaultEff,
-                    allow: cfg.defaultAllow,
                     smv: "",
                     mc: cfg.defaultMc,
                     optype: cfg.defaultOptype,
@@ -878,41 +852,41 @@
             photoData: ""
         },
         items: [
-            { sec: "Knitting", op: "1", name: "Knitt Back", studyMin: "5.30", eff: 80, allow: 20, smv: 5.30, mc: "7 GG", optype: "AK", cc: "K", act: 6 },
-            { sec: "Knitting", op: "2", name: "Knitt Front", studyMin: "7.10", eff: 80, allow: 20, smv: 7.10, mc: "7 GG", optype: "AK", cc: "K", act: 9 },
-            { sec: "Knitting", op: "3", name: "Sleeve X 2", studyMin: "10.50", eff: 80, allow: 20, smv: 10.50, mc: "7 GG", optype: "AK", cc: "K", act: 13 },
-            { sec: "Knitting", op: "4", name: "Neck", studyMin: "1.80", eff: 80, allow: 20, smv: 1.80, mc: "7 GG", optype: "AK", cc: "K", act: 2 },
+            { sec: "Knitting", op: "1", name: "Knitt Back", studyMin: "4.85", eff: 95, smv: 5.30, mc: "7 GG", optype: "AK", cc: "K", act: 6 },
+            { sec: "Knitting", op: "2", name: "Knitt Front", studyMin: "6.40", eff: 95, smv: 7.10, mc: "7 GG", optype: "AK", cc: "K", act: 9 },
+            { sec: "Knitting", op: "3", name: "Sleeve X 2", studyMin: "9.60", eff: 95, smv: 10.50, mc: "7 GG", optype: "AK", cc: "K", act: 13 },
+            { sec: "Knitting", op: "4", name: "Neck", studyMin: "1.55", eff: 95, smv: 1.80, mc: "7 GG", optype: "AK", cc: "K", act: 2 },
+            { sec: "Knitting", op: "5", name: "", studyMin: "", eff: 95, smv: "", mc: "7 GG", optype: "AK", cc: "K", act: "" },
 
-            { sec: "Linking", op: "1", name: "Back Part Interlock Shoulder Point", studyMin: "0.60", eff: 80, allow: 20, smv: 0.60, mc: "8 GG", optype: "LK", cc: "P2P", act: 1 },
-            { sec: "Linking", op: "2", name: "Sleeve Join With F/R", studyMin: "4.63", eff: 80, allow: 20, smv: 4.63, mc: "8 GG", optype: "LK", cc: "P2P", act: 8 },
-            { sec: "Linking", op: "3", name: "Side Seam By Dial", studyMin: "3.20", eff: 80, allow: 20, smv: 3.20, mc: "8 GG", optype: "LK", cc: "P2P", act: 5 },
-            { sec: "Linking", op: "4", name: "Plaket Join With F/R", studyMin: "3.35", eff: 80, allow: 20, smv: 3.35, mc: "8 GG", optype: "LK", cc: "P2P", act: 6 },
-            { sec: "Linking", op: "5", name: "Neck Separation", studyMin: "0.20", eff: 80, allow: 20, smv: 0.20, mc: "8 GG", optype: "LK", cc: "P2P", act: 0 },
-            { sec: "Linking", op: "6", name: "Neck Join With F/R", studyMin: "3.00", eff: 80, allow: 20, smv: 3.00, mc: "8 GG", optype: "LK", cc: "P2P", act: 5 },
-            { sec: "Linking", op: "7", name: "Neck Close", studyMin: "0.70", eff: 80, allow: 20, smv: 0.70, mc: "8 GG", optype: "LK", cc: "P2P", act: 1 },
+            { sec: "Linking", op: "1", name: "Back Part Interlock Shoulder Point", studyMin: "0.52", eff: 70, smv: 0.60, mc: "8 GG", optype: "LK", cc: "P2P", act: 1 },
+            { sec: "Linking", op: "2", name: "Sleeve Join With F/R", studyMin: "4.10", eff: 70, smv: 4.63, mc: "8 GG", optype: "LK", cc: "P2P", act: 8 },
+            { sec: "Linking", op: "3", name: "Side Seam By Dial", studyMin: "2.95", eff: 70, smv: 3.20, mc: "8 GG", optype: "LK", cc: "P2P", act: 5 },
+            { sec: "Linking", op: "4", name: "Plaket Join With F/R", studyMin: "3.05", eff: 70, smv: 3.35, mc: "8 GG", optype: "LK", cc: "P2P", act: 6 },
+            { sec: "Linking", op: "5", name: "Neck Close", studyMin: "0.62", eff: 70, smv: 0.70, mc: "8 GG", optype: "LK", cc: "P2P", act: 1 },
 
-            { sec: "Assembly", op: "1", name: "Bartack (6 point)", studyMin: "0.56", eff: 80, allow: 20, smv: 0.56, mc: "Bartack", optype: "BT M/C", cc: "P2P", act: 1 },
-            { sec: "Assembly", op: "2", name: "Light Check", studyMin: "0.60", eff: 80, allow: 20, smv: 0.60, mc: "H/W", optype: "L/M", cc: "P2P", act: 1 },
-            { sec: "Assembly", op: "3", name: "Yarn cut (10 Point)", studyMin: "0.50", eff: 80, allow: 20, smv: 0.50, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
-            { sec: "Assembly", op: "4", name: "Plaket Stich", studyMin: "4.40", eff: 80, allow: 20, smv: 4.40, mc: "Hand", optype: "H", cc: "P2P", act: 7 },
+            { sec: "Assembly", op: "1", name: "Bartack (6 point)", studyMin: "0.50", eff: 70, smv: 0.56, mc: "Bartack", optype: "BT M/C", cc: "P2P", act: 1 },
+            { sec: "Assembly", op: "2", name: "Light Check", studyMin: "0.54", eff: 70, smv: 0.60, mc: "H/W", optype: "L/M", cc: "P2P", act: 1 },
+            { sec: "Assembly", op: "3", name: "Yarn cut (10 Point)", studyMin: "0.45", eff: 70, smv: 0.50, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
+            { sec: "Assembly", op: "4", name: "Plaket Stich", studyMin: "3.90", eff: 70, smv: 4.40, mc: "Hand", optype: "H", cc: "P2P", act: 7 },
+            { sec: "Assembly", op: "5", name: "", studyMin: "", eff: 70, smv: "", mc: "H/W", optype: "H", cc: "P2P", act: "" },
 
-            { sec: "Special Operation", op: "1", name: "Marking for Button Hole & Attach x 5", studyMin: "0.40", eff: 80, allow: 20, smv: 0.40, mc: "Hand", optype: "Hand", cc: "P2P", act: 0.7 },
-            { sec: "Special Operation", op: "2", name: "Button hole x 5", studyMin: "0.65", eff: 80, allow: 20, smv: 0.65, mc: "HL MC", optype: "HL MC", cc: "P2P", act: 1.1 },
-            { sec: "Special Operation", op: "3", name: "Button Att x 5", studyMin: "0.50", eff: 80, allow: 20, smv: 0.50, mc: "BT MC", optype: "BT MC", cc: "P2P", act: 0.8 },
+            { sec: "Special Operation", op: "1", name: "Marking for Button Hole & Attach x 5", studyMin: "0.35", eff: 70, smv: 0.40, mc: "Hand", optype: "Hand", cc: "P2P", act: 0.7 },
+            { sec: "Special Operation", op: "2", name: "Button hole x 5", studyMin: "0.58", eff: 70, smv: 0.65, mc: "HL MC", optype: "HL MC", cc: "P2P", act: 1.1 },
+            { sec: "Special Operation", op: "3", name: "Button Att x 5", studyMin: "0.44", eff: 70, smv: 0.50, mc: "BT MC", optype: "BT MC", cc: "P2P", act: 0.8 },
+            { sec: "Special Operation", op: "4", name: "", studyMin: "", eff: 70, smv: "", mc: "Hand", optype: "H", cc: "P2P", act: "" },
+            { sec: "Special Operation", op: "5", name: "", studyMin: "", eff: 70, smv: "", mc: "Hand", optype: "H", cc: "P2P", act: "" },
 
-            { sec: "Finishing", op: "1", name: "Sizing Before Sewing", studyMin: "0.10", eff: 80, allow: 20, smv: 0.10, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
-            { sec: "Finishing", op: "2", name: "Att. Main label", studyMin: "0.45", eff: 80, allow: 20, smv: 0.45, mc: "S/N", optype: "SN", cc: "P2P", act: 1 },
-            { sec: "Finishing", op: "3", name: "Att. Care Label", studyMin: "0.40", eff: 80, allow: 20, smv: 0.40, mc: "S/N", optype: "SN", cc: "P2P", act: 1 },
-            { sec: "Finishing", op: "4", name: "Att. size Label", studyMin: "0.25", eff: 80, allow: 20, smv: 0.25, mc: "S/N", optype: "SN", cc: "P2P", act: 1 },
-            { sec: "Finishing", op: "5", name: "Light Check", studyMin: "0.60", eff: 80, allow: 20, smv: 0.60, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
-            { sec: "Finishing", op: "6", name: "FQC/PQC", studyMin: "1.80", eff: 80, allow: 20, smv: 1.80, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
-            { sec: "Finishing", op: "7", name: "Ironning sleeve", studyMin: "0.60", eff: 80, allow: 20, smv: 0.60, mc: "Iron", optype: "IR", cc: "P2P", act: 1 },
-            { sec: "Finishing", op: "8", name: "Ironning body", studyMin: "0.93", eff: 80, allow: 20, smv: 0.93, mc: "Iron", optype: "IR", cc: "P2P", act: 1 },
+            { sec: "Finishing", op: "1", name: "Sizing Before Sewing", studyMin: "0.09", eff: 70, smv: 0.10, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
+            { sec: "Finishing", op: "2", name: "Att. Main label", studyMin: "0.40", eff: 70, smv: 0.45, mc: "S/N", optype: "SN", cc: "P2P", act: 1 },
+            { sec: "Finishing", op: "3", name: "Att. Care Label", studyMin: "0.36", eff: 70, smv: 0.40, mc: "S/N", optype: "SN", cc: "P2P", act: 1 },
+            { sec: "Finishing", op: "4", name: "Light Check", studyMin: "0.52", eff: 70, smv: 0.60, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
+            { sec: "Finishing", op: "5", name: "FQC/PQC", studyMin: "1.60", eff: 70, smv: 1.80, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
 
-            { sec: "Packing", op: "1", name: "Dust Remove by Gum tape", studyMin: "0.30", eff: 80, allow: 20, smv: 0.30, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
-            { sec: "Packing", op: "2", name: "Half Folding", studyMin: "0.40", eff: 80, allow: 20, smv: 0.40, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
-            { sec: "Packing", op: "3", name: "Polybag", studyMin: "0.20", eff: 80, allow: 20, smv: 0.20, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
-            { sec: "Packing", op: "4", name: "Making carton", studyMin: "0.30", eff: 80, allow: 20, smv: 0.30, mc: "Hand", optype: "H", cc: "P2P", act: 1 }
+            { sec: "Packing", op: "1", name: "Dust Remove by Gum tape", studyMin: "0.26", eff: 70, smv: 0.30, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
+            { sec: "Packing", op: "2", name: "Half Folding", studyMin: "0.35", eff: 70, smv: 0.40, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
+            { sec: "Packing", op: "3", name: "Polybag", studyMin: "0.18", eff: 70, smv: 0.20, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
+            { sec: "Packing", op: "4", name: "Making carton", studyMin: "0.27", eff: 70, smv: 0.30, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
+            { sec: "Packing", op: "5", name: "", studyMin: "", eff: 70, smv: "", mc: "Hand", optype: "H", cc: "P2P", act: "" }
         ]
     };
 
@@ -1010,17 +984,6 @@
         }
     }
 
-    function recalcRowSmvFromStudy(tr) {
-        if (!tr || tr.dataset.manualSmv === "1") return;
-        const smvInput = tr.querySelector(".e-smv");
-        const computed = computeSmvFromStudy(
-            tr.querySelector(".e-study").value,
-            tr.querySelector(".e-eff").value,
-            tr.querySelector(".e-allow").value
-        );
-        smvInput.value = computed !== null ? computed.toFixed(2) : "";
-    }
-
     function bindEnterMoveDown(inputEl) {
         inputEl.addEventListener("keydown", function(e) {
             if (e.key === "Enter") {
@@ -1085,16 +1048,15 @@
                     <table class="edit-op-table">
                         <thead>
                             <tr>
-                                <th style="width:48px;">Op No</th>
+                                <th style="width:50px;">Op No</th>
                                 <th>Operation Name</th>
-                                <th class="admin-study-th" style="width:74px;">Study Min 🔒</th>
-                                <th style="width:62px;">EFF %</th>
-                                <th style="width:66px;">Allow %</th>
-                                <th style="width:74px;">SMV</th>
-                                <th style="width:78px;">M/C Type</th>
-                                <th style="width:66px;">Op Type</th>
-                                <th style="width:66px;">Cost Ctr</th>
-                                <th style="width:64px;">Actual MP</th>
+                                <th class="admin-study-th" style="width:76px;">Study Min 🔒</th>
+                                <th style="width:64px;">EFF %</th>
+                                <th style="width:76px;">SMV (Manual)</th>
+                                <th style="width:80px;">M/C Type</th>
+                                <th style="width:68px;">Op Type</th>
+                                <th style="width:68px;">Cost Ctr</th>
+                                <th style="width:66px;">Actual MP</th>
                                 <th style="width:42px;">Del</th>
                             </tr>
                         </thead>
@@ -1110,7 +1072,6 @@
                     name: rowData.name || "",
                     studyMin: rowData.studyMin ?? "",
                     eff: rowData.eff ?? cfg.defaultEff,
-                    allow: rowData.allow ?? cfg.defaultAllow,
                     smv: rowData.smv ?? "",
                     mc: rowData.mc ?? cfg.defaultMc,
                     optype: rowData.optype ?? cfg.defaultOptype,
@@ -1151,7 +1112,6 @@
                     name: presetText,
                     studyMin: "",
                     eff: cfg.defaultEff,
-                    allow: cfg.defaultAllow,
                     smv: "",
                     mc: cfg.defaultMc,
                     optype: cfg.defaultOptype,
@@ -1168,7 +1128,6 @@
                 matchRow.querySelector(".e-study").value = "";
                 matchRow.querySelector(".e-smv").value = "";
                 matchRow.querySelector(".e-act").value = "";
-                matchRow.dataset.manualSmv = "0";
             }
         }
     }
@@ -1180,7 +1139,6 @@
 
         const nextNum = tbody.querySelectorAll("tr").length + 1;
         const tr = document.createElement("tr");
-        tr.dataset.manualSmv = "0";
 
         const smvFormatted = (data.smv !== "" && data.smv !== undefined && Number(data.smv) > 0)
             ? Number(data.smv).toFixed(2)
@@ -1191,7 +1149,6 @@
             <td><input type="text" class="e-name" value="${escapeHtml(data.name ?? "")}" placeholder="${cfg.label} operation..."></td>
             <td><input type="number" step="0.01" class="e-study" value="${escapeHtml(data.studyMin ?? "")}" placeholder="Min"></td>
             <td><input type="number" step="1" class="e-eff" value="${data.eff ?? cfg.defaultEff}"></td>
-            <td><input type="number" step="1" class="e-allow" value="${data.allow ?? cfg.defaultAllow}"></td>
             <td><input type="number" step="0.01" class="e-smv" value="${escapeHtml(smvFormatted)}" placeholder="0.00"></td>
             <td><input type="text" class="e-mc" value="${escapeHtml(data.mc ?? cfg.defaultMc)}"></td>
             <td><input type="text" class="e-optype" value="${escapeHtml(data.optype ?? cfg.defaultOptype)}"></td>
@@ -1199,23 +1156,6 @@
             <td><input type="number" step="0.1" class="e-act" value="${escapeHtml(data.act ?? "")}" placeholder="0"></td>
             <td><button type="button" class="btn-mini btn-rm-op" onclick="removeSectionRow(this, '${escapeHtml(secKey)}')">✖</button></td>
         `;
-
-        const studyInp = tr.querySelector(".e-study");
-        const effInp = tr.querySelector(".e-eff");
-        const allowInp = tr.querySelector(".e-allow");
-        const smvInp = tr.querySelector(".e-smv");
-
-        const triggerAutoSmv = () => {
-            tr.dataset.manualSmv = "0";
-            recalcRowSmvFromStudy(tr);
-        };
-
-        studyInp.addEventListener("input", triggerAutoSmv);
-        effInp.addEventListener("input", triggerAutoSmv);
-        allowInp.addEventListener("input", triggerAutoSmv);
-        smvInp.addEventListener("input", () => {
-            tr.dataset.manualSmv = "1";
-        });
 
         tr.querySelectorAll("input").forEach(inp => bindEnterMoveDown(inp));
 
@@ -1361,17 +1301,10 @@
                 const name = tr.querySelector(".e-name").value.trim();
                 const studyRaw = tr.querySelector(".e-study").value.trim();
                 const effNum = Number(tr.querySelector(".e-eff").value);
-                const allowNum = Number(tr.querySelector(".e-allow").value);
                 const smvRaw = tr.querySelector(".e-smv").value.trim();
                 const actRaw = tr.querySelector(".e-act").value.trim();
 
                 if (!name && !studyRaw && !smvRaw && !actRaw) return;
-
-                let finalSmv = Number(smvRaw) || 0;
-                if (tr.dataset.manualSmv !== "1" && studyRaw !== "") {
-                    const autoVal = computeSmvFromStudy(studyRaw, effNum, allowNum);
-                    if (autoVal !== null) finalSmv = autoVal;
-                }
 
                 items.push({
                     sec: cfg.key,
@@ -1379,8 +1312,7 @@
                     name: name,
                     studyMin: studyRaw,
                     eff: isNaN(effNum) ? cfg.defaultEff : effNum,
-                    allow: isNaN(allowNum) ? cfg.defaultAllow : allowNum,
-                    smv: finalSmv,
+                    smv: Number(smvRaw) || 0,
                     mc: tr.querySelector(".e-mc").value.trim(),
                     optype: tr.querySelector(".e-optype").value.trim(),
                     cc: tr.querySelector(".e-cc").value.trim(),
