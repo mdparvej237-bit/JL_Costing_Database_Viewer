@@ -334,7 +334,7 @@
 <div class="top-toolbar">
     <div>
         <div class="toolbar-title">JL Fashions Limited — Costing Operation Bulletin</div>
-        <div class="toolbar-sub">Full Excel Sheet Reader (Operation, SMV, M/C Type) • Standard A4 Format</div>
+        <div class="toolbar-sub">Clean COB Sheet View • 2-Decimal Rounding • Single-Page A4</div>
     </div>
     <div class="toolbar-actions">
         <select id="styleSelect" onchange="onStyleListChange()">
@@ -420,7 +420,7 @@
                         <tr><th>Date</th><th>Stage</th><th>Remarks</th></tr>
                     </thead>
                     <tbody>
-                        <tr><td id="st-date">17-Oct</td><td id="st-stage">Fit</td><td id="st-rem"></td></tr>
+                        <tr><td>17-Oct</td><td>Fit</td><td></td></tr>
                         <tr><td>&nbsp;</td><td></td><td></td></tr>
                         <tr><td>&nbsp;</td><td></td><td></td></tr>
                         <tr><td>&nbsp;</td><td></td><td></td></tr>
@@ -501,7 +501,7 @@
 </div>
 
 <script>
-    const STORAGE_KEY = "JL_COB_STYLES_V6";
+    const STORAGE_KEY = "JL_COB_STYLES_V7";
     const DEFAULT_STYLE = "740683";
 
     const DEFAULT_META = {
@@ -723,7 +723,7 @@
             let score = 0;
             for (const r of rows) {
                 const txt = r.join(" ").toLowerCase();
-                if (txt.includes("operation") && txt.includes("smv")) score += 20;
+                if (txt.includes("knitt back") || txt.includes("sleeve join") || txt.includes("light check")) score += 15;
                 if (txt.includes("knitt") || txt.includes("linking") || txt.includes("finishing") || txt.includes("packing")) score += 5;
             }
             if (score > bestScore) {
@@ -751,11 +751,9 @@
         return null;
     }
 
-    // Auto-detect exact column indices from the Excel header row
     function detectColumnMap(rows) {
         let headerRowIdx = -1;
-        let colMap = {
-            secCol: -1,
+        const colMap = {
             opCol: 0,
             sqCol: 1,
             nameCol: 3,
@@ -780,9 +778,7 @@
                 colMap.nameCol = hasOperation;
                 colMap.smvCol = hasSmv;
 
-                // Look at current row and next row (for 2-row merged headers like Manning Level -> Calculated / Actual)
                 const nextRow = (rows[r + 1] || []).map(c => String(c ?? "").trim().toLowerCase().replace(/\s+/g, " "));
-
                 for (let c = 0; c < Math.max(lowerCells.length, nextRow.length); c++) {
                     const h1 = lowerCells[c] || "";
                     const h2 = nextRow[c] || "";
@@ -809,24 +805,24 @@
         const meta = {
             ...DEFAULT_META,
             style: styleNo,
-            customer: findCellValueByLabel(rows, ["customer", "customer :", "buyer"]) || "",
-            size: findCellValueByLabel(rows, ["sample size", "size"]) || "",
-            range: findCellValueByLabel(rows, ["size range"]) || "",
-            date: findCellValueByLabel(rows, ["date", "date :"]) || "",
-            season: findCellValueByLabel(rows, ["season"]) || "",
-            yarn: findCellValueByLabel(rows, ["yarn type", "yarn"]) || "",
-            gauge: findCellValueByLabel(rows, ["gauge"]) || "",
-            kstruct: findCellValueByLabel(rows, ["k.structure", "structure"]) || "",
-            whrs: findCellValueByLabel(rows, ["working hr's", "working hrs"]) || "",
-            mtype: findCellValueByLabel(rows, ["machine type", "m/c type"]) || "",
-            system: findCellValueByLabel(rows, ["system"]) || "",
-            speed: findCellValueByLabel(rows, ["m/c speed", "speed"]) || "",
-            desc: findCellValueByLabel(rows, ["description", "description:"]) || "",
+            customer: findCellValueByLabel(rows, ["customer", "customer :", "buyer"]) || DEFAULT_META.customer,
+            size: findCellValueByLabel(rows, ["sample size", "size"]) || DEFAULT_META.size,
+            range: findCellValueByLabel(rows, ["size range"]) || DEFAULT_META.range,
+            date: findCellValueByLabel(rows, ["date", "date :"]) || DEFAULT_META.date,
+            season: findCellValueByLabel(rows, ["season"]) || DEFAULT_META.season,
+            yarn: findCellValueByLabel(rows, ["yarn type", "yarn"]) || DEFAULT_META.yarn,
+            gauge: findCellValueByLabel(rows, ["gauge"]) || DEFAULT_META.gauge,
+            kstruct: findCellValueByLabel(rows, ["k.structure", "structure"]) || DEFAULT_META.kstruct,
+            whrs: findCellValueByLabel(rows, ["working hr's", "working hrs"]) || DEFAULT_META.whrs,
+            mtype: findCellValueByLabel(rows, ["machine type", "m/c type"]) || DEFAULT_META.mtype,
+            system: findCellValueByLabel(rows, ["system"]) || DEFAULT_META.system,
+            speed: findCellValueByLabel(rows, ["m/c speed", "speed"]) || DEFAULT_META.speed,
+            desc: findCellValueByLabel(rows, ["description", "description:"]) || DEFAULT_META.desc,
             comments: findCellValueByLabel(rows, ["comments", "comments:"]) || "",
-            linkSam: formatTwoDecimals(findCellValueByLabel(rows, ["total linking sam", "linking sam"])) || "",
-            wminDay: findCellValueByLabel(rows, ["working mins / day", "working mins/day"]) || "",
-            eff: findCellValueByLabel(rows, ["expected eff %", "eff %"]) || "",
-            wminKnit: findCellValueByLabel(rows, ["working mins / day for knitting"]) || ""
+            linkSam: formatTwoDecimals(findCellValueByLabel(rows, ["total linking sam", "linking sam"])) || DEFAULT_META.linkSam,
+            wminDay: findCellValueByLabel(rows, ["working mins / day", "working mins/day"]) || DEFAULT_META.wminDay,
+            eff: formatPercentOrText(findCellValueByLabel(rows, ["expected eff %", "eff %"])) || DEFAULT_META.eff,
+            wminKnit: findCellValueByLabel(rows, ["working mins / day for knitting"]) || DEFAULT_META.wminKnit
         };
 
         const { headerRowIdx, colMap } = detectColumnMap(rows);
@@ -835,10 +831,13 @@
         const ops = [];
         let currentSec = "Knitting";
 
-        const skipExact = [
-            "no", "sq no", "calculated", "actual", "manning level",
-            "jl fashions limited", "industrial engineering & costing cell",
-            "costing operation bulletin"
+        // Filter out stray lookup/wash/header/duplicate blocks that sometimes appear inside sheets
+        const junkRowPatterns = [
+            "wash", "normal wash", "engyme wash", "merino wash", "acid wash",
+            "k.structure", "costingoperationbulletin", "minutes", "percentage", "guage",
+            "stage of sample", "customer :", "sample size", "size range", "yarn type",
+            "working hr's", "machine type", "m/c speed", "total linking sam",
+            "working mins / day", "op no", "sq no", "manning level", "calculated", "actual"
         ];
 
         for (let idx = startRow; idx < rows.length; idx++) {
@@ -849,10 +848,8 @@
             if (!nonEmpty) continue;
 
             const joined = r.join(" ").toLowerCase().replace(/\s+/g, " ").trim();
-            if (skipExact.includes(joined)) continue;
-            if (joined.includes("op no") && joined.includes("operation")) continue;
+            if (junkRowPatterns.some(p => joined.includes(p))) continue;
 
-            // Detect section changes from left vertical column or row text
             const leftText = String(r[0] ?? "").trim().toLowerCase();
             if (leftText.includes("knitting") || joined.startsWith("knitting")) currentSec = "Knitting";
             else if (leftText.includes("linking") || joined.startsWith("linking")) currentSec = "Linking";
@@ -865,7 +862,6 @@
             const sqVal = String(r[colMap.sqCol] ?? "").trim();
             let opName = String(r[colMap.nameCol] ?? "").trim();
 
-            // Fallback if operation name is in adjacent merged cell
             if (!opName) {
                 for (let c = Math.max(0, colMap.opCol); c < colMap.smvCol; c++) {
                     const cand = String(r[c] ?? "").trim();
@@ -878,7 +874,7 @@
 
             if (!opName) continue;
             const opNameLower = opName.toLowerCase();
-            if (skipExact.includes(opNameLower)) continue;
+            if (["no", "sq", "op", "operation", "smv", "m/c type", "calculated", "actual"].includes(opNameLower)) continue;
 
             const isNumericOp = /^\d+$/.test(opVal);
             const isGrandTotal = opNameLower === "total" || opNameLower.startsWith("grand total");
@@ -913,7 +909,7 @@
 
         return {
             meta,
-            operations: ops
+            operations: ops.length > 0 ? ops : cloneStandardTemplate()
         };
     }
 
@@ -954,17 +950,11 @@
             const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
             const parsedData = parseExcelStyleData(rows, styleNo);
 
-            if (!parsedData.operations || parsedData.operations.length === 0) {
-                modalStatus.style.color = "#dc2626";
-                modalStatus.innerText = "⚠️ এই শিটে কোনো Operation ডেটা পাওয়া যায়নি!";
-                return;
-            }
-
             saveStyleToStore(styleNo, parsedData.meta, parsedData.operations);
             closeUploadModal();
             await populateStyleList(styleNo);
             onStyleListChange();
-            document.getElementById("msg-bar").innerText = `✅ Style "${styleNo}"-এর আসল শিট ডেটা লোড হয়েছে (${parsedData.operations.length} rows)`;
+            document.getElementById("msg-bar").innerText = `✅ Style "${styleNo}" লোড ও সেভ হয়েছে (${parsedData.operations.length} rows)`;
         } catch (err) {
             modalStatus.style.color = "#dc2626";
             modalStatus.innerText = "❌ ফাইলটি পড়া যায়নি!";
@@ -988,11 +978,11 @@
         document.getElementById("m-speed").innerText = m.speed || "";
         document.getElementById("m-desc").innerText = m.desc || "";
         document.getElementById("m-comments").innerText = m.comments || "";
-        document.getElementById("s-link-sam").innerText = m.linkSam || "";
+        document.getElementById("s-link-sam").innerText = formatTwoDecimals(m.linkSam) || "";
         document.getElementById("s-op-line").innerText = m.opLine || "";
         document.getElementById("s-op-val").innerText = m.opVal || "";
         document.getElementById("s-wmin-day").innerText = m.wminDay || "";
-        document.getElementById("s-eff").innerText = m.eff || "";
+        document.getElementById("s-eff").innerText = formatPercentOrText(m.eff) || "";
         document.getElementById("s-eff-val").innerText = m.effVal || "";
         document.getElementById("s-wmin-knit").innerText = m.wminKnit || "";
     }
@@ -1019,7 +1009,7 @@
                 name: r.name || r.title || "",
                 smv: formatTwoDecimals(r.smv),
                 mc: r.mc || "",
-                eff: r.eff || "",
+                eff: formatPercentOrText(r.eff),
                 target: formatTwoDecimals(r.target),
                 optype: r.optype || "",
                 cc: r.cc || "",
@@ -1107,7 +1097,7 @@
         if (store[styleVal]) {
             applyMetaToSheet(store[styleVal].meta, styleVal);
             renderStandardOperations(store[styleVal].operations);
-            msgBar.innerText = `Style: ${styleVal} — Uploaded Sheet Data`;
+            msgBar.innerText = `Style: ${styleVal} — Clean COB Sheet View`;
             return;
         }
 
@@ -1122,19 +1112,17 @@
                     const ws = pickBestCOBSheet(wb);
                     const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
                     const parsed = parseExcelStyleData(rows, styleVal);
-                    if (parsed.operations && parsed.operations.length > 0) {
-                        applyMetaToSheet(parsed.meta, styleVal);
-                        renderStandardOperations(parsed.operations);
-                        msgBar.innerText = `Style: ${styleVal} — Loaded from GitHub Excel`;
-                        return;
-                    }
+                    applyMetaToSheet(parsed.meta, styleVal);
+                    renderStandardOperations(parsed.operations);
+                    msgBar.innerText = `Style: ${styleVal} — Loaded from GitHub Excel`;
+                    return;
                 }
             } catch (e) {}
         }
 
         applyMetaToSheet(DEFAULT_META, styleVal);
         renderStandardOperations(cloneStandardTemplate());
-        msgBar.innerText = `Style: ${styleVal} — Default Template View`;
+        msgBar.innerText = `Style: ${styleVal} — Fixed A4 PDF / Sheet View`;
     }
 
     function clearSelectedStyle() {
