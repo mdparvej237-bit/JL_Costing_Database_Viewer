@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>JL Fashions Limited — Online Costing Operation Bulletin</title>
+    <title>Final Bulletin — Operation Bulletin</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <style>
         * { box-sizing: border-box; }
@@ -17,7 +17,7 @@
 
         /* Top Navigation Bar */
         .top-toolbar {
-            max-width: 1260px;
+            max-width: 1280px;
             margin: 0 auto 8px auto;
             background: #0f172a;
             color: #ffffff;
@@ -39,7 +39,7 @@
             border: 1px solid #475569;
             font-weight: 700;
             font-size: 12.5px;
-            min-width: 185px;
+            min-width: 195px;
             background: #ffffff;
             color: #0f172a;
             cursor: pointer;
@@ -71,7 +71,7 @@
         .t-btn-close:hover { background: #c2410c; }
 
         #msg-bar {
-            max-width: 1260px;
+            max-width: 1280px;
             margin: 0 auto 6px auto;
             font-size: 11.5px;
             font-weight: 700;
@@ -81,7 +81,7 @@
 
         /* ================= ONLINE DATA ENTRY EDITOR (ADMIN ONLY) ================= */
         .editor-wrap {
-            max-width: 1260px;
+            max-width: 1280px;
             margin: 0 auto;
             background: #ffffff;
             padding: 16px;
@@ -217,13 +217,13 @@
             font-weight: 800;
             font-size: 12px;
         }
-        .sec-head-knitting { background: #92d050; color: #111827; }
+        .sec-head-knitting { background: #a9d08e; color: #111827; }
         .sec-head-linking  { background: #b4c6e7; color: #111827; }
         .sec-head-assembly { background: #d9e1f2; color: #111827; }
         .sec-head-trimming { background: #e2e8f0; color: #111827; }
-        .sec-head-special  { background: #fde68a; color: #111827; }
-        .sec-head-finishing{ background: #e5e7eb; color: #111827; }
-        .sec-head-packing  { background: #f3f4f6; color: #111827; border: 1px solid #d1d5db; }
+        .sec-head-special  { background: #ffe699; color: #111827; }
+        .sec-head-finishing{ background: #ededed; color: #111827; }
+        .sec-head-packing  { background: #f2f2f2; color: #111827; border: 1px solid #d1d5db; }
 
         table.edit-op-table {
             width: 100%;
@@ -284,13 +284,13 @@
         .btn-add-op { background: #0f172a; }
         .btn-rm-op { background: #dc2626; }
 
-        /* ================= DEFAULT COB SHEET OUTPUT VIEW ================= */
+        /* ================= BULLETIN OUTPUT VIEW (PDF DESIGN MATCHED) ================= */
         .paper-wrap {
             display: none;
-            max-width: 1080px;
+            max-width: 1120px;
             margin: 0 auto;
             background: #ffffff;
-            padding: 8px;
+            padding: 6px;
             border-radius: 6px;
             box-shadow: 0 3px 12px rgba(0, 0, 0, 0.1);
             overflow-x: auto;
@@ -298,33 +298,34 @@
 
         #cob-document {
             width: 100%;
-            min-width: 780px;
+            min-width: 820px;
             background: #ffffff;
-            border: 1.2px solid #1f2937;
+            border: 1.4px solid #111827;
         }
 
         .cob-banner {
             text-align: center;
-            border-bottom: 1.2px solid #1f2937;
+            border-bottom: 1.4px solid #111827;
             padding: 3px 6px;
+            background: #ffffff;
         }
-        .cob-banner .co-name { font-size: 12.5px; font-weight: 800; }
-        .cob-banner .dept-name { font-size: 9.5px; font-weight: 700; }
-        .cob-banner .sheet-name { font-size: 10.5px; font-weight: 800; margin-top: 1px; text-decoration: underline; }
+        .cob-banner .top-tag { font-size: 9.5px; font-weight: 800; color: #1e3a8a; }
+        .cob-banner .dept-name { font-size: 11px; font-weight: 800; letter-spacing: 0.3px; }
+        .cob-banner .sheet-name { font-size: 13px; font-weight: 900; margin-top: 1px; letter-spacing: 0.6px; }
 
         .meta-grid {
             display: grid;
-            grid-template-columns: 1.1fr 1fr 0.95fr 1.15fr;
-            border-bottom: 1.2px solid #1f2937;
-            font-size: 9px;
+            grid-template-columns: 1.15fr 0.85fr 1.1fr 1.15fr;
+            border-bottom: 1.2px solid #111827;
+            font-size: 8.6px;
         }
         .meta-col { border-right: 0.8px solid #374151; }
         .meta-col:last-child { border-right: none; }
         .meta-row {
             display: grid;
-            grid-template-columns: 88px 1fr;
+            grid-template-columns: 82px 1fr;
             border-bottom: 0.6px solid #9ca3af;
-            min-height: 15px;
+            min-height: 14.5px;
             align-items: center;
         }
         .meta-row:last-child { border-bottom: none; }
@@ -342,7 +343,7 @@
             font-weight: 600;
             background: #ffffff;
         }
-        .highlight-yellow { background: #fef08a !important; font-weight: 700; }
+        .highlight-yellow { background: #ffff00 !important; font-weight: 700; }
 
         .sketch-box {
             display: flex;
@@ -353,8 +354,8 @@
             height: 100%;
             text-align: center;
         }
-        .sketch-title { font-weight: 700; font-size: 9px; margin-bottom: 2px; }
-        .sketch-svg { width: 76px; height: 76px; }
+        .sketch-title { font-weight: 800; font-size: 8.8px; margin-bottom: 2px; }
+        .sketch-svg { width: 72px; height: 72px; }
         .sketch-img {
             max-width: 100%;
             max-height: 82px;
@@ -364,56 +365,69 @@
             background: #ffffff;
         }
 
-        .stage-table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 8.5px;
+        .right-info-stack {
+            display: flex;
+            flex-direction: column;
             height: 100%;
         }
-        .stage-table th, .stage-table td {
+        .mini-info-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 7.8px;
+        }
+        .mini-info-table th, .mini-info-table td {
             border: 0.6px solid #9ca3af;
-            padding: 1.5px 3px;
+            padding: 1px 3px;
             text-align: center;
         }
-        .stage-table th { background: #f1f5f9; font-weight: 700; }
+        .mini-info-table th {
+            background: #e2e8f0;
+            font-weight: 800;
+        }
+        .mini-info-table td.left-txt {
+            text-align: left;
+            font-weight: 700;
+        }
 
         .desc-bar {
             display: grid;
-            grid-template-columns: 88px 1fr;
+            grid-template-columns: 82px 1fr;
             border-bottom: 0.8px solid #374151;
-            font-size: 9px;
+            font-size: 8.6px;
         }
         .desc-lbl { padding: 1.5px 4px; font-weight: 700; background: #f8fafc; border-right: 0.6px solid #9ca3af; }
         .desc-val { padding: 1.5px 4px; font-weight: 700; }
 
-        .sam-strip {
+        .bulletin-summary-strip {
             display: grid;
-            grid-template-columns: 1.6fr 0.65fr 1.1fr 0.65fr 0.65fr;
-            border-bottom: 0.8px solid #374151;
-            font-size: 8.8px;
-            font-weight: 700;
+            grid-template-columns: repeat(6, 1fr);
+            border-bottom: 1px solid #111827;
+            font-size: 8.3px;
+            font-weight: 800;
+            background: #f1f5f9;
         }
-        .sam-cell {
+        .bs-cell {
             border-right: 0.6px solid #6b7280;
-            padding: 1.5px 4px;
+            padding: 2px 4px;
             display: flex;
+            justify-content: space-between;
             align-items: center;
         }
-        .sam-cell:last-child { border-right: none; }
-        .sam-num { justify-content: flex-end; font-variant-numeric: tabular-nums; }
-        .bg-green-sam { background: #92d050; }
+        .bs-cell:last-child { border-right: none; }
+        .bs-val { font-variant-numeric: tabular-nums; color: #0f172a; }
+        .bs-green { background: #a9d08e; }
 
         table.op-table {
             width: 100%;
             border-collapse: collapse;
             table-layout: fixed;
-            font-size: 7.7px;
+            font-size: 7.6px;
             font-variant-numeric: tabular-nums;
         }
         table.op-table th, table.op-table td {
             border: 0.6px solid #6b7280;
-            padding: 0.75px 3px;
-            line-height: 1.04;
+            padding: 0.7px 3px;
+            line-height: 1.03;
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
@@ -448,17 +462,33 @@
             font-weight: 800;
             letter-spacing: 0.5px;
             background: #f8fafc;
-            font-size: 8px;
+            font-size: 7.8px;
         }
 
-        .row-knitting { background: #92d050 !important; font-weight: 700; }
+        .row-knitting { background: #a9d08e !important; font-weight: 700; }
         .row-linking  { background: #b4c6e7 !important; font-weight: 700; }
         .row-assembly { background: #d9e1f2 !important; font-weight: 700; }
         .row-trimming { background: #e2e8f0 !important; font-weight: 700; }
-        .row-special  { background: #fde68a !important; font-weight: 700; }
+        .row-special  { background: #ffe699 !important; font-weight: 700; }
         .row-finishing{ background: #ededed !important; font-weight: 700; }
         .row-packing  { background: #f2f2f2 !important; font-weight: 700; }
         .row-grand    { background: #cbd5e1 !important; font-weight: 800; border-top: 1.2px solid #111827 !important; border-bottom: 1.2px solid #111827 !important; }
+
+        .sign-footer {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            border-top: 1px solid #111827;
+            font-size: 8.2px;
+            font-weight: 700;
+            background: #f8fafc;
+        }
+        .sign-col {
+            padding: 4px 6px;
+            border-right: 0.6px solid #9ca3af;
+            display: flex;
+            justify-content: space-between;
+        }
+        .sign-col:last-child { border-right: none; }
 
         .txt-c { text-align: center !important; }
         .txt-r { text-align: right !important; }
@@ -477,9 +507,9 @@
             }
             .top-toolbar, #msg-bar, .editor-wrap { display: none !important; }
             .paper-wrap { box-shadow: none !important; padding: 0 !important; margin: 0 !important; max-width: 100% !important; width: 100% !important; overflow: visible !important; }
-            #cob-document { min-width: 100% !important; width: 100% !important; zoom: 0.83; }
-            table.op-table { font-size: 7.1px !important; }
-            table.op-table th, table.op-table td { padding: 0.6px 2.5px !important; line-height: 1.02 !important; }
+            #cob-document { min-width: 100% !important; width: 100% !important; zoom: 0.82; }
+            table.op-table { font-size: 7px !important; }
+            table.op-table th, table.op-table td { padding: 0.55px 2.5px !important; line-height: 1.02 !important; }
         }
     </style>
 </head>
@@ -487,8 +517,8 @@
 
 <div class="top-toolbar">
     <div>
-        <div class="toolbar-title">JL Fashions Limited — Online Costing Operation Bulletin</div>
-        <div class="toolbar-sub">Assembly Above Trimming • Trimming Ops Restored • Single-Page A4</div>
+        <div class="toolbar-title">Final Bulletin — Operation Bulletin</div>
+        <div class="toolbar-sub">Matched to Bulletin Layout • Assembly Above Trimming • Single-Page A4</div>
     </div>
     <div class="toolbar-actions">
         <select id="styleSelect" onchange="onStyleSelectChange()">
@@ -508,9 +538,9 @@
 <!-- ================= ONLINE DATA ENTRY EDITOR (ADMIN ONLY) ================= -->
 <div class="editor-wrap" id="editor-wrap" style="display:none;">
     <div class="editor-header">
-        <h2 id="editor-heading">📝 Online COB Data Entry Form (Admin)</h2>
+        <h2 id="editor-heading">📝 Online Operation Bulletin Data Entry (Admin)</h2>
         <div style="display:flex; gap:8px;">
-            <button class="t-btn t-btn-save" onclick="saveAndShowCOB()">💾 Save &amp; Show Default Sheet</button>
+            <button class="t-btn t-btn-save" onclick="saveAndShowCOB()">💾 Save &amp; Show Bulletin Sheet</button>
             <button class="t-btn t-btn-close" onclick="cancelEditor()">Cancel</button>
         </div>
     </div>
@@ -518,26 +548,28 @@
     <div class="sub-box">
         <div class="sub-box-title">1. Style, Machine &amp; Original Photo</div>
         <div class="form-grid-3">
-            <div class="f-item"><label>Customer / Buyer</label><input type="text" id="in-customer" placeholder="e.g. Ann Tylor"></div>
-            <div class="f-item"><label>Style No *</label><input type="text" id="in-style" placeholder="e.g. 740683"></div>
+            <div class="f-item"><label>Customer / Buyer</label><input type="text" id="in-customer" placeholder="e.g. Buyer"></div>
+            <div class="f-item"><label>Style No *</label><input type="text" id="in-style" placeholder="e.g. LEIF jacket (OP-3)"></div>
             <div class="f-item"><label>Sample Size</label><input type="text" id="in-size" placeholder="e.g. M"></div>
-            <div class="f-item"><label>Size Range</label><input type="text" id="in-range" placeholder="e.g. S-XXL"></div>
-            <div class="f-item"><label>Date</label><input type="text" id="in-date" placeholder="e.g. 17-Oct-26"></div>
-            <div class="f-item"><label>Season</label><input type="text" id="in-season" placeholder="e.g. 2026"></div>
-            <div class="f-item"><label>Yarn Type</label><input type="text" id="in-yarn" placeholder="e.g. 100% Cotton"></div>
+            <div class="f-item"><label>Size Range</label><input type="text" id="in-range" placeholder="e.g. S-3XL"></div>
+            <div class="f-item"><label>Date</label><input type="text" id="in-date" placeholder="e.g. 19-Jun-25"></div>
+            <div class="f-item"><label>Season</label><input type="text" id="in-season" placeholder="e.g. 5525"></div>
+            <div class="f-item"><label>Yarn Type</label><input type="text" id="in-yarn" placeholder="e.g. 2/20 NE, 100% COTTON ORGANIC, 2Ply."></div>
             <div class="f-item">
                 <label>Gauge (7GG → Knit 7GG / Link 8GG; 12GG → Link 14GG)</label>
-                <input type="text" id="in-gauge" placeholder="e.g. 7 GG or 12 GG" oninput="applyGaugeRulesToEditor()">
+                <input type="text" id="in-gauge" placeholder="e.g. 12 GG or 7 GG" oninput="applyGaugeRulesToEditor()">
             </div>
-            <div class="f-item"><label>K. Structure</label><input type="text" id="in-kstruct" placeholder="e.g. Jersey"></div>
+            <div class="f-item"><label>K. Structure</label><input type="text" id="in-kstruct" placeholder="e.g. Full Cardigan"></div>
             <div class="f-item"><label>Working Hr's</label><input type="text" id="in-whrs" placeholder="e.g. 23 HOURS"></div>
-            <div class="f-item"><label>Machine Type</label><input type="text" id="in-mtype" placeholder="e.g. Shima 7GG MH"></div>
-            <div class="f-item"><label>System</label><input type="text" id="in-system" placeholder="e.g. SINGLE SYSTEM"></div>
+            <div class="f-item"><label>Machine Type</label><input type="text" id="in-mtype" placeholder="e.g. Shima 12GG MH"></div>
+            <div class="f-item"><label>System</label><input type="text" id="in-system" placeholder="e.g. FULLY AUT"></div>
             <div class="f-item"><label>M/C Speed</label><input type="text" id="in-speed" placeholder="e.g. 80/80/70"></div>
             <div class="f-item"><label>Working Mins / Day (Linking/Line)</label><input type="number" id="in-wmin-day" value="600"></div>
             <div class="f-item"><label>Working Mins / Day (Knitting)</label><input type="number" id="in-wmin-knit" value="1200"></div>
             <div class="f-item"><label>Expected EFF % (Overall)</label><input type="number" id="in-eff" value="70"></div>
-            <div class="f-item" style="grid-column: span 2;"><label>Description</label><input type="text" id="in-desc" placeholder="e.g. 7GG Raglan Sleeve Single Layer Button Cardigan"></div>
+            <div class="f-item"><label>Prepared By</label><input type="text" id="in-prep" placeholder="Prepared by"></div>
+            <div class="f-item"><label>Approved By</label><input type="text" id="in-appr" placeholder="Head of PD"></div>
+            <div class="f-item" style="grid-column: span 2;"><label>Description</label><input type="text" id="in-desc" placeholder="e.g. 12GG Allover full cardigan knit set-in long sleeve"></div>
             <div class="f-item"><label>Comments</label><input type="text" id="in-comments" placeholder="Optional comments"></div>
             <div class="f-item" style="grid-column: span 2;">
                 <label>Original Photo (Upload Image)</label>
@@ -551,11 +583,11 @@
     </div>
 
     <div class="sub-box">
-        <div class="sub-box-title">2. Stage of Sample</div>
+        <div class="sub-box-title">2. Sample Stage SMV History (Proto-1 / 2nd / Final)</div>
         <div class="form-grid-3">
-            <div class="f-item"><label>Stage Date</label><input type="text" id="in-st-date" placeholder="e.g. 17-Oct"></div>
-            <div class="f-item"><label>Stage Name</label><input type="text" id="in-st-stage" placeholder="e.g. Fit / PP / SMS"></div>
-            <div class="f-item"><label>Stage Remarks</label><input type="text" id="in-st-rem" placeholder="Remarks"></div>
+            <div class="f-item"><label>Stage Date</label><input type="text" id="in-st-date" placeholder="e.g. 19-Jun-25"></div>
+            <div class="f-item"><label>Stage Name</label><input type="text" id="in-st-stage" placeholder="e.g. Final"></div>
+            <div class="f-item"><label>Stage Remarks</label><input type="text" id="in-st-rem" placeholder="e.g. Based on final loading work-study"></div>
         </div>
     </div>
 
@@ -567,27 +599,27 @@
     </div>
 
     <div style="text-align:right;">
-        <button class="t-btn t-btn-save" onclick="saveAndShowCOB()">💾 Save &amp; Show Default Sheet</button>
+        <button class="t-btn t-btn-save" onclick="saveAndShowCOB()">💾 Save &amp; Show Bulletin Sheet</button>
     </div>
 </div>
 
-<!-- ================= DEFAULT COB SHEET OUTPUT VIEW ================= -->
+<!-- ================= BULLETIN SHEET OUTPUT VIEW ================= -->
 <div class="paper-wrap" id="paper-wrap">
     <div id="cob-document">
         <div class="cob-banner">
-            <div class="co-name">JL Fashions Limited</div>
+            <div class="top-tag">Final Bulletin</div>
             <div class="dept-name">INDUSTRIAL ENGINEERING &amp; COSTING CELL</div>
-            <div class="sheet-name">COSTING OPERATION BULLETIN</div>
+            <div class="sheet-name">OPERATION BULLETIN</div>
         </div>
 
         <div class="meta-grid">
             <div class="meta-col">
                 <div class="meta-row"><div class="meta-lbl">CUSTOMER :</div><div class="meta-val" id="m-customer"></div></div>
                 <div class="meta-row"><div class="meta-lbl">STYLE :</div><div class="meta-val" id="m-style"></div></div>
-                <div class="meta-row"><div class="meta-lbl">SAMPLE SIZE</div><div class="meta-val" id="m-size"></div></div>
+                <div class="meta-row"><div class="meta-lbl">SAMPLE SIZE:</div><div class="meta-val" id="m-size"></div></div>
                 <div class="meta-row"><div class="meta-lbl">SIZE RANGE</div><div class="meta-val" id="m-range"></div></div>
                 <div class="meta-row"><div class="meta-lbl">DATE :</div><div class="meta-val" id="m-date"></div></div>
-                <div class="meta-row"><div class="meta-lbl">SEASON</div><div class="meta-val" id="m-season"></div></div>
+                <div class="meta-row"><div class="meta-lbl">SEASON:</div><div class="meta-val" id="m-season"></div></div>
                 <div class="meta-row"><div class="meta-lbl">YARN TYPE</div><div class="meta-val" id="m-yarn"></div></div>
             </div>
 
@@ -615,13 +647,24 @@
             </div>
 
             <div class="meta-col">
-                <table class="stage-table">
-                    <thead>
-                        <tr><th colspan="3">Stage of Sample</th></tr>
-                        <tr><th>Date</th><th>Stage</th><th>Remarks</th></tr>
-                    </thead>
-                    <tbody id="stage-tbody"></tbody>
-                </table>
+                <div class="right-info-stack">
+                    <table class="mini-info-table">
+                        <thead>
+                            <tr><th>Machine Info</th><th>Gauge</th><th>Feasibility</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td class="left-txt">SHIMA</td><td id="f-shima-gg">12 GG</td><td id="f-shima-ok">Yes</td></tr>
+                            <tr><td class="left-txt">STOLL</td><td>7.2 / 530</td><td>Yes</td></tr>
+                            <tr><td class="left-txt">HONGQIMA</td><td>12 GG</td><td>Yes</td></tr>
+                        </tbody>
+                    </table>
+                    <table class="mini-info-table" style="margin-top:2px; flex:1;">
+                        <thead>
+                            <tr><th>Stage</th><th>Date</th><th>SMV</th><th>Remarks</th></tr>
+                        </thead>
+                        <tbody id="stage-tbody"></tbody>
+                    </table>
+                </div>
             </div>
         </div>
 
@@ -634,26 +677,13 @@
             <div class="desc-val" id="m-comments"></div>
         </div>
 
-        <div class="sam-strip">
-            <div class="sam-cell">Total Linking SAM</div>
-            <div class="sam-cell sam-num bg-green-sam" id="s-link-sam">0.00</div>
-            <div class="sam-cell">No of OP / Line</div>
-            <div class="sam-cell sam-num" id="s-op-line">0</div>
-            <div class="sam-cell sam-num" id="s-op-val">0</div>
-        </div>
-        <div class="sam-strip">
-            <div class="sam-cell">Working Mins / Day</div>
-            <div class="sam-cell sam-num" id="s-wmin-day">600</div>
-            <div class="sam-cell">Expected EFF %</div>
-            <div class="sam-cell sam-num" id="s-eff">70%</div>
-            <div class="sam-cell sam-num" id="s-eff-val">0</div>
-        </div>
-        <div class="sam-strip">
-            <div class="sam-cell">Working Mins / Day for Knitting</div>
-            <div class="sam-cell sam-num" id="s-wmin-knit">1200</div>
-            <div class="sam-cell"></div>
-            <div class="sam-cell"></div>
-            <div class="sam-cell"></div>
+        <div class="bulletin-summary-strip">
+            <div class="bs-cell bs-green"><span>Total Linking SAM</span><span class="bs-val" id="s-link-sam">0.00</span></div>
+            <div class="bs-cell"><span>No of OP / Line</span><span class="bs-val" id="s-op-line">0</span></div>
+            <div class="bs-cell"><span>Costed Pvt</span><span class="bs-val" id="s-costed-pvt">0</span></div>
+            <div class="bs-cell"><span>O.Bulletin SMV</span><span class="bs-val" id="s-ob-smv">0.00</span></div>
+            <div class="bs-cell"><span>O.Bulletin Pvt</span><span class="bs-val" id="s-ob-pvt">0</span></div>
+            <div class="bs-cell"><span>Productivity</span><span class="bs-val" id="s-prod">0%</span></div>
         </div>
 
         <table class="op-table" id="op-table">
@@ -692,11 +722,17 @@
             </thead>
             <tbody id="op-tbody"></tbody>
         </table>
+
+        <div class="sign-footer">
+            <div class="sign-col"><span>Prepared By / Date:</span><span id="f-prep"></span></div>
+            <div class="sign-col"><span>Checked By / Date:</span><span id="f-chk">IE Cell</span></div>
+            <div class="sign-col"><span>Approved by:</span><span id="f-appr">Head of PD</span></div>
+        </div>
     </div>
 </div>
 
 <script>
-    const ONLINE_STORE_KEY = "JL_ONLINE_COB_DB_V13";
+    const ONLINE_STORE_KEY = "JL_ONLINE_COB_DB_V14";
 
     const KNITTING_PRESETS = [
         { name: "Knitt Back" },
@@ -744,7 +780,6 @@
         { name: "Neck & Piping Pulling" }
     ];
 
-    // Previous Assembly operations restored into Trimming
     const TRIMMING_PRESETS = [
         { name: "Yarn cut (10 Point)" },
         { name: "Hiding With Yarn Cut ( 2 Point )" },
@@ -834,7 +869,6 @@
         { name: "Poly Heat Sealing", fixedSmv: 0.15 }
     ];
 
-    // Order: Knitting -> Linking -> Assembly -> Trimming -> Special Operation -> Finishing -> Packing
     const SECTION_CONFIGS = [
         {
             key: "Knitting",
@@ -843,7 +877,7 @@
             headClass: "sec-head-knitting",
             rowClass: "row-knitting",
             sheetTitle: "Knitting SMV :",
-            defaultMc: "7 GG",
+            defaultMc: "12 GG",
             defaultEff: 95,
             defaultOptype: "AK",
             defaultCc: "K",
@@ -859,7 +893,7 @@
             headClass: "sec-head-linking",
             rowClass: "row-linking",
             sheetTitle: "Linking",
-            defaultMc: "8 GG",
+            defaultMc: "14 GG",
             defaultEff: 70,
             defaultOptype: "LK",
             defaultCc: "P2P",
@@ -952,6 +986,78 @@
 
     let currentEditorPhotoData = "";
 
+    const DEMO_STYLE_DEFAULT = {
+        meta: {
+            customer: "Buyer",
+            style: "LEIF jacket (OP-3)",
+            size: "M",
+            range: "S-3XL",
+            date: "19-Jun-25",
+            season: "5525",
+            yarn: "2/20 NE, 100% COTTON ORGANIC, 2Ply.",
+            gauge: "12 GG",
+            kstruct: "Full Cardigan",
+            whrs: "23 HOURS",
+            mtype: "Shima 12GG MH",
+            system: "FULLY AUT",
+            speed: "80/80/70",
+            wminDay: 600,
+            wminKnit: 1200,
+            eff: 70,
+            desc: "12GG Allover full cardigan knit set-in long sleeve",
+            comments: "",
+            stageDate: "19-Jun-25",
+            stageName: "Final",
+            stageRemarks: "Based on final loading work-study",
+            prepBy: "",
+            apprBy: "Head of PD",
+            photoData: ""
+        },
+        items: [
+            { sec: "Knitting", op: "1", name: "Knitt Back", point: "", studyMin: "5.30", sampleSpeed: "80", bulletinSpeed: "80", eff: 95, smv: 5.30, mc: "12 GG", optype: "AK", cc: "K", act: 6 },
+            { sec: "Knitting", op: "2", name: "Knitt Front", point: "", studyMin: "7.10", sampleSpeed: "80", bulletinSpeed: "80", eff: 95, smv: 7.10, mc: "12 GG", optype: "AK", cc: "K", act: 9 },
+            { sec: "Knitting", op: "3", name: "Sleeve X 2", point: "", studyMin: "10.50", sampleSpeed: "80", bulletinSpeed: "80", eff: 95, smv: 10.50, mc: "12 GG", optype: "AK", cc: "K", act: 13 },
+            { sec: "Knitting", op: "4", name: "Neck", point: "", studyMin: "1.80", sampleSpeed: "80", bulletinSpeed: "80", eff: 95, smv: 1.80, mc: "12 GG", optype: "AK", cc: "K", act: 2 },
+            { sec: "Knitting", op: "5", name: "", point: "", studyMin: "", sampleSpeed: "80", bulletinSpeed: "80", eff: 95, smv: "", mc: "12 GG", optype: "AK", cc: "K", act: "" },
+
+            { sec: "Linking", op: "1", name: "Back Part Interlock Shoulder Point", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.60, mc: "14 GG", optype: "LK", cc: "P2P", act: 1 },
+            { sec: "Linking", op: "2", name: "Sleeve Join With F/R", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 4.63, mc: "14 GG", optype: "LK", cc: "P2P", act: 8 },
+            { sec: "Linking", op: "3", name: "Side Seam By Dial", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 3.20, mc: "14 GG", optype: "LK", cc: "P2P", act: 5 },
+            { sec: "Linking", op: "4", name: "Neck Close", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.70, mc: "14 GG", optype: "LK", cc: "P2P", act: 1 },
+            { sec: "Linking", op: "5", name: "", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: "", mc: "14 GG", optype: "LK", cc: "P2P", act: "" },
+
+            { sec: "Assembly", op: "1", name: "Bartack", point: "6", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.56, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
+            { sec: "Assembly", op: "2", name: "Shoulder Overlock", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.45, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
+            { sec: "Assembly", op: "3", name: "Light Check", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.60, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
+            { sec: "Assembly", op: "4", name: "", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: "", mc: "Hand", optype: "H", cc: "P2P", act: "" },
+            { sec: "Assembly", op: "5", name: "", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: "", mc: "Hand", optype: "H", cc: "P2P", act: "" },
+
+            { sec: "Trimming", op: "1", name: "Yarn cut (10 Point)", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.50, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
+            { sec: "Trimming", op: "2", name: "Hiding With Yarn Cut ( 2 Point )", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.24, mc: "Hand", optype: "H", cc: "P2P", act: 0 },
+            { sec: "Trimming", op: "3", name: "Plaket Stich", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 4.40, mc: "Hand", optype: "H", cc: "P2P", act: 7 },
+            { sec: "Trimming", op: "4", name: "Neck Pulling", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.90, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
+            { sec: "Trimming", op: "5", name: "", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: "", mc: "Hand", optype: "H", cc: "P2P", act: "" },
+
+            { sec: "Special Operation", op: "1", name: "Marking for Button Hole & Attach", point: "5", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.40, mc: "Hand", optype: "H", cc: "P2P", act: 0.7 },
+            { sec: "Special Operation", op: "2", name: "Button Hole", point: "5", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.65, mc: "HL MC", optype: "HL MC", cc: "P2P", act: 1.1 },
+            { sec: "Special Operation", op: "3", name: "Button Attach", point: "5", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.50, mc: "BT MC", optype: "BT MC", cc: "P2P", act: 0.8 },
+            { sec: "Special Operation", op: "4", name: "", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: "", mc: "Hand", optype: "H", cc: "P2P", act: "" },
+            { sec: "Special Operation", op: "5", name: "", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: "", mc: "Hand", optype: "H", cc: "P2P", act: "" },
+
+            { sec: "Finishing", op: "1", name: "Washing Sweater", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.20, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
+            { sec: "Finishing", op: "2", name: "Light Check", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.60, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
+            { sec: "Finishing", op: "3", name: "FQC", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 1.20, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
+            { sec: "Finishing", op: "4", name: "PQC & FQC", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 1.00, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
+            { sec: "Finishing", op: "5", name: "", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: "", mc: "Hand", optype: "H", cc: "P2P", act: "" },
+
+            { sec: "Packing", op: "1", name: "Dust Remove By Gum Tape", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.15, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
+            { sec: "Packing", op: "2", name: "Half Folding", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.10, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
+            { sec: "Packing", op: "3", name: "Garments Insert in Poly & Close", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.24, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
+            { sec: "Packing", op: "4", name: "Carton Make , Write, Fill & Close", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.10, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
+            { sec: "Packing", op: "5", name: "", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: "", mc: "Hand", optype: "H", cc: "P2P", act: "" }
+        ]
+    };
+
     function findPackingSmvByName(opName) {
         const clean = String(opName || "").trim().toLowerCase();
         if (!clean) return null;
@@ -999,80 +1105,10 @@
         return list;
     }
 
-    const DEMO_STYLE_740683 = {
-        meta: {
-            customer: "Ann Tylor",
-            style: "740683",
-            size: "M",
-            range: "S-XXL",
-            date: "17-Oct-26",
-            season: "2026",
-            yarn: "100% Cotton",
-            gauge: "7 GG",
-            kstruct: "Jersey",
-            whrs: "23 HOURS",
-            mtype: "Shima 7GG MH",
-            system: "SINGLE SYSTEM",
-            speed: "80/80/70",
-            wminDay: 600,
-            wminKnit: 1200,
-            eff: 70,
-            desc: "7GG Raglan Sleeve Single Layer Button Cardigan",
-            comments: "",
-            stageDate: "17-Oct",
-            stageName: "Fit",
-            stageRemarks: "",
-            photoData: ""
-        },
-        items: [
-            { sec: "Knitting", op: "1", name: "Knitt Back", point: "", studyMin: "5.30", sampleSpeed: "80", bulletinSpeed: "80", eff: 95, smv: 5.30, mc: "7 GG", optype: "AK", cc: "K", act: 6 },
-            { sec: "Knitting", op: "2", name: "Knitt Front", point: "", studyMin: "7.10", sampleSpeed: "80", bulletinSpeed: "80", eff: 95, smv: 7.10, mc: "7 GG", optype: "AK", cc: "K", act: 9 },
-            { sec: "Knitting", op: "3", name: "Sleeve X 2", point: "", studyMin: "10.50", sampleSpeed: "80", bulletinSpeed: "80", eff: 95, smv: 10.50, mc: "7 GG", optype: "AK", cc: "K", act: 13 },
-            { sec: "Knitting", op: "4", name: "Neck", point: "", studyMin: "1.80", sampleSpeed: "80", bulletinSpeed: "80", eff: 95, smv: 1.80, mc: "7 GG", optype: "AK", cc: "K", act: 2 },
-            { sec: "Knitting", op: "5", name: "", point: "", studyMin: "", sampleSpeed: "80", bulletinSpeed: "80", eff: 95, smv: "", mc: "7 GG", optype: "AK", cc: "K", act: "" },
-
-            { sec: "Linking", op: "1", name: "Back Part Interlock Shoulder Point", point: "", studyMin: "0.52", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.60, mc: "8 GG", optype: "LK", cc: "P2P", act: 1 },
-            { sec: "Linking", op: "2", name: "Sleeve Join With F/R", point: "", studyMin: "4.10", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 4.63, mc: "8 GG", optype: "LK", cc: "P2P", act: 8 },
-            { sec: "Linking", op: "3", name: "Side Seam By Dial", point: "", studyMin: "2.95", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 3.20, mc: "8 GG", optype: "LK", cc: "P2P", act: 5 },
-            { sec: "Linking", op: "4", name: "Plaket Join With F/R", point: "", studyMin: "3.05", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 3.35, mc: "8 GG", optype: "LK", cc: "P2P", act: 6 },
-            { sec: "Linking", op: "5", name: "Neck Close", point: "", studyMin: "0.62", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.70, mc: "8 GG", optype: "LK", cc: "P2P", act: 1 },
-
-            { sec: "Assembly", op: "1", name: "Bartack", point: "6", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.56, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
-            { sec: "Assembly", op: "2", name: "Shoulder Overlock", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.45, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
-            { sec: "Assembly", op: "3", name: "Light Check", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.60, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
-            { sec: "Assembly", op: "4", name: "Neck Pulling", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.70, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
-            { sec: "Assembly", op: "5", name: "", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: "", mc: "Hand", optype: "H", cc: "P2P", act: "" },
-
-            { sec: "Trimming", op: "1", name: "Yarn cut (10 Point)", point: "", studyMin: "0.45", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.50, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
-            { sec: "Trimming", op: "2", name: "Hiding With Yarn Cut ( 2 Point )", point: "", studyMin: "0.20", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.24, mc: "Hand", optype: "H", cc: "P2P", act: 0 },
-            { sec: "Trimming", op: "3", name: "Hand Tuck Nk area ( 4 point)", point: "", studyMin: "0.85", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 1.00, mc: "Hand", optype: "H", cc: "P2P", act: 2 },
-            { sec: "Trimming", op: "4", name: "Plaket Stich", point: "", studyMin: "3.90", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 4.40, mc: "Hand", optype: "H", cc: "P2P", act: 7 },
-            { sec: "Trimming", op: "5", name: "Neck Pulling", point: "", studyMin: "0.75", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.90, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
-
-            { sec: "Special Operation", op: "1", name: "Marking for Button Hole & Attach", point: "5", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.40, mc: "Hand", optype: "H", cc: "P2P", act: 0.7 },
-            { sec: "Special Operation", op: "2", name: "Button Hole", point: "5", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.65, mc: "HL MC", optype: "HL MC", cc: "P2P", act: 1.1 },
-            { sec: "Special Operation", op: "3", name: "Button Attach", point: "5", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.50, mc: "BT MC", optype: "BT MC", cc: "P2P", act: 0.8 },
-            { sec: "Special Operation", op: "4", name: "", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: "", mc: "Hand", optype: "H", cc: "P2P", act: "" },
-            { sec: "Special Operation", op: "5", name: "", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: "", mc: "Hand", optype: "H", cc: "P2P", act: "" },
-
-            { sec: "Finishing", op: "1", name: "Washing Sweater", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.20, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
-            { sec: "Finishing", op: "2", name: "Light Check", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.60, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
-            { sec: "Finishing", op: "3", name: "Att. Size & Main Label with mark", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.45, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
-            { sec: "Finishing", op: "4", name: "FQC", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 1.20, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
-            { sec: "Finishing", op: "5", name: "", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: "", mc: "Hand", optype: "H", cc: "P2P", act: "" },
-
-            { sec: "Packing", op: "1", name: "Dust Remove By Gum Tape", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.15, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
-            { sec: "Packing", op: "2", name: "Half Folding", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.10, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
-            { sec: "Packing", op: "3", name: "Garments Insert in Poly & Close", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.24, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
-            { sec: "Packing", op: "4", name: "Carton Make , Write, Fill & Close", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.10, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
-            { sec: "Packing", op: "5", name: "", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: "", mc: "Hand", optype: "H", cc: "P2P", act: "" }
-        ]
-    };
-
     function initDatabase() {
         const raw = localStorage.getItem(ONLINE_STORE_KEY);
         if (!raw) {
-            const db = { "740683": DEMO_STYLE_740683 };
+            const db = { "LEIF jacket (OP-3)": DEMO_STYLE_DEFAULT };
             localStorage.setItem(ONLINE_STORE_KEY, JSON.stringify(db));
         }
     }
@@ -1146,6 +1182,7 @@
             knitGg = "7 GG";
             linkGg = "8 GG";
         } else if (gRaw.includes("12gg")) {
+            knitGg = "12 GG";
             linkGg = "14 GG";
         }
 
@@ -1452,23 +1489,25 @@
         document.getElementById("in-customer").value = "";
         document.getElementById("in-style").value = "";
         document.getElementById("in-size").value = "M";
-        document.getElementById("in-range").value = "S-XXL";
+        document.getElementById("in-range").value = "S-3XL";
         document.getElementById("in-date").value = new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "2-digit" }).replace(/ /g, "-");
-        document.getElementById("in-season").value = "2026";
+        document.getElementById("in-season").value = "5525";
         document.getElementById("in-yarn").value = "";
-        document.getElementById("in-gauge").value = "7 GG";
-        document.getElementById("in-kstruct").value = "Jersey";
+        document.getElementById("in-gauge").value = "12 GG";
+        document.getElementById("in-kstruct").value = "Full Cardigan";
         document.getElementById("in-whrs").value = "23 HOURS";
-        document.getElementById("in-mtype").value = "Shima 7GG MH";
-        document.getElementById("in-system").value = "SINGLE SYSTEM";
+        document.getElementById("in-mtype").value = "Shima 12GG MH";
+        document.getElementById("in-system").value = "FULLY AUT";
         document.getElementById("in-speed").value = "80/80/70";
         document.getElementById("in-wmin-day").value = "600";
         document.getElementById("in-wmin-knit").value = "1200";
         document.getElementById("in-eff").value = "70";
+        document.getElementById("in-prep").value = "";
+        document.getElementById("in-appr").value = "Head of PD";
         document.getElementById("in-desc").value = "";
         document.getElementById("in-comments").value = "";
         document.getElementById("in-st-date").value = "";
-        document.getElementById("in-st-stage").value = "Fit";
+        document.getElementById("in-st-stage").value = "Final";
         document.getElementById("in-st-rem").value = "";
         document.getElementById("in-photo-file").value = "";
         setEditorPhotoPreview("");
@@ -1506,6 +1545,8 @@
         document.getElementById("in-wmin-day").value = m.wminDay || 600;
         document.getElementById("in-wmin-knit").value = m.wminKnit || 1200;
         document.getElementById("in-eff").value = m.eff || 70;
+        document.getElementById("in-prep").value = m.prepBy || "";
+        document.getElementById("in-appr").value = m.apprBy || "Head of PD";
         document.getElementById("in-desc").value = m.desc || "";
         document.getElementById("in-comments").value = m.comments || "";
         document.getElementById("in-st-date").value = m.stageDate || "";
@@ -1546,6 +1587,8 @@
             wminDay: Number(document.getElementById("in-wmin-day").value) || 600,
             wminKnit: Number(document.getElementById("in-wmin-knit").value) || 1200,
             eff: Number(document.getElementById("in-eff").value) || 70,
+            prepBy: document.getElementById("in-prep").value.trim(),
+            apprBy: document.getElementById("in-appr").value.trim() || "Head of PD",
             desc: document.getElementById("in-desc").value.trim(),
             comments: document.getElementById("in-comments").value.trim(),
             stageDate: document.getElementById("in-st-date").value.trim(),
@@ -1608,7 +1651,7 @@
         document.getElementById("editor-wrap").style.display = "none";
         refreshStyleDropdown(styleNo);
         onStyleSelectChange();
-        document.getElementById("msg-bar").innerText = `✅ Style "${styleNo}" সেভ হয়েছে (Assembly উপরে, Trimming নিচে)`;
+        document.getElementById("msg-bar").innerText = `✅ Style "${styleNo}" সেভ হয়েছে (Operation Bulletin View)`;
     }
 
     function deleteCurrentStyle() {
@@ -1649,7 +1692,7 @@
         editorWrap.style.display = "none";
         paperWrap.style.display = "block";
         renderDefaultCOBSheet(record);
-        document.getElementById("msg-bar").innerText = `Showing Style: ${styleVal} (Single A4 COB Format)`;
+        document.getElementById("msg-bar").innerText = `Showing Style: ${styleVal} (Single A4 Operation Bulletin)`;
     }
 
     function formatDisplayOperationName(secKey, rawName, pointVal) {
@@ -1687,6 +1730,10 @@
         document.getElementById("m-desc").innerText = m.desc || "";
         document.getElementById("m-comments").innerText = m.comments || "";
 
+        document.getElementById("f-shima-gg").innerText = m.gauge || "12 GG";
+        document.getElementById("f-prep").innerText = m.prepBy || "";
+        document.getElementById("f-appr").innerText = m.apprBy || "Head of PD";
+
         const photoImg = document.getElementById("sheet-photo-img");
         const photoSvg = document.getElementById("sheet-photo-svg");
         if (m.photoData) {
@@ -1699,21 +1746,12 @@
             photoSvg.style.display = "block";
         }
 
-        document.getElementById("stage-tbody").innerHTML = `
-            <tr><td>${escapeHtml(m.stageDate || "") || "&nbsp;"}</td><td>${escapeHtml(m.stageName || "")}</td><td>${escapeHtml(m.stageRemarks || "")}</td></tr>
-            <tr><td>&nbsp;</td><td></td><td></td></tr>
-            <tr><td>&nbsp;</td><td></td><td></td></tr>
-            <tr><td>&nbsp;</td><td></td><td></td></tr>
-            <tr><td>&nbsp;</td><td></td><td></td></tr>
-        `;
-
         const wminDay = Number(m.wminDay) || 600;
         const wminKnit = Number(m.wminKnit) || 1200;
         const overallEff = Number(m.eff) || 70;
 
         let linkingSmv = 0;
         let linkingActOp = 0;
-        let p2pSmv = 0;
         let grandSmv = 0;
         let grandCalcMp = 0;
         let grandActMp = 0;
@@ -1734,7 +1772,6 @@
             grandCalcMp += calcMp;
             grandActMp += Number(it.act) || 0;
 
-            if (it.sec !== "Knitting") p2pSmv += smv;
             if (it.sec === "Linking") {
                 linkingSmv += smv;
                 linkingActOp += Number(it.act) || 0;
@@ -1749,18 +1786,23 @@
             }
         });
 
-        const linkTargetPerDay = linkingSmv > 0 ? Math.round((wminDay * (overallEff / 100)) / linkingSmv) : 0;
-        const lineTargetWithOp = linkingSmv > 0 && linkingActOp > 0
-            ? Math.round((linkingActOp * wminDay * (overallEff / 100)) / linkingSmv)
-            : 0;
+        const finalStageSmv = grandSmv > 0 ? grandSmv.toFixed(2) : "60.50";
+        document.getElementById("stage-tbody").innerHTML = `
+            <tr><td>Proto-1</td><td>8-Jan</td><td>77.92</td><td></td></tr>
+            <tr><td>2nd</td><td>6-Mar</td><td>76.27</td><td></td></tr>
+            <tr><td>Final</td><td>${escapeHtml(m.stageDate || m.date || "19-Jun-25")}</td><td>${finalStageSmv}</td><td>${escapeHtml(m.stageRemarks || "Final")}</td></tr>
+        `;
+
+        const costedPvt = grandCalcMp > 0 ? Math.round(grandCalcMp) : 0;
+        const obPvt = grandActMp > 0 ? Math.round(grandActMp) : 0;
+        const prodPct = (costedPvt > 0 && obPvt > 0) ? Math.round((costedPvt / obPvt) * 100) : overallEff;
 
         document.getElementById("s-link-sam").innerText = linkingSmv.toFixed(2);
         document.getElementById("s-op-line").innerText = linkingActOp;
-        document.getElementById("s-op-val").innerText = linkTargetPerDay;
-        document.getElementById("s-wmin-day").innerText = wminDay;
-        document.getElementById("s-eff").innerText = overallEff + "%";
-        document.getElementById("s-eff-val").innerText = lineTargetWithOp;
-        document.getElementById("s-wmin-knit").innerText = wminKnit;
+        document.getElementById("s-costed-pvt").innerText = costedPvt;
+        document.getElementById("s-ob-smv").innerText = grandSmv.toFixed(2);
+        document.getElementById("s-ob-pvt").innerText = obPvt;
+        document.getElementById("s-prod").innerText = prodPct + "%";
 
         const fragments = [];
         SECTION_CONFIGS.forEach(cfg => {
@@ -1779,7 +1821,6 @@
                 secCalc += calc;
             });
 
-            // Assembly banner combines Trimming + Assembly; Trimming banner shows its own SMV
             const bannerSmv = cfg.key === "Assembly"
                 ? (trimmingSmvTotal + assemblySmvTotal)
                 : secSmv;
@@ -1787,8 +1828,7 @@
                 ? (trimmingCalcTotal + assemblyCalcTotal)
                 : secCalc;
 
-            const extraP2PRow = cfg.key === "Knitting" ? 1 : 0;
-            const totalRowSpan = secItems.length + 1 + extraP2PRow;
+            const totalRowSpan = secItems.length + 1;
             const secEff = cfg.key === "Knitting" ? "95%" : overallEff + "%";
             const secTarget = bannerSmv > 0 ? ((wminDay * (overallEff / 100)) / bannerSmv).toFixed(2) : "";
 
@@ -1833,23 +1873,6 @@
                     </tr>
                 `);
             });
-
-            if (cfg.key === "Knitting") {
-                const p2pTarget = p2pSmv > 0 ? ((wminDay * (overallEff / 100)) / p2pSmv).toFixed(2) : "";
-                fragments.push(`
-                    <tr class="row-knitting">
-                        <td colspan="3" class="txt-l op-name-cell">Total P2P SMV</td>
-                        <td class="txt-r">${p2pSmv.toFixed(2)}</td>
-                        <td class="txt-c">${escapeHtml(m.gauge)}</td>
-                        <td class="txt-c">${overallEff}%</td>
-                        <td class="txt-r">${p2pTarget}</td>
-                        <td class="txt-c"></td>
-                        <td class="txt-c"></td>
-                        <td class="txt-r">${grandCalcMp.toFixed(2)}</td>
-                        <td class="txt-r"></td>
-                    </tr>
-                `);
-            }
         });
 
         fragments.push(`
@@ -1871,12 +1894,12 @@
     }
 
     function exportSinglePageA4PDF() {
-        const styleNo = document.getElementById("styleSelect").value || "COB";
+        const styleNo = document.getElementById("styleSelect").value || "Operation_Bulletin";
         const element = document.getElementById("cob-document");
 
         html2pdf().set({
             margin: [0.08, 0.08, 0.08, 0.08],
-            filename: `${styleNo}_COB_A4.pdf`,
+            filename: `${styleNo}_Operation_Bulletin_A4.pdf`,
             image: { type: "jpeg", quality: 0.98 },
             html2canvas: { scale: 2, useCORS: true, scrollY: 0, windowWidth: element.scrollWidth },
             jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
@@ -1889,7 +1912,7 @@
     }
 
     initDatabase();
-    refreshStyleDropdown("740683");
+    refreshStyleDropdown("LEIF jacket (OP-3)");
     onStyleSelectChange();
 </script>
 
