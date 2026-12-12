@@ -219,8 +219,8 @@
         }
         .sec-head-knitting { background: #92d050; color: #111827; }
         .sec-head-linking  { background: #b4c6e7; color: #111827; }
-        .sec-head-trimming { background: #e2e8f0; color: #111827; }
         .sec-head-assembly { background: #d9e1f2; color: #111827; }
+        .sec-head-trimming { background: #e2e8f0; color: #111827; }
         .sec-head-special  { background: #fde68a; color: #111827; }
         .sec-head-finishing{ background: #e5e7eb; color: #111827; }
         .sec-head-packing  { background: #f3f4f6; color: #111827; border: 1px solid #d1d5db; }
@@ -453,8 +453,8 @@
 
         .row-knitting { background: #92d050 !important; font-weight: 700; }
         .row-linking  { background: #b4c6e7 !important; font-weight: 700; }
-        .row-trimming { background: #e2e8f0 !important; font-weight: 700; }
         .row-assembly { background: #d9e1f2 !important; font-weight: 700; }
+        .row-trimming { background: #e2e8f0 !important; font-weight: 700; }
         .row-special  { background: #fde68a !important; font-weight: 700; }
         .row-finishing{ background: #ededed !important; font-weight: 700; }
         .row-packing  { background: #f2f2f2 !important; font-weight: 700; }
@@ -488,7 +488,7 @@
 <div class="top-toolbar">
     <div>
         <div class="toolbar-title">JL Fashions Limited — Online Costing Operation Bulletin</div>
-        <div class="toolbar-sub">Knitting Speed SMV • Trimming SMV + Assembly Combined Total • Single-Page A4</div>
+        <div class="toolbar-sub">Assembly Above Trimming • Trimming Ops Restored • Single-Page A4</div>
     </div>
     <div class="toolbar-actions">
         <select id="styleSelect" onchange="onStyleSelectChange()">
@@ -561,7 +561,7 @@
 
     <div class="sub-box">
         <div class="sub-box-title">
-            <span>3. Section-Wise Operations (Knitting-এ Sample Speed ও Bulletin Speed শুধু Admin দেখবে; SMV = Study Min × Sample Speed ÷ Bulletin Speed)</span>
+            <span>3. Section-Wise Operations (Assembly উপরে ও Trimming নিচে; আগের Assembly অপারেশনগুলো Trimming-এ আছে)</span>
         </div>
         <div id="sections-editor-container"></div>
     </div>
@@ -696,7 +696,7 @@
 </div>
 
 <script>
-    const ONLINE_STORE_KEY = "JL_ONLINE_COB_DB_V11";
+    const ONLINE_STORE_KEY = "JL_ONLINE_COB_DB_V13";
 
     const KNITTING_PRESETS = [
         { name: "Knitt Back" },
@@ -733,14 +733,6 @@
         { name: "Neck Close" }
     ];
 
-    const TRIMMING_PRESETS = [
-        { name: "Yarn cut (10 Point)" },
-        { name: "Hiding With Yarn Cut ( 2 Point )" },
-        { name: "Hand Tuck Nk area ( 4 point)" },
-        { name: "Plaket Stich" },
-        { name: "Neck Pulling" }
-    ];
-
     const ASSEMBLY_PRESETS = [
         { name: "Bartack", hasPointField: true },
         { name: "Shoulder Overlock" },
@@ -750,6 +742,15 @@
         { name: "Neck & Plaket Pilling" },
         { name: "Piping Pulling" },
         { name: "Neck & Piping Pulling" }
+    ];
+
+    // Previous Assembly operations restored into Trimming
+    const TRIMMING_PRESETS = [
+        { name: "Yarn cut (10 Point)" },
+        { name: "Hiding With Yarn Cut ( 2 Point )" },
+        { name: "Hand Tuck Nk area ( 4 point)" },
+        { name: "Plaket Stich" },
+        { name: "Neck Pulling" }
     ];
 
     const SPECIAL_PRESETS = [
@@ -771,21 +772,25 @@
     ];
 
     const FINISHING_PRESETS = [
+        { name: "Washing Sweater" },
+        { name: "Light Check" },
+        { name: "Att. Size & Main Label with mark" },
+        { name: "Att. Care label" },
+        { name: "FQC" },
+        { name: "Ironning Placket" },
+        { name: "Ironning Sleeve" },
+        { name: "Ironning Body" },
+        { name: "Re-Ironning Body" },
+        { name: "Measuring" },
+        { name: "Get up check" },
+        { name: "Sticker Attach on Hang Tag" },
+        { name: "Attach Hang Tag with sizing Barcode & PO Check" },
+        { name: "Dust remove by gum tape" },
+        { name: "Folding" },
         { name: "Hanger loop" },
         { name: "Flag label" },
         { name: "Misc label" },
-        { name: "PQC & FQC" },
-        { name: "Sizing Before Sewing" },
-        { name: "Att. Main label" },
-        { name: "Att. Care Label" },
-        { name: "Att. size Label" },
-        { name: "Light Check" },
-        { name: "Ironning sleeve" },
-        { name: "Ironning body" },
-        { name: "Measuring" },
-        { name: "Get up check" },
-        { name: "Attach Hang Tag by Hand" },
-        { name: "Hang Tag & label Check" }
+        { name: "PQC & FQC" }
     ];
 
     const PACKING_PRESETS = [
@@ -806,12 +811,15 @@
         { name: "Folding With Paper (Style:21655)", fixedSmv: 1.30 },
         { name: "Attach Clip 2 Pcs", fixedSmv: 0.20 },
         { name: "Needle Detector M/C Pass", fixedSmv: 0.10 },
+        { name: "Needle decetor m/c pass" },
         { name: "Attach Security Alarm By Hand", fixedSmv: 0.48 },
         { name: "Garments Insert in Poly & Close", fixedSmv: 0.24, chipLabel: "Garments Insert in Poly & Close [0.24]" },
         { name: "Garments Insert in Poly & Close", fixedSmv: 0.25, chipLabel: "Garments Insert in Poly & Close [0.25]" },
         { name: "Garments Insert in Poly & Close With Sticker", fixedSmv: 0.25 },
+        { name: "Garments Insert in Poly & Close (Idividual poly/Han" },
         { name: "Attach Sticker On Poly", fixedSmv: 0.10 },
         { name: "Attach TRL Sticker On Poly", fixedSmv: 0.26 },
+        { name: "TRL Sticker attach on the poly" },
         { name: "Barcode Check", fixedSmv: 0.07 },
         { name: "Sizing For Assort", fixedSmv: 0.10 },
         { name: "Carton Make , Write, Fill & Close", fixedSmv: 0.10 },
@@ -826,6 +834,7 @@
         { name: "Poly Heat Sealing", fixedSmv: 0.15 }
     ];
 
+    // Order: Knitting -> Linking -> Assembly -> Trimming -> Special Operation -> Finishing -> Packing
     const SECTION_CONFIGS = [
         {
             key: "Knitting",
@@ -860,22 +869,6 @@
             hasPointCol: false
         },
         {
-            key: "Trimming",
-            label: "Trimming",
-            defaultCount: 5,
-            headClass: "sec-head-trimming",
-            rowClass: "row-trimming",
-            sheetTitle: "Trimming SMV :",
-            defaultMc: "Hand",
-            defaultEff: 70,
-            defaultOptype: "H",
-            defaultCc: "P2P",
-            presets: TRIMMING_PRESETS,
-            prefillFirstN: 0,
-            hasSpeedCols: false,
-            hasPointCol: false
-        },
-        {
             key: "Assembly",
             label: "Assembly",
             defaultCount: 5,
@@ -890,6 +883,22 @@
             prefillFirstN: 0,
             hasSpeedCols: false,
             hasPointCol: true
+        },
+        {
+            key: "Trimming",
+            label: "Trimming",
+            defaultCount: 5,
+            headClass: "sec-head-trimming",
+            rowClass: "row-trimming",
+            sheetTitle: "Trimming SMV :",
+            defaultMc: "Hand",
+            defaultEff: 70,
+            defaultOptype: "H",
+            defaultCc: "P2P",
+            presets: TRIMMING_PRESETS,
+            prefillFirstN: 0,
+            hasSpeedCols: false,
+            hasPointCol: false
         },
         {
             key: "Special Operation",
@@ -950,7 +959,6 @@
         return found && found.fixedSmv !== undefined ? found.fixedSmv : null;
     }
 
-    // Calculate Knitting SMV = Study Min * (Sample Speed / Bulletin Speed)
     function recalcKnittingSpeedSmv(tr) {
         if (!tr) return;
         const sMin = parseFloat(tr.querySelector(".e-study").value);
@@ -1029,17 +1037,17 @@
             { sec: "Linking", op: "4", name: "Plaket Join With F/R", point: "", studyMin: "3.05", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 3.35, mc: "8 GG", optype: "LK", cc: "P2P", act: 6 },
             { sec: "Linking", op: "5", name: "Neck Close", point: "", studyMin: "0.62", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.70, mc: "8 GG", optype: "LK", cc: "P2P", act: 1 },
 
-            { sec: "Trimming", op: "1", name: "Yarn cut (10 Point)", point: "", studyMin: "0.45", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.50, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
-            { sec: "Trimming", op: "2", name: "Plaket Stich", point: "", studyMin: "3.90", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 4.40, mc: "Hand", optype: "H", cc: "P2P", act: 7 },
-            { sec: "Trimming", op: "3", name: "", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: "", mc: "Hand", optype: "H", cc: "P2P", act: "" },
-            { sec: "Trimming", op: "4", name: "", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: "", mc: "Hand", optype: "H", cc: "P2P", act: "" },
-            { sec: "Trimming", op: "5", name: "", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: "", mc: "Hand", optype: "H", cc: "P2P", act: "" },
-
             { sec: "Assembly", op: "1", name: "Bartack", point: "6", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.56, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
             { sec: "Assembly", op: "2", name: "Shoulder Overlock", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.45, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
             { sec: "Assembly", op: "3", name: "Light Check", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.60, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
             { sec: "Assembly", op: "4", name: "Neck Pulling", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.70, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
             { sec: "Assembly", op: "5", name: "", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: "", mc: "Hand", optype: "H", cc: "P2P", act: "" },
+
+            { sec: "Trimming", op: "1", name: "Yarn cut (10 Point)", point: "", studyMin: "0.45", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.50, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
+            { sec: "Trimming", op: "2", name: "Hiding With Yarn Cut ( 2 Point )", point: "", studyMin: "0.20", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.24, mc: "Hand", optype: "H", cc: "P2P", act: 0 },
+            { sec: "Trimming", op: "3", name: "Hand Tuck Nk area ( 4 point)", point: "", studyMin: "0.85", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 1.00, mc: "Hand", optype: "H", cc: "P2P", act: 2 },
+            { sec: "Trimming", op: "4", name: "Plaket Stich", point: "", studyMin: "3.90", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 4.40, mc: "Hand", optype: "H", cc: "P2P", act: 7 },
+            { sec: "Trimming", op: "5", name: "Neck Pulling", point: "", studyMin: "0.75", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.90, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
 
             { sec: "Special Operation", op: "1", name: "Marking for Button Hole & Attach", point: "5", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.40, mc: "Hand", optype: "H", cc: "P2P", act: 0.7 },
             { sec: "Special Operation", op: "2", name: "Button Hole", point: "5", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.65, mc: "HL MC", optype: "HL MC", cc: "P2P", act: 1.1 },
@@ -1047,10 +1055,10 @@
             { sec: "Special Operation", op: "4", name: "", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: "", mc: "Hand", optype: "H", cc: "P2P", act: "" },
             { sec: "Special Operation", op: "5", name: "", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: "", mc: "Hand", optype: "H", cc: "P2P", act: "" },
 
-            { sec: "Finishing", op: "1", name: "Hanger loop", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.20, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
-            { sec: "Finishing", op: "2", name: "Flag label", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.25, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
-            { sec: "Finishing", op: "3", name: "Misc label", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.25, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
-            { sec: "Finishing", op: "4", name: "PQC & FQC", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 1.20, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
+            { sec: "Finishing", op: "1", name: "Washing Sweater", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.20, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
+            { sec: "Finishing", op: "2", name: "Light Check", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.60, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
+            { sec: "Finishing", op: "3", name: "Att. Size & Main Label with mark", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.45, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
+            { sec: "Finishing", op: "4", name: "FQC", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 1.20, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
             { sec: "Finishing", op: "5", name: "", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: "", mc: "Hand", optype: "H", cc: "P2P", act: "" },
 
             { sec: "Packing", op: "1", name: "Dust Remove By Gum Tape", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.15, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
@@ -1600,7 +1608,7 @@
         document.getElementById("editor-wrap").style.display = "none";
         refreshStyleDropdown(styleNo);
         onStyleSelectChange();
-        document.getElementById("msg-bar").innerText = `✅ Style "${styleNo}" সেভ হয়েছে (Admin স্পিড/Study Min লুকানো আছে)`;
+        document.getElementById("msg-bar").innerText = `✅ Style "${styleNo}" সেভ হয়েছে (Assembly উপরে, Trimming নিচে)`;
     }
 
     function deleteCurrentStyle() {
@@ -1771,7 +1779,7 @@
                 secCalc += calc;
             });
 
-            // Assembly banner total combines Trimming + Assembly; Trimming banner shows its own SMV
+            // Assembly banner combines Trimming + Assembly; Trimming banner shows its own SMV
             const bannerSmv = cfg.key === "Assembly"
                 ? (trimmingSmvTotal + assemblySmvTotal)
                 : secSmv;
