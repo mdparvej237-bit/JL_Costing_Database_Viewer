@@ -17,7 +17,7 @@
 
         /* Top Navigation Bar */
         .top-toolbar {
-            max-width: 1220px;
+            max-width: 1260px;
             margin: 0 auto 8px auto;
             background: #0f172a;
             color: #ffffff;
@@ -71,7 +71,7 @@
         .t-btn-close:hover { background: #c2410c; }
 
         #msg-bar {
-            max-width: 1220px;
+            max-width: 1260px;
             margin: 0 auto 6px auto;
             font-size: 11.5px;
             font-weight: 700;
@@ -81,7 +81,7 @@
 
         /* ================= ONLINE DATA ENTRY EDITOR (ADMIN ONLY) ================= */
         .editor-wrap {
-            max-width: 1220px;
+            max-width: 1260px;
             margin: 0 auto;
             background: #ffffff;
             padding: 16px;
@@ -219,6 +219,7 @@
         }
         .sec-head-knitting { background: #92d050; color: #111827; }
         .sec-head-linking  { background: #b4c6e7; color: #111827; }
+        .sec-head-trimming { background: #e2e8f0; color: #111827; }
         .sec-head-assembly { background: #d9e1f2; color: #111827; }
         .sec-head-special  { background: #fde68a; color: #111827; }
         .sec-head-finishing{ background: #e5e7eb; color: #111827; }
@@ -255,11 +256,14 @@
             font-size: 11px;
             font-weight: 600;
         }
-        table.edit-op-table input.e-study {
+        table.edit-op-table input.e-study,
+        table.edit-op-table input.e-sspeed,
+        table.edit-op-table input.e-bspeed {
             background: #eef2ff;
             border-color: #6366f1;
             color: #1e1b4b;
             font-weight: 700;
+            text-align: center;
         }
         table.edit-op-table input.e-point {
             background: #f0fdfa;
@@ -403,13 +407,13 @@
             width: 100%;
             border-collapse: collapse;
             table-layout: fixed;
-            font-size: 7.8px;
+            font-size: 7.7px;
             font-variant-numeric: tabular-nums;
         }
         table.op-table th, table.op-table td {
             border: 0.6px solid #6b7280;
-            padding: 0.8px 3px;
-            line-height: 1.05;
+            padding: 0.75px 3px;
+            line-height: 1.04;
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
@@ -449,6 +453,7 @@
 
         .row-knitting { background: #92d050 !important; font-weight: 700; }
         .row-linking  { background: #b4c6e7 !important; font-weight: 700; }
+        .row-trimming { background: #e2e8f0 !important; font-weight: 700; }
         .row-assembly { background: #d9e1f2 !important; font-weight: 700; }
         .row-special  { background: #fde68a !important; font-weight: 700; }
         .row-finishing{ background: #ededed !important; font-weight: 700; }
@@ -472,9 +477,9 @@
             }
             .top-toolbar, #msg-bar, .editor-wrap { display: none !important; }
             .paper-wrap { box-shadow: none !important; padding: 0 !important; margin: 0 !important; max-width: 100% !important; width: 100% !important; overflow: visible !important; }
-            #cob-document { min-width: 100% !important; width: 100% !important; zoom: 0.84; }
-            table.op-table { font-size: 7.2px !important; }
-            table.op-table th, table.op-table td { padding: 0.65px 2.5px !important; line-height: 1.03 !important; }
+            #cob-document { min-width: 100% !important; width: 100% !important; zoom: 0.83; }
+            table.op-table { font-size: 7.1px !important; }
+            table.op-table th, table.op-table td { padding: 0.6px 2.5px !important; line-height: 1.02 !important; }
         }
     </style>
 </head>
@@ -483,7 +488,7 @@
 <div class="top-toolbar">
     <div>
         <div class="toolbar-title">JL Fashions Limited — Online Costing Operation Bulletin</div>
-        <div class="toolbar-sub">Packing Auto-SMV Presets • Assembly Point-Based SMV • Single-Page A4</div>
+        <div class="toolbar-sub">Knitting Speed SMV • Trimming SMV + Assembly Combined Total • Single-Page A4</div>
     </div>
     <div class="toolbar-actions">
         <select id="styleSelect" onchange="onStyleSelectChange()">
@@ -556,7 +561,7 @@
 
     <div class="sub-box">
         <div class="sub-box-title">
-            <span>3. Section-Wise Operations (Packing প্রসেস টিক দিলে নির্ধারিত SMV অটো বসবে; Assembly-তে Point দিলে SMV হবে)</span>
+            <span>3. Section-Wise Operations (Knitting-এ Sample Speed ও Bulletin Speed শুধু Admin দেখবে; SMV = Study Min × Sample Speed ÷ Bulletin Speed)</span>
         </div>
         <div id="sections-editor-container"></div>
     </div>
@@ -691,7 +696,7 @@
 </div>
 
 <script>
-    const ONLINE_STORE_KEY = "JL_ONLINE_COB_DB_V10";
+    const ONLINE_STORE_KEY = "JL_ONLINE_COB_DB_V11";
 
     const KNITTING_PRESETS = [
         { name: "Knitt Back" },
@@ -728,44 +733,61 @@
         { name: "Neck Close" }
     ];
 
-    const ASSEMBLY_PRESETS = [
-        { name: "Bartak Point Yarn Cutting", rate: 0.051 },
-        { name: "Extra Yarn Cut", rate: 0.050 },
-        { name: "Yarn Hide", rate: 0.130 },
-        { name: "Shoulder Tuck", rate: 0.220 },
-        { name: "Neck Piping Stitch", rate: 0.100 },
-        { name: "Neck Join Tuck", rate: 0.270 },
-        { name: "Stripe/ 1 Ply Yarn Knot & Cutting", rate: 0.130 },
-        { name: "V Stitch (Single Layer)", rate: 0.830 },
-        { name: "Single Layer Top V Tuck", rate: 0.160 },
-        { name: "Double Layer V Neck (Small) Close", rate: 1.590 },
-        { name: "Double Layer V Neck (Big) Close", rate: 1.900 },
-        { name: "Remove Extra Linking Stitch & Hide (Pocket)", rate: 0.290 },
-        { name: "Linking Stitch", rate: 0.290 },
-        { name: "Button Placket Cutting & Stitch", rate: 1.170 },
-        { name: "Button Placket Stitch", rate: 1.170 },
-        { name: "Tuck", rate: 0.260 },
-        { name: "Folding & Tuck", rate: 0.420 },
-        { name: "Pocket Outside Tuck", rate: 0.350 },
-        { name: "Zipper Suporting  Cut & Attach With Body", rate: 0.970 },
-        { name: "Button Piping Corner pulling & Yarn Hide", rate: 0.200 },
-        { name: "Button Piping Tuck", rate: 0.280 },
-        { name: "Linking Stitch Lock (For Open Garments Emb & Print)", rate: 0.052 },
-        { name: "Extra BTN Placket Cut/Stitch & Attach With Body", rate: 2.730 },
-        { name: "V Flatlock Trims", rate: 2.060 },
-        { name: "Shoulder Out Side Tuck", rate: 0.330 },
-        { name: "Loop Trims", rate: 0.430 },
-        { name: "Attach Metal Badge", rate: 1.650 },
-        { name: "Zipper Piping Stitch", rate: 0.440 },
-        { name: "Zipper Suporting  Yarn Hide (Overlock Point)", rate: 0.190 },
-        { name: "Button Piping Stitch", rate: 0.610 },
-        { name: "Reverse Sweater", rate: 0.090 },
-        { name: "Yarn Cutting & Knot By Hand", rate: 0.100 },
-        { name: "Remove Flatlock Stitch & Yarn Cut", rate: 0.420 },
-        { name: "Pocket Linking over Stitch Remove & Hide", rate: 0.280 }
+    const TRIMMING_PRESETS = [
+        { name: "Yarn cut (10 Point)" },
+        { name: "Hiding With Yarn Cut ( 2 Point )" },
+        { name: "Hand Tuck Nk area ( 4 point)" },
+        { name: "Plaket Stich" },
+        { name: "Neck Pulling" }
     ];
 
-    // Packing SMV Standardization (SN 1 to 36 from your chart, deduplicated cleanly with exact SMV)
+    const ASSEMBLY_PRESETS = [
+        { name: "Bartack", hasPointField: true },
+        { name: "Shoulder Overlock" },
+        { name: "Neck Point Overlock" },
+        { name: "Light Check" },
+        { name: "Neck Pulling" },
+        { name: "Neck & Plaket Pilling" },
+        { name: "Piping Pulling" },
+        { name: "Neck & Piping Pulling" }
+    ];
+
+    const SPECIAL_PRESETS = [
+        { name: "Marking for Button Hole & Attach", hasPointField: true },
+        { name: "Button Hole", hasPointField: true },
+        { name: "Button Attach", hasPointField: true },
+        { name: "Measure & Cut Zipper Supporting" },
+        { name: "Marking zipper & body" },
+        { name: "Zipper fold & tuck" },
+        { name: "Att. Supporting with Zipper" },
+        { name: "Att. Zipper with Body" },
+        { name: "Body placket hand stitch" },
+        { name: "Zipper supporting close with body placket" },
+        { name: "Zipper supporting false stitch" },
+        { name: "Blind stitch on zipper support" },
+        { name: "Remove false Stitch & Trimming" },
+        { name: "Measure & Cut Neck Tape" },
+        { name: "Attach neck tape with body & close" }
+    ];
+
+    const FINISHING_PRESETS = [
+        { name: "Hanger loop" },
+        { name: "Flag label" },
+        { name: "Misc label" },
+        { name: "PQC & FQC" },
+        { name: "Sizing Before Sewing" },
+        { name: "Att. Main label" },
+        { name: "Att. Care Label" },
+        { name: "Att. size Label" },
+        { name: "Light Check" },
+        { name: "Ironning sleeve" },
+        { name: "Ironning body" },
+        { name: "Measuring" },
+        { name: "Get up check" },
+        { name: "Attach Hang Tag by Hand" },
+        { name: "Hang Tag & label Check" }
+    ];
+
     const PACKING_PRESETS = [
         { name: "Sticker Attach On Hang Tag", fixedSmv: 0.07 },
         { name: "Price Tag Making", fixedSmv: 0.14 },
@@ -818,7 +840,8 @@
             defaultCc: "K",
             presets: KNITTING_PRESETS,
             prefillFirstN: 4,
-            hasPoints: false
+            hasSpeedCols: true,
+            hasPointCol: false
         },
         {
             key: "Linking",
@@ -833,7 +856,24 @@
             defaultCc: "P2P",
             presets: LINKING_PRESETS,
             prefillFirstN: 0,
-            hasPoints: false
+            hasSpeedCols: false,
+            hasPointCol: false
+        },
+        {
+            key: "Trimming",
+            label: "Trimming",
+            defaultCount: 5,
+            headClass: "sec-head-trimming",
+            rowClass: "row-trimming",
+            sheetTitle: "Trimming SMV :",
+            defaultMc: "Hand",
+            defaultEff: 70,
+            defaultOptype: "H",
+            defaultCc: "P2P",
+            presets: TRIMMING_PRESETS,
+            prefillFirstN: 0,
+            hasSpeedCols: false,
+            hasPointCol: false
         },
         {
             key: "Assembly",
@@ -841,14 +881,15 @@
             defaultCount: 5,
             headClass: "sec-head-assembly",
             rowClass: "row-assembly",
-            sheetTitle: "Assembling",
+            sheetTitle: "Assembly",
             defaultMc: "Hand",
             defaultEff: 70,
             defaultOptype: "H",
             defaultCc: "P2P",
             presets: ASSEMBLY_PRESETS,
             prefillFirstN: 0,
-            hasPoints: true
+            hasSpeedCols: false,
+            hasPointCol: true
         },
         {
             key: "Special Operation",
@@ -861,9 +902,10 @@
             defaultEff: 70,
             defaultOptype: "H",
             defaultCc: "P2P",
-            presets: [],
+            presets: SPECIAL_PRESETS,
             prefillFirstN: 0,
-            hasPoints: false
+            hasSpeedCols: false,
+            hasPointCol: true
         },
         {
             key: "Finishing",
@@ -876,9 +918,10 @@
             defaultEff: 70,
             defaultOptype: "H",
             defaultCc: "P2P",
-            presets: [],
+            presets: FINISHING_PRESETS,
             prefillFirstN: 0,
-            hasPoints: false
+            hasSpeedCols: false,
+            hasPointCol: false
         },
         {
             key: "Packing",
@@ -893,24 +936,32 @@
             defaultCc: "P2P",
             presets: PACKING_PRESETS,
             prefillFirstN: 0,
-            hasPoints: false
+            hasSpeedCols: false,
+            hasPointCol: false
         }
     ];
 
     let currentEditorPhotoData = "";
-
-    function findAssemblyRateByName(opName) {
-        const clean = String(opName || "").trim().toLowerCase();
-        if (!clean) return null;
-        const found = ASSEMBLY_PRESETS.find(p => p.name.toLowerCase() === clean);
-        return found ? found.rate : null;
-    }
 
     function findPackingSmvByName(opName) {
         const clean = String(opName || "").trim().toLowerCase();
         if (!clean) return null;
         const found = PACKING_PRESETS.find(p => p.name.toLowerCase() === clean);
         return found && found.fixedSmv !== undefined ? found.fixedSmv : null;
+    }
+
+    // Calculate Knitting SMV = Study Min * (Sample Speed / Bulletin Speed)
+    function recalcKnittingSpeedSmv(tr) {
+        if (!tr) return;
+        const sMin = parseFloat(tr.querySelector(".e-study").value);
+        const sSpeed = parseFloat(tr.querySelector(".e-sspeed").value);
+        const bSpeed = parseFloat(tr.querySelector(".e-bspeed").value);
+        const smvInput = tr.querySelector(".e-smv");
+
+        if (!isNaN(sMin) && sMin > 0 && !isNaN(sSpeed) && sSpeed > 0 && !isNaN(bSpeed) && bSpeed > 0) {
+            const calc = sMin * (sSpeed / bSpeed);
+            smvInput.value = calc.toFixed(2);
+        }
     }
 
     function buildDefaultSectionItems() {
@@ -925,8 +976,9 @@
                     op: String(i),
                     name: presetObj ? presetObj.name : "",
                     point: "",
-                    perPointRate: presetObj && presetObj.rate ? presetObj.rate : "",
                     studyMin: "",
+                    sampleSpeed: cfg.hasSpeedCols ? "80" : "",
+                    bulletinSpeed: cfg.hasSpeedCols ? "80" : "",
                     eff: cfg.defaultEff,
                     smv: presetObj && presetObj.fixedSmv !== undefined ? presetObj.fixedSmv : "",
                     mc: cfg.defaultMc,
@@ -965,41 +1017,47 @@
             photoData: ""
         },
         items: [
-            { sec: "Knitting", op: "1", name: "Knitt Back", point: "", perPointRate: "", studyMin: "4.85", eff: 95, smv: 5.30, mc: "7 GG", optype: "AK", cc: "K", act: 6 },
-            { sec: "Knitting", op: "2", name: "Knitt Front", point: "", perPointRate: "", studyMin: "6.40", eff: 95, smv: 7.10, mc: "7 GG", optype: "AK", cc: "K", act: 9 },
-            { sec: "Knitting", op: "3", name: "Sleeve X 2", point: "", perPointRate: "", studyMin: "9.60", eff: 95, smv: 10.50, mc: "7 GG", optype: "AK", cc: "K", act: 13 },
-            { sec: "Knitting", op: "4", name: "Neck", point: "", perPointRate: "", studyMin: "1.55", eff: 95, smv: 1.80, mc: "7 GG", optype: "AK", cc: "K", act: 2 },
-            { sec: "Knitting", op: "5", name: "", point: "", perPointRate: "", studyMin: "", eff: 95, smv: "", mc: "7 GG", optype: "AK", cc: "K", act: "" },
+            { sec: "Knitting", op: "1", name: "Knitt Back", point: "", studyMin: "5.30", sampleSpeed: "80", bulletinSpeed: "80", eff: 95, smv: 5.30, mc: "7 GG", optype: "AK", cc: "K", act: 6 },
+            { sec: "Knitting", op: "2", name: "Knitt Front", point: "", studyMin: "7.10", sampleSpeed: "80", bulletinSpeed: "80", eff: 95, smv: 7.10, mc: "7 GG", optype: "AK", cc: "K", act: 9 },
+            { sec: "Knitting", op: "3", name: "Sleeve X 2", point: "", studyMin: "10.50", sampleSpeed: "80", bulletinSpeed: "80", eff: 95, smv: 10.50, mc: "7 GG", optype: "AK", cc: "K", act: 13 },
+            { sec: "Knitting", op: "4", name: "Neck", point: "", studyMin: "1.80", sampleSpeed: "80", bulletinSpeed: "80", eff: 95, smv: 1.80, mc: "7 GG", optype: "AK", cc: "K", act: 2 },
+            { sec: "Knitting", op: "5", name: "", point: "", studyMin: "", sampleSpeed: "80", bulletinSpeed: "80", eff: 95, smv: "", mc: "7 GG", optype: "AK", cc: "K", act: "" },
 
-            { sec: "Linking", op: "1", name: "Back Part Interlock Shoulder Point", point: "", perPointRate: "", studyMin: "0.52", eff: 70, smv: 0.60, mc: "8 GG", optype: "LK", cc: "P2P", act: 1 },
-            { sec: "Linking", op: "2", name: "Sleeve Join With F/R", point: "", perPointRate: "", studyMin: "4.10", eff: 70, smv: 4.63, mc: "8 GG", optype: "LK", cc: "P2P", act: 8 },
-            { sec: "Linking", op: "3", name: "Side Seam By Dial", point: "", perPointRate: "", studyMin: "2.95", eff: 70, smv: 3.20, mc: "8 GG", optype: "LK", cc: "P2P", act: 5 },
-            { sec: "Linking", op: "4", name: "Plaket Join With F/R", point: "", perPointRate: "", studyMin: "3.05", eff: 70, smv: 3.35, mc: "8 GG", optype: "LK", cc: "P2P", act: 6 },
-            { sec: "Linking", op: "5", name: "Neck Close", point: "", perPointRate: "", studyMin: "0.62", eff: 70, smv: 0.70, mc: "8 GG", optype: "LK", cc: "P2P", act: 1 },
+            { sec: "Linking", op: "1", name: "Back Part Interlock Shoulder Point", point: "", studyMin: "0.52", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.60, mc: "8 GG", optype: "LK", cc: "P2P", act: 1 },
+            { sec: "Linking", op: "2", name: "Sleeve Join With F/R", point: "", studyMin: "4.10", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 4.63, mc: "8 GG", optype: "LK", cc: "P2P", act: 8 },
+            { sec: "Linking", op: "3", name: "Side Seam By Dial", point: "", studyMin: "2.95", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 3.20, mc: "8 GG", optype: "LK", cc: "P2P", act: 5 },
+            { sec: "Linking", op: "4", name: "Plaket Join With F/R", point: "", studyMin: "3.05", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 3.35, mc: "8 GG", optype: "LK", cc: "P2P", act: 6 },
+            { sec: "Linking", op: "5", name: "Neck Close", point: "", studyMin: "0.62", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.70, mc: "8 GG", optype: "LK", cc: "P2P", act: 1 },
 
-            { sec: "Assembly", op: "1", name: "Bartak Point Yarn Cutting", point: "10", perPointRate: 0.051, studyMin: "", eff: 70, smv: 0.51, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
-            { sec: "Assembly", op: "2", name: "Yarn Hide", point: "2", perPointRate: 0.130, studyMin: "", eff: 70, smv: 0.26, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
-            { sec: "Assembly", op: "3", name: "Shoulder Tuck", point: "4", perPointRate: 0.220, studyMin: "", eff: 70, smv: 0.88, mc: "Hand", optype: "H", cc: "P2P", act: 2 },
-            { sec: "Assembly", op: "4", name: "Button Placket Stitch", point: "1", perPointRate: 1.170, studyMin: "", eff: 70, smv: 1.17, mc: "Hand", optype: "H", cc: "P2P", act: 2 },
-            { sec: "Assembly", op: "5", name: "", point: "", perPointRate: "", studyMin: "", eff: 70, smv: "", mc: "Hand", optype: "H", cc: "P2P", act: "" },
+            { sec: "Trimming", op: "1", name: "Yarn cut (10 Point)", point: "", studyMin: "0.45", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.50, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
+            { sec: "Trimming", op: "2", name: "Plaket Stich", point: "", studyMin: "3.90", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 4.40, mc: "Hand", optype: "H", cc: "P2P", act: 7 },
+            { sec: "Trimming", op: "3", name: "", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: "", mc: "Hand", optype: "H", cc: "P2P", act: "" },
+            { sec: "Trimming", op: "4", name: "", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: "", mc: "Hand", optype: "H", cc: "P2P", act: "" },
+            { sec: "Trimming", op: "5", name: "", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: "", mc: "Hand", optype: "H", cc: "P2P", act: "" },
 
-            { sec: "Special Operation", op: "1", name: "Marking for Button Hole & Attach x 5", point: "", perPointRate: "", studyMin: "0.35", eff: 70, smv: 0.40, mc: "Hand", optype: "Hand", cc: "P2P", act: 0.7 },
-            { sec: "Special Operation", op: "2", name: "Button hole x 5", point: "", perPointRate: "", studyMin: "0.58", eff: 70, smv: 0.65, mc: "HL MC", optype: "HL MC", cc: "P2P", act: 1.1 },
-            { sec: "Special Operation", op: "3", name: "Button Att x 5", point: "", perPointRate: "", studyMin: "0.44", eff: 70, smv: 0.50, mc: "BT MC", optype: "BT MC", cc: "P2P", act: 0.8 },
-            { sec: "Special Operation", op: "4", name: "", point: "", perPointRate: "", studyMin: "", eff: 70, smv: "", mc: "Hand", optype: "H", cc: "P2P", act: "" },
-            { sec: "Special Operation", op: "5", name: "", point: "", perPointRate: "", studyMin: "", eff: 70, smv: "", mc: "Hand", optype: "H", cc: "P2P", act: "" },
+            { sec: "Assembly", op: "1", name: "Bartack", point: "6", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.56, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
+            { sec: "Assembly", op: "2", name: "Shoulder Overlock", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.45, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
+            { sec: "Assembly", op: "3", name: "Light Check", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.60, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
+            { sec: "Assembly", op: "4", name: "Neck Pulling", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.70, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
+            { sec: "Assembly", op: "5", name: "", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: "", mc: "Hand", optype: "H", cc: "P2P", act: "" },
 
-            { sec: "Finishing", op: "1", name: "Sizing Before Sewing", point: "", perPointRate: "", studyMin: "0.09", eff: 70, smv: 0.10, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
-            { sec: "Finishing", op: "2", name: "Att. Main label", point: "", perPointRate: "", studyMin: "0.40", eff: 70, smv: 0.45, mc: "S/N", optype: "SN", cc: "P2P", act: 1 },
-            { sec: "Finishing", op: "3", name: "Att. Care Label", point: "", perPointRate: "", studyMin: "0.36", eff: 70, smv: 0.40, mc: "S/N", optype: "SN", cc: "P2P", act: 1 },
-            { sec: "Finishing", op: "4", name: "Light Check", point: "", perPointRate: "", studyMin: "0.52", eff: 70, smv: 0.60, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
-            { sec: "Finishing", op: "5", name: "FQC/PQC", point: "", perPointRate: "", studyMin: "1.60", eff: 70, smv: 1.80, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
+            { sec: "Special Operation", op: "1", name: "Marking for Button Hole & Attach", point: "5", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.40, mc: "Hand", optype: "H", cc: "P2P", act: 0.7 },
+            { sec: "Special Operation", op: "2", name: "Button Hole", point: "5", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.65, mc: "HL MC", optype: "HL MC", cc: "P2P", act: 1.1 },
+            { sec: "Special Operation", op: "3", name: "Button Attach", point: "5", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.50, mc: "BT MC", optype: "BT MC", cc: "P2P", act: 0.8 },
+            { sec: "Special Operation", op: "4", name: "", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: "", mc: "Hand", optype: "H", cc: "P2P", act: "" },
+            { sec: "Special Operation", op: "5", name: "", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: "", mc: "Hand", optype: "H", cc: "P2P", act: "" },
 
-            { sec: "Packing", op: "1", name: "Dust Remove By Gum Tape", point: "", perPointRate: "", studyMin: "", eff: 70, smv: 0.15, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
-            { sec: "Packing", op: "2", name: "Half Folding", point: "", perPointRate: "", studyMin: "", eff: 70, smv: 0.10, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
-            { sec: "Packing", op: "3", name: "Garments Insert in Poly & Close", point: "", perPointRate: "", studyMin: "", eff: 70, smv: 0.24, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
-            { sec: "Packing", op: "4", name: "Carton Make , Write, Fill & Close", point: "", perPointRate: "", studyMin: "", eff: 70, smv: 0.10, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
-            { sec: "Packing", op: "5", name: "", point: "", perPointRate: "", studyMin: "", eff: 70, smv: "", mc: "Hand", optype: "H", cc: "P2P", act: "" }
+            { sec: "Finishing", op: "1", name: "Hanger loop", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.20, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
+            { sec: "Finishing", op: "2", name: "Flag label", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.25, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
+            { sec: "Finishing", op: "3", name: "Misc label", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.25, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
+            { sec: "Finishing", op: "4", name: "PQC & FQC", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 1.20, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
+            { sec: "Finishing", op: "5", name: "", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: "", mc: "Hand", optype: "H", cc: "P2P", act: "" },
+
+            { sec: "Packing", op: "1", name: "Dust Remove By Gum Tape", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.15, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
+            { sec: "Packing", op: "2", name: "Half Folding", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.10, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
+            { sec: "Packing", op: "3", name: "Garments Insert in Poly & Close", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.24, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
+            { sec: "Packing", op: "4", name: "Carton Make , Write, Fill & Close", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.10, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
+            { sec: "Packing", op: "5", name: "", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: "", mc: "Hand", optype: "H", cc: "P2P", act: "" }
         ]
     };
 
@@ -1121,29 +1179,6 @@
         });
     }
 
-    function recalcAssemblyPointSmv(tr) {
-        if (!tr) return;
-        const pointVal = parseFloat(tr.querySelector(".e-point").value);
-        const opName = tr.querySelector(".e-name").value.trim();
-        let rate = parseFloat(tr.dataset.perPointRate);
-
-        if (isNaN(rate) || rate <= 0) {
-            const lookedUp = findAssemblyRateByName(opName);
-            if (lookedUp !== null) {
-                rate = lookedUp;
-                tr.dataset.perPointRate = String(rate);
-            }
-        }
-
-        const smvInput = tr.querySelector(".e-smv");
-        if (!isNaN(pointVal) && pointVal > 0 && !isNaN(rate) && rate > 0) {
-            const calc = pointVal * rate;
-            smvInput.value = Number(calc.toFixed(3)) === Number(calc.toFixed(2))
-                ? calc.toFixed(2)
-                : calc.toFixed(3);
-        }
-    }
-
     function renderSectionEditorBlocks(items) {
         const container = document.getElementById("sections-editor-container");
         container.innerHTML = "";
@@ -1167,11 +1202,9 @@
                     });
 
                     const displayText = pObj.chipLabel || pObj.name;
-                    const rateBadge = pObj.rate !== undefined
-                        ? `<span class="preset-rate-tag">(${pObj.rate})</span>`
-                        : (pObj.fixedSmv !== undefined && !pObj.chipLabel
-                            ? `<span class="preset-rate-tag">(${pObj.fixedSmv.toFixed(2)})</span>`
-                            : "");
+                    const rateBadge = pObj.fixedSmv !== undefined && !pObj.chipLabel
+                        ? `<span class="preset-rate-tag">(${pObj.fixedSmv.toFixed(2)})</span>`
+                        : (pObj.hasPointField ? `<span class="preset-rate-tag">(X Pt)</span>` : "");
 
                     return `
                         <label class="preset-chk-item ${isUsed ? "checked" : ""}">
@@ -1182,22 +1215,20 @@
                     `;
                 }).join("");
 
-                const helperMsg = cfg.hasPoints
-                    ? `☑️ Quick Select (${cfg.label} — টিক দিলে খালি ঘরে বসবে এবং Point দিলে Point × Rate হিসাবে SMV ক্যালকুলেট হবে):`
-                    : (cfg.key === "Packing"
-                        ? `☑️ Quick Select (${cfg.label} — প্রসেস টিক দিলে অপারেশন ও নির্ধারিত SMV অটোমেটিক খালি ঘরে বসে যাবে):`
-                        : `☑️ Quick Select (${cfg.label} — টিক দিলে খালি ঘরে অটোমেটিক বসবে):`);
-
                 presetHtml = `
                     <div class="preset-picker-box">
-                        <span class="preset-picker-label">${helperMsg}</span>
+                        <span class="preset-picker-label">☑️ Quick Select (${cfg.label} — টিক দিলে খালি ঘরে বসবে):</span>
                         <div class="preset-chips-grid" id="presets-${escapeHtml(cfg.key)}">${chips}</div>
                     </div>
                 `;
             }
 
-            const pointHeaderTh = cfg.hasPoints
-                ? `<th class="point-th" style="width:66px;">Point</th>`
+            const speedHeadersHtml = cfg.hasSpeedCols
+                ? `<th class="admin-study-th" style="width:76px;">Sample Spd 🔒</th><th class="admin-study-th" style="width:78px;">Bulletin Spd 🔒</th>`
+                : ``;
+
+            const pointHeaderTh = cfg.hasPointCol
+                ? `<th class="point-th" style="width:62px;">Point</th>`
                 : ``;
 
             block.innerHTML = `
@@ -1210,17 +1241,18 @@
                     <table class="edit-op-table">
                         <thead>
                             <tr>
-                                <th style="width:50px;">Op No</th>
+                                <th style="width:46px;">Op No</th>
                                 <th>Operation Name</th>
                                 ${pointHeaderTh}
-                                <th class="admin-study-th" style="width:76px;">Study Min 🔒</th>
-                                <th style="width:64px;">EFF %</th>
-                                <th style="width:78px;">SMV</th>
-                                <th style="width:80px;">M/C Type</th>
-                                <th style="width:68px;">Op Type</th>
-                                <th style="width:68px;">Cost Ctr</th>
-                                <th style="width:66px;">Actual MP</th>
-                                <th style="width:42px;">Del</th>
+                                <th class="admin-study-th" style="width:72px;">Study Min 🔒</th>
+                                ${speedHeadersHtml}
+                                <th style="width:58px;">EFF %</th>
+                                <th style="width:72px;">SMV</th>
+                                <th style="width:74px;">M/C Type</th>
+                                <th style="width:62px;">Op Type</th>
+                                <th style="width:62px;">Cost Ctr</th>
+                                <th style="width:60px;">Actual MP</th>
+                                <th style="width:40px;">Del</th>
                             </tr>
                         </thead>
                         <tbody id="tbody-${escapeHtml(cfg.key)}"></tbody>
@@ -1234,8 +1266,9 @@
                     op: rowData.op || String(idx + 1),
                     name: rowData.name || "",
                     point: rowData.point ?? "",
-                    perPointRate: rowData.perPointRate ?? "",
                     studyMin: rowData.studyMin ?? "",
+                    sampleSpeed: rowData.sampleSpeed ?? (cfg.hasSpeedCols ? "80" : ""),
+                    bulletinSpeed: rowData.bulletinSpeed ?? (cfg.hasSpeedCols ? "80" : ""),
                     eff: rowData.eff ?? cfg.defaultEff,
                     smv: rowData.smv ?? "",
                     mc: rowData.mc ?? cfg.defaultMc,
@@ -1255,7 +1288,6 @@
         if (!cfg || !cfg.presets || !cfg.presets[presetIdx]) return;
         const presetObj = cfg.presets[presetIdx];
         const presetText = presetObj.name;
-        const presetRate = presetObj.rate !== undefined ? presetObj.rate : "";
         const presetFixedSmv = presetObj.fixedSmv !== undefined ? presetObj.fixedSmv.toFixed(2) : "";
 
         const labelWrapper = chkEl.closest(".preset-chk-item");
@@ -1282,24 +1314,17 @@
                 if (!emptyRow.querySelector(".e-mc").value.trim()) emptyRow.querySelector(".e-mc").value = cfg.defaultMc;
                 if (!emptyRow.querySelector(".e-optype").value.trim()) emptyRow.querySelector(".e-optype").value = cfg.defaultOptype;
                 if (!emptyRow.querySelector(".e-cc").value.trim()) emptyRow.querySelector(".e-cc").value = cfg.defaultCc;
-
-                if (cfg.hasPoints && presetRate !== "") {
-                    emptyRow.dataset.perPointRate = String(presetRate);
-                    const ptInp = emptyRow.querySelector(".e-point");
-                    if (ptInp && !ptInp.value.trim()) ptInp.value = "1";
-                    recalcAssemblyPointSmv(emptyRow);
-                } else if (presetFixedSmv !== "") {
-                    emptyRow.querySelector(".e-smv").value = presetFixedSmv;
-                }
+                if (presetFixedSmv !== "") emptyRow.querySelector(".e-smv").value = presetFixedSmv;
             } else {
                 appendRowToSectionTbody(secKey, {
                     op: String(rows.length + 1),
                     name: presetText,
-                    point: cfg.hasPoints ? "1" : "",
-                    perPointRate: presetRate,
+                    point: "",
                     studyMin: "",
+                    sampleSpeed: cfg.hasSpeedCols ? "80" : "",
+                    bulletinSpeed: cfg.hasSpeedCols ? "80" : "",
                     eff: cfg.defaultEff,
-                    smv: cfg.hasPoints && presetRate !== "" ? presetRate : presetFixedSmv,
+                    smv: presetFixedSmv,
                     mc: cfg.defaultMc,
                     optype: cfg.defaultOptype,
                     cc: cfg.defaultCc,
@@ -1319,12 +1344,11 @@
             });
             if (matchRow) {
                 matchRow.querySelector(".e-name").value = "";
-                matchRow.dataset.perPointRate = "";
-                const ptInp = matchRow.querySelector(".e-point");
-                if (ptInp) ptInp.value = "";
                 matchRow.querySelector(".e-study").value = "";
                 matchRow.querySelector(".e-smv").value = "";
                 matchRow.querySelector(".e-act").value = "";
+                const ptInp = matchRow.querySelector(".e-point");
+                if (ptInp) ptInp.value = "";
             }
         }
     }
@@ -1337,18 +1361,18 @@
         const nextNum = tbody.querySelectorAll("tr").length + 1;
         const tr = document.createElement("tr");
 
-        const detectedRate = data.perPointRate !== "" && data.perPointRate !== undefined
-            ? data.perPointRate
-            : (cfg.hasPoints ? (findAssemblyRateByName(data.name) ?? "") : "");
-        tr.dataset.perPointRate = String(detectedRate);
-
         const smvNum = Number(data.smv);
         const smvFormatted = (data.smv !== "" && data.smv !== undefined && !isNaN(smvNum) && smvNum > 0)
-            ? (Number(smvNum.toFixed(3)) === Number(smvNum.toFixed(2)) ? smvNum.toFixed(2) : smvNum.toFixed(3))
+            ? smvNum.toFixed(2)
             : "";
 
-        const pointCellHtml = cfg.hasPoints
-            ? `<td><input type="number" step="0.5" class="e-point" value="${escapeHtml(data.point ?? "")}" placeholder="Pt"></td>`
+        const pointCellHtml = cfg.hasPointCol
+            ? `<td><input type="number" step="1" class="e-point" value="${escapeHtml(data.point ?? "")}" placeholder="Pt"></td>`
+            : ``;
+
+        const speedCellsHtml = cfg.hasSpeedCols
+            ? `<td><input type="number" step="0.1" class="e-sspeed" value="${escapeHtml(data.sampleSpeed ?? "80")}" placeholder="Spd"></td>
+               <td><input type="number" step="0.1" class="e-bspeed" value="${escapeHtml(data.bulletinSpeed ?? "80")}" placeholder="Spd"></td>`
             : ``;
 
         tr.innerHTML = `
@@ -1356,8 +1380,9 @@
             <td><input type="text" class="e-name" value="${escapeHtml(data.name ?? "")}" placeholder="${cfg.label} operation..."></td>
             ${pointCellHtml}
             <td><input type="number" step="0.01" class="e-study" value="${escapeHtml(data.studyMin ?? "")}" placeholder="Min"></td>
+            ${speedCellsHtml}
             <td><input type="number" step="1" class="e-eff" value="${data.eff ?? cfg.defaultEff}"></td>
-            <td><input type="number" step="0.001" class="e-smv" value="${escapeHtml(smvFormatted)}" placeholder="0.00"></td>
+            <td><input type="number" step="0.01" class="e-smv" value="${escapeHtml(smvFormatted)}" placeholder="0.00"></td>
             <td><input type="text" class="e-mc" value="${escapeHtml(data.mc ?? cfg.defaultMc)}"></td>
             <td><input type="text" class="e-optype" value="${escapeHtml(data.optype ?? cfg.defaultOptype)}"></td>
             <td><input type="text" class="e-cc" value="${escapeHtml(data.cc ?? cfg.defaultCc)}"></td>
@@ -1365,16 +1390,16 @@
             <td><button type="button" class="btn-mini btn-rm-op" onclick="removeSectionRow(this, '${escapeHtml(secKey)}')">✖</button></td>
         `;
 
-        if (cfg.hasPoints) {
-            const ptInp = tr.querySelector(".e-point");
-            const nameInp = tr.querySelector(".e-name");
-            ptInp.addEventListener("input", () => recalcAssemblyPointSmv(tr));
-            nameInp.addEventListener("input", () => {
-                const r = findAssemblyRateByName(nameInp.value);
-                tr.dataset.perPointRate = r !== null ? String(r) : "";
-                recalcAssemblyPointSmv(tr);
-            });
-        } else if (cfg.key === "Packing") {
+        if (cfg.hasSpeedCols) {
+            const sInp = tr.querySelector(".e-study");
+            const ssInp = tr.querySelector(".e-sspeed");
+            const bsInp = tr.querySelector(".e-bspeed");
+            sInp.addEventListener("input", () => recalcKnittingSpeedSmv(tr));
+            ssInp.addEventListener("input", () => recalcKnittingSpeedSmv(tr));
+            bsInp.addEventListener("input", () => recalcKnittingSpeedSmv(tr));
+        }
+
+        if (cfg.key === "Packing") {
             const nameInp = tr.querySelector(".e-name");
             const smvInp = tr.querySelector(".e-smv");
             nameInp.addEventListener("input", () => {
@@ -1455,7 +1480,7 @@
 
         document.getElementById("paper-wrap").style.display = "none";
         document.getElementById("editor-wrap").style.display = "block";
-        document.getElementById("editor-heading").innerText = `✏️ Editing Style: ${styleVal} (Admin View — Study Min Visible)`;
+        document.getElementById("editor-heading").innerText = `✏️ Editing Style: ${styleVal} (Admin View)`;
 
         document.getElementById("in-customer").value = m.customer || "";
         document.getElementById("in-style").value = m.style || styleVal;
@@ -1530,21 +1555,36 @@
                 const ptInp = tr.querySelector(".e-point");
                 const pointRaw = ptInp ? ptInp.value.trim() : "";
                 const studyRaw = tr.querySelector(".e-study").value.trim();
+                const ssInp = tr.querySelector(".e-sspeed");
+                const bsInp = tr.querySelector(".e-bspeed");
+                const sampleSpeedRaw = ssInp ? ssInp.value.trim() : "";
+                const bulletinSpeedRaw = bsInp ? bsInp.value.trim() : "";
                 const effNum = Number(tr.querySelector(".e-eff").value);
                 const smvRaw = tr.querySelector(".e-smv").value.trim();
                 const actRaw = tr.querySelector(".e-act").value.trim();
 
                 if (!name && !pointRaw && !studyRaw && !smvRaw && !actRaw) return;
 
+                let finalSmv = Number(smvRaw) || 0;
+                if (cfg.hasSpeedCols && studyRaw !== "" && sampleSpeedRaw !== "" && bulletinSpeedRaw !== "") {
+                    const sMin = parseFloat(studyRaw);
+                    const sSpd = parseFloat(sampleSpeedRaw);
+                    const bSpd = parseFloat(bulletinSpeedRaw);
+                    if (!isNaN(sMin) && sMin > 0 && !isNaN(sSpd) && sSpd > 0 && !isNaN(bSpd) && bSpd > 0) {
+                        finalSmv = Number((sMin * (sSpd / bSpd)).toFixed(2));
+                    }
+                }
+
                 items.push({
                     sec: cfg.key,
                     op: tr.querySelector(".e-op").value.trim(),
                     name: name,
                     point: pointRaw,
-                    perPointRate: tr.dataset.perPointRate || "",
                     studyMin: studyRaw,
+                    sampleSpeed: sampleSpeedRaw,
+                    bulletinSpeed: bulletinSpeedRaw,
                     eff: isNaN(effNum) ? cfg.defaultEff : effNum,
-                    smv: Number(smvRaw) || 0,
+                    smv: finalSmv,
                     mc: tr.querySelector(".e-mc").value.trim(),
                     optype: tr.querySelector(".e-optype").value.trim(),
                     cc: tr.querySelector(".e-cc").value.trim(),
@@ -1560,7 +1600,7 @@
         document.getElementById("editor-wrap").style.display = "none";
         refreshStyleDropdown(styleNo);
         onStyleSelectChange();
-        document.getElementById("msg-bar").innerText = `✅ Style "${styleNo}" সেভ হয়েছে (Study Min সেভ আছে, Sheet-এ লুকানো)`;
+        document.getElementById("msg-bar").innerText = `✅ Style "${styleNo}" সেভ হয়েছে (Admin স্পিড/Study Min লুকানো আছে)`;
     }
 
     function deleteCurrentStyle() {
@@ -1601,7 +1641,22 @@
         editorWrap.style.display = "none";
         paperWrap.style.display = "block";
         renderDefaultCOBSheet(record);
-        document.getElementById("msg-bar").innerText = `Showing Style: ${styleVal} (Study Min Hidden in Sheet — Visible in Edit Data)`;
+        document.getElementById("msg-bar").innerText = `Showing Style: ${styleVal} (Single A4 COB Format)`;
+    }
+
+    function formatDisplayOperationName(secKey, rawName, pointVal) {
+        const cleanName = String(rawName || "").trim();
+        const pt = String(pointVal || "").trim();
+        if (!pt || Number(pt) <= 0) return cleanName;
+
+        const low = cleanName.toLowerCase();
+        if (secKey === "Assembly" && low.includes("bartack")) {
+            return `Bartack point X ${pt}`;
+        }
+        if (secKey === "Special Operation") {
+            return `${cleanName} X ${pt}`;
+        }
+        return `${cleanName} (${pt} Point)`;
     }
 
     function renderDefaultCOBSheet(record) {
@@ -1655,6 +1710,11 @@
         let grandCalcMp = 0;
         let grandActMp = 0;
 
+        let trimmingSmvTotal = 0;
+        let trimmingCalcTotal = 0;
+        let assemblySmvTotal = 0;
+        let assemblyCalcTotal = 0;
+
         items.forEach(it => {
             const smv = Number(it.smv) || 0;
             const effDec = (Number(it.eff) || 70) / 100;
@@ -1670,6 +1730,14 @@
             if (it.sec === "Linking") {
                 linkingSmv += smv;
                 linkingActOp += Number(it.act) || 0;
+            }
+            if (it.sec === "Trimming") {
+                trimmingSmvTotal += smv;
+                trimmingCalcTotal += calcMp;
+            }
+            if (it.sec === "Assembly") {
+                assemblySmvTotal += smv;
+                assemblyCalcTotal += calcMp;
             }
         });
 
@@ -1703,22 +1771,30 @@
                 secCalc += calc;
             });
 
+            // Assembly banner total combines Trimming + Assembly; Trimming banner shows its own SMV
+            const bannerSmv = cfg.key === "Assembly"
+                ? (trimmingSmvTotal + assemblySmvTotal)
+                : secSmv;
+            const bannerCalc = cfg.key === "Assembly"
+                ? (trimmingCalcTotal + assemblyCalcTotal)
+                : secCalc;
+
             const extraP2PRow = cfg.key === "Knitting" ? 1 : 0;
             const totalRowSpan = secItems.length + 1 + extraP2PRow;
             const secEff = cfg.key === "Knitting" ? "95%" : overallEff + "%";
-            const secTarget = secSmv > 0 ? ((wminDay * (overallEff / 100)) / secSmv).toFixed(2) : "";
+            const secTarget = bannerSmv > 0 ? ((wminDay * (overallEff / 100)) / bannerSmv).toFixed(2) : "";
 
             fragments.push(`
                 <tr class="${cfg.rowClass}">
                     <td class="sec-vert" rowspan="${totalRowSpan}">${cfg.label}</td>
                     <td colspan="3" class="txt-l op-name-cell">${cfg.sheetTitle}</td>
-                    <td class="txt-r">${secSmv.toFixed(2)}</td>
+                    <td class="txt-r">${bannerSmv.toFixed(2)}</td>
                     <td class="txt-c">${cfg.key === "Knitting" || cfg.key === "Linking" ? "Gauge" : ""}</td>
                     <td class="txt-c">${secEff}</td>
                     <td class="txt-r">${secTarget}</td>
                     <td class="txt-c"></td>
                     <td class="txt-c"></td>
-                    <td class="txt-r">${secCalc.toFixed(2)}</td>
+                    <td class="txt-r">${bannerCalc.toFixed(2)}</td>
                     <td class="txt-r"></td>
                 </tr>
             `);
@@ -1731,10 +1807,7 @@
                 const target = smv > 0 ? (mins * effDec) / smv : 0;
                 const calc = target > 0 ? (mins * effDec) / target : 0;
 
-                const ptSuffix = (cfg.key === "Assembly" && it.point && Number(it.point) > 0)
-                    ? ` (${it.point} Point)`
-                    : "";
-                const displayOpName = `${it.name}${ptSuffix}`;
+                const displayOpName = formatDisplayOperationName(cfg.key, it.name, it.point);
 
                 fragments.push(`
                     <tr>
