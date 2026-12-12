@@ -518,7 +518,7 @@
 <div class="top-toolbar">
     <div>
         <div class="toolbar-title">Final Bulletin — Operation Bulletin</div>
-        <div class="toolbar-sub">Trimming Point SMV Formula • Assembly Above Trimming • Single-Page A4</div>
+        <div class="toolbar-sub">Dynamic Sample Stage Input Only • Trimming Point SMV • Single-Page A4</div>
     </div>
     <div class="toolbar-actions">
         <select id="styleSelect" onchange="onStyleSelectChange()">
@@ -583,11 +583,23 @@
     </div>
 
     <div class="sub-box">
-        <div class="sub-box-title">2. Sample Stage SMV History (Proto-1 / 2nd / Final)</div>
-        <div class="form-grid-3">
-            <div class="f-item"><label>Stage Date</label><input type="text" id="in-st-date" placeholder="e.g. 19-Jun-25"></div>
-            <div class="f-item"><label>Stage Name</label><input type="text" id="in-st-stage" placeholder="e.g. Final"></div>
-            <div class="f-item"><label>Stage Remarks</label><input type="text" id="in-st-rem" placeholder="e.g. Based on final loading work-study"></div>
+        <div class="sub-box-title">
+            <span>2. Sample Stage SMV (যে ঘর/রোতে ইনপুট দেবেন শুধু সেটাই Stage টেবিলে শো করবে)</span>
+            <button type="button" class="btn-mini btn-add-op" onclick="addSampleStageRow()">+ Add Stage Row</button>
+        </div>
+        <div style="overflow-x:auto;">
+            <table class="edit-op-table">
+                <thead>
+                    <tr>
+                        <th>Stage</th>
+                        <th>Date</th>
+                        <th>SMV</th>
+                        <th>Remarks</th>
+                        <th style="width:42px;">Del</th>
+                    </tr>
+                </thead>
+                <tbody id="edit-stage-tbody"></tbody>
+            </table>
         </div>
     </div>
 
@@ -732,7 +744,7 @@
 </div>
 
 <script>
-    const ONLINE_STORE_KEY = "JL_ONLINE_COB_DB_V15";
+    const ONLINE_STORE_KEY = "JL_ONLINE_COB_DB_V16";
 
     const KNITTING_PRESETS = [
         { name: "Knitt Back" },
@@ -779,9 +791,8 @@
         { name: "Neck & Piping Pulling" }
     ];
 
-    // 34 Point-based operations & SMV Per Point rates moved into Trimming
     const TRIMMING_PRESETS = [
-        { name: "Bartak Point Yarn Cutting", rate: 0.051 },
+        { name: "Bartack Point Yarn Cutting", rate: 0.051 },
         { name: "Extra Yarn Cut", rate: 0.050 },
         { name: "Yarn Hide", rate: 0.130 },
         { name: "Shoulder Tuck", rate: 0.220 },
@@ -1015,85 +1026,6 @@
 
     let currentEditorPhotoData = "";
 
-    function findTrimmingRateByName(opName) {
-        const clean = String(opName || "").trim().toLowerCase();
-        if (!clean) return null;
-        const found = TRIMMING_PRESETS.find(p => p.name.toLowerCase() === clean);
-        return found && found.rate !== undefined ? found.rate : null;
-    }
-
-    function findPackingSmvByName(opName) {
-        const clean = String(opName || "").trim().toLowerCase();
-        if (!clean) return null;
-        const found = PACKING_PRESETS.find(p => p.name.toLowerCase() === clean);
-        return found && found.fixedSmv !== undefined ? found.fixedSmv : null;
-    }
-
-    function recalcKnittingSpeedSmv(tr) {
-        if (!tr) return;
-        const sMin = parseFloat(tr.querySelector(".e-study").value);
-        const sSpeed = parseFloat(tr.querySelector(".e-sspeed").value);
-        const bSpeed = parseFloat(tr.querySelector(".e-bspeed").value);
-        const smvInput = tr.querySelector(".e-smv");
-
-        if (!isNaN(sMin) && sMin > 0 && !isNaN(sSpeed) && sSpeed > 0 && !isNaN(bSpeed) && bSpeed > 0) {
-            const calc = sMin * (sSpeed / bSpeed);
-            smvInput.value = calc.toFixed(2);
-        }
-    }
-
-    // Calculate SMV = Point * SMV_Per_Point for Trimming rows
-    function recalcTrimmingPointSmv(tr) {
-        if (!tr) return;
-        const pointVal = parseFloat(tr.querySelector(".e-point").value);
-        const opName = tr.querySelector(".e-name").value.trim();
-        let rate = parseFloat(tr.dataset.perPointRate);
-
-        if (isNaN(rate) || rate <= 0) {
-            const lookedUp = findTrimmingRateByName(opName);
-            if (lookedUp !== null) {
-                rate = lookedUp;
-                tr.dataset.perPointRate = String(rate);
-            }
-        }
-
-        const smvInput = tr.querySelector(".e-smv");
-        if (!isNaN(pointVal) && pointVal > 0 && !isNaN(rate) && rate > 0) {
-            const calc = pointVal * rate;
-            smvInput.value = Number(calc.toFixed(3)) === Number(calc.toFixed(2))
-                ? calc.toFixed(2)
-                : calc.toFixed(3);
-        }
-    }
-
-    function buildDefaultSectionItems() {
-        const list = [];
-        SECTION_CONFIGS.forEach(cfg => {
-            for (let i = 1; i <= cfg.defaultCount; i++) {
-                const presetObj = (cfg.prefillFirstN > 0 && i <= cfg.presets.length)
-                    ? cfg.presets[i - 1]
-                    : null;
-                list.push({
-                    sec: cfg.key,
-                    op: String(i),
-                    name: presetObj ? presetObj.name : "",
-                    point: "",
-                    perPointRate: presetObj && presetObj.rate ? presetObj.rate : "",
-                    studyMin: "",
-                    sampleSpeed: cfg.hasSpeedCols ? "80" : "",
-                    bulletinSpeed: cfg.hasSpeedCols ? "80" : "",
-                    eff: cfg.defaultEff,
-                    smv: presetObj && presetObj.fixedSmv !== undefined ? presetObj.fixedSmv : "",
-                    mc: cfg.defaultMc,
-                    optype: cfg.defaultOptype,
-                    cc: cfg.defaultCc,
-                    act: ""
-                });
-            }
-        });
-        return list;
-    }
-
     const DEMO_STYLE_DEFAULT = {
         meta: {
             customer: "Buyer",
@@ -1114,13 +1046,15 @@
             eff: 70,
             desc: "12GG Allover full cardigan knit set-in long sleeve",
             comments: "",
-            stageDate: "19-Jun-25",
-            stageName: "Final",
-            stageRemarks: "Based on final loading work-study",
             prepBy: "",
             apprBy: "Head of PD",
             photoData: ""
         },
+        stageRows: [
+            { stage: "", date: "", smv: "", remarks: "" },
+            { stage: "", date: "", smv: "", remarks: "" },
+            { stage: "", date: "", smv: "", remarks: "" }
+        ],
         items: [
             { sec: "Knitting", op: "1", name: "Knitt Back", point: "", perPointRate: "", studyMin: "5.30", sampleSpeed: "80", bulletinSpeed: "80", eff: 95, smv: 5.30, mc: "12 GG", optype: "AK", cc: "K", act: 6 },
             { sec: "Knitting", op: "2", name: "Knitt Front", point: "", perPointRate: "", studyMin: "7.10", sampleSpeed: "80", bulletinSpeed: "80", eff: 95, smv: 7.10, mc: "12 GG", optype: "AK", cc: "K", act: 9 },
@@ -1165,6 +1099,107 @@
             { sec: "Packing", op: "5", name: "", point: "", perPointRate: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: "", mc: "Hand", optype: "H", cc: "P2P", act: "" }
         ]
     };
+
+    function findTrimmingRateByName(opName) {
+        const clean = String(opName || "").trim().toLowerCase();
+        if (!clean) return null;
+        const found = TRIMMING_PRESETS.find(p => p.name.toLowerCase() === clean);
+        return found && found.rate !== undefined ? found.rate : null;
+    }
+
+    function findPackingSmvByName(opName) {
+        const clean = String(opName || "").trim().toLowerCase();
+        if (!clean) return null;
+        const found = PACKING_PRESETS.find(p => p.name.toLowerCase() === clean);
+        return found && found.fixedSmv !== undefined ? found.fixedSmv : null;
+    }
+
+    function recalcKnittingSpeedSmv(tr) {
+        if (!tr) return;
+        const sMin = parseFloat(tr.querySelector(".e-study").value);
+        const sSpeed = parseFloat(tr.querySelector(".e-sspeed").value);
+        const bSpeed = parseFloat(tr.querySelector(".e-bspeed").value);
+        const smvInput = tr.querySelector(".e-smv");
+
+        if (!isNaN(sMin) && sMin > 0 && !isNaN(sSpeed) && sSpeed > 0 && !isNaN(bSpeed) && bSpeed > 0) {
+            const calc = sMin * (sSpeed / bSpeed);
+            smvInput.value = calc.toFixed(2);
+        }
+    }
+
+    function recalcTrimmingPointSmv(tr) {
+        if (!tr) return;
+        const pointVal = parseFloat(tr.querySelector(".e-point").value);
+        const opName = tr.querySelector(".e-name").value.trim();
+        let rate = parseFloat(tr.dataset.perPointRate);
+
+        if (isNaN(rate) || rate <= 0) {
+            const lookedUp = findTrimmingRateByName(opName);
+            if (lookedUp !== null) {
+                rate = lookedUp;
+                tr.dataset.perPointRate = String(rate);
+            }
+        }
+
+        const smvInput = tr.querySelector(".e-smv");
+        if (!isNaN(pointVal) && pointVal > 0 && !isNaN(rate) && rate > 0) {
+            const calc = pointVal * rate;
+            smvInput.value = Number(calc.toFixed(3)) === Number(calc.toFixed(2))
+                ? calc.toFixed(2)
+                : calc.toFixed(3);
+        }
+    }
+
+    function renderStageEditorRows(stageRows) {
+        const tbody = document.getElementById("edit-stage-tbody");
+        tbody.innerHTML = "";
+        const rows = (Array.isArray(stageRows) && stageRows.length > 0)
+            ? stageRows
+            : [{ stage: "", date: "", smv: "", remarks: "" }];
+
+        rows.forEach(r => addSampleStageRow(r));
+    }
+
+    function addSampleStageRow(data = {}) {
+        const tbody = document.getElementById("edit-stage-tbody");
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+            <td><input type="text" class="st-stage" value="${escapeHtml(data.stage ?? "")}" placeholder="Stage"></td>
+            <td><input type="text" class="st-date" value="${escapeHtml(data.date ?? "")}" placeholder="Date"></td>
+            <td><input type="text" class="st-smv" value="${escapeHtml(data.smv ?? "")}" placeholder="SMV"></td>
+            <td><input type="text" class="st-rem" value="${escapeHtml(data.remarks ?? "")}" placeholder="Remarks"></td>
+            <td><button type="button" class="btn-mini btn-rm-op" onclick="this.closest('tr').remove()">✖</button></td>
+        `;
+        tbody.appendChild(tr);
+    }
+
+    function buildDefaultSectionItems() {
+        const list = [];
+        SECTION_CONFIGS.forEach(cfg => {
+            for (let i = 1; i <= cfg.defaultCount; i++) {
+                const presetObj = (cfg.prefillFirstN > 0 && i <= cfg.presets.length)
+                    ? cfg.presets[i - 1]
+                    : null;
+                list.push({
+                    sec: cfg.key,
+                    op: String(i),
+                    name: presetObj ? presetObj.name : "",
+                    point: "",
+                    perPointRate: presetObj && presetObj.rate ? presetObj.rate : "",
+                    studyMin: "",
+                    sampleSpeed: cfg.hasSpeedCols ? "80" : "",
+                    bulletinSpeed: cfg.hasSpeedCols ? "80" : "",
+                    eff: cfg.defaultEff,
+                    smv: presetObj && presetObj.fixedSmv !== undefined ? presetObj.fixedSmv : "",
+                    mc: cfg.defaultMc,
+                    optype: cfg.defaultOptype,
+                    cc: cfg.defaultCc,
+                    act: ""
+                });
+            }
+        });
+        return list;
+    }
 
     function initDatabase() {
         const raw = localStorage.getItem(ONLINE_STORE_KEY);
@@ -1604,12 +1639,10 @@
         document.getElementById("in-appr").value = "Head of PD";
         document.getElementById("in-desc").value = "";
         document.getElementById("in-comments").value = "";
-        document.getElementById("in-st-date").value = "";
-        document.getElementById("in-st-stage").value = "Final";
-        document.getElementById("in-st-rem").value = "";
         document.getElementById("in-photo-file").value = "";
         setEditorPhotoPreview("");
 
+        renderStageEditorRows([{ stage: "", date: "", smv: "", remarks: "" }]);
         renderSectionEditorBlocks(buildDefaultSectionItems());
     }
 
@@ -1647,12 +1680,10 @@
         document.getElementById("in-appr").value = m.apprBy || "Head of PD";
         document.getElementById("in-desc").value = m.desc || "";
         document.getElementById("in-comments").value = m.comments || "";
-        document.getElementById("in-st-date").value = m.stageDate || "";
-        document.getElementById("in-st-stage").value = m.stageName || "";
-        document.getElementById("in-st-rem").value = m.stageRemarks || "";
         document.getElementById("in-photo-file").value = "";
         setEditorPhotoPreview(m.photoData || "");
 
+        renderStageEditorRows(record.stageRows || []);
         renderSectionEditorBlocks(record.items || buildDefaultSectionItems());
     }
 
@@ -1689,11 +1720,19 @@
             apprBy: document.getElementById("in-appr").value.trim() || "Head of PD",
             desc: document.getElementById("in-desc").value.trim(),
             comments: document.getElementById("in-comments").value.trim(),
-            stageDate: document.getElementById("in-st-date").value.trim(),
-            stageName: document.getElementById("in-st-stage").value.trim(),
-            stageRemarks: document.getElementById("in-st-rem").value.trim(),
             photoData: currentEditorPhotoData || ""
         };
+
+        const stageRows = [];
+        document.querySelectorAll("#edit-stage-tbody tr").forEach(tr => {
+            const st = tr.querySelector(".st-stage").value.trim();
+            const dt = tr.querySelector(".st-date").value.trim();
+            const sm = tr.querySelector(".st-smv").value.trim();
+            const rm = tr.querySelector(".st-rem").value.trim();
+            if (st || dt || sm || rm) {
+                stageRows.push({ stage: st, date: dt, smv: sm, remarks: rm });
+            }
+        });
 
         const items = [];
         SECTION_CONFIGS.forEach(cfg => {
@@ -1749,13 +1788,13 @@
         });
 
         const db = getDB();
-        db[styleNo] = { meta, items };
+        db[styleNo] = { meta, stageRows, items };
         saveDB(db);
 
         document.getElementById("editor-wrap").style.display = "none";
         refreshStyleDropdown(styleNo);
         onStyleSelectChange();
-        document.getElementById("msg-bar").innerText = `✅ Style "${styleNo}" সেভ হয়েছে (Trimming Point SMV রেডি)`;
+        document.getElementById("msg-bar").innerText = `✅ Style "${styleNo}" সেভ হয়েছে (Stage ইনপুট অনুযায়ী দেখাচ্ছে)`;
     }
 
     function deleteCurrentStyle() {
@@ -1817,6 +1856,7 @@
     function renderDefaultCOBSheet(record) {
         const m = record.meta || {};
         const items = record.items || [];
+        const stageRows = Array.isArray(record.stageRows) ? record.stageRows : [];
 
         document.getElementById("m-customer").innerText = m.customer || "";
         document.getElementById("m-style").innerText = m.style || "";
@@ -1848,6 +1888,25 @@
             photoImg.src = "";
             photoImg.style.display = "none";
             photoSvg.style.display = "block";
+        }
+
+        // Render ONLY what was entered in Sample Stage
+        const stageTbody = document.getElementById("stage-tbody");
+        if (stageRows.length === 0) {
+            stageTbody.innerHTML = `
+                <tr><td>&nbsp;</td><td></td><td></td><td></td></tr>
+                <tr><td>&nbsp;</td><td></td><td></td><td></td></tr>
+                <tr><td>&nbsp;</td><td></td><td></td><td></td></tr>
+            `;
+        } else {
+            stageTbody.innerHTML = stageRows.map(sr => `
+                <tr>
+                    <td>${escapeHtml(sr.stage || "") || "&nbsp;"}</td>
+                    <td>${escapeHtml(sr.date || "")}</td>
+                    <td>${escapeHtml(sr.smv || "")}</td>
+                    <td>${escapeHtml(sr.remarks || "")}</td>
+                </tr>
+            `).join("");
         }
 
         const wminDay = Number(m.wminDay) || 600;
@@ -1889,13 +1948,6 @@
                 assemblyCalcTotal += calcMp;
             }
         });
-
-        const finalStageSmv = grandSmv > 0 ? grandSmv.toFixed(2) : "60.50";
-        document.getElementById("stage-tbody").innerHTML = `
-            <tr><td>Proto-1</td><td>8-Jan</td><td>77.92</td><td></td></tr>
-            <tr><td>2nd</td><td>6-Mar</td><td>76.27</td><td></td></tr>
-            <tr><td>Final</td><td>${escapeHtml(m.stageDate || m.date || "19-Jun-25")}</td><td>${finalStageSmv}</td><td>${escapeHtml(m.stageRemarks || "Final")}</td></tr>
-        `;
 
         const costedPvt = grandCalcMp > 0 ? Math.round(grandCalcMp) : 0;
         const obPvt = grandActMp > 0 ? Math.round(grandActMp) : 0;
