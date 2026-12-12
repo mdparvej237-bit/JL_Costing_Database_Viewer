@@ -483,7 +483,7 @@
 <div class="top-toolbar">
     <div>
         <div class="toolbar-title">JL Fashions Limited — Online Costing Operation Bulletin</div>
-        <div class="toolbar-sub">Assembly Point-Based SMV • Knitting, Linking &amp; Packing Presets • Single-Page A4</div>
+        <div class="toolbar-sub">Packing Auto-SMV Presets • Assembly Point-Based SMV • Single-Page A4</div>
     </div>
     <div class="toolbar-actions">
         <select id="styleSelect" onchange="onStyleSelectChange()">
@@ -556,7 +556,7 @@
 
     <div class="sub-box">
         <div class="sub-box-title">
-            <span>3. Section-Wise Operations (Assembly-তে Point বসালে Point × SMV Per Point হিসাবে অটো SMV বসবে)</span>
+            <span>3. Section-Wise Operations (Packing প্রসেস টিক দিলে নির্ধারিত SMV অটো বসবে; Assembly-তে Point দিলে SMV হবে)</span>
         </div>
         <div id="sections-editor-container"></div>
     </div>
@@ -691,7 +691,7 @@
 </div>
 
 <script>
-    const ONLINE_STORE_KEY = "JL_ONLINE_COB_DB_V9";
+    const ONLINE_STORE_KEY = "JL_ONLINE_COB_DB_V10";
 
     const KNITTING_PRESETS = [
         { name: "Knitt Back" },
@@ -728,7 +728,6 @@
         { name: "Neck Close" }
     ];
 
-    // 34 Assembly Operations with exact SMV Per Point from your chart
     const ASSEMBLY_PRESETS = [
         { name: "Bartak Point Yarn Cutting", rate: 0.051 },
         { name: "Extra Yarn Cut", rate: 0.050 },
@@ -766,36 +765,43 @@
         { name: "Pocket Linking over Stitch Remove & Hide", rate: 0.280 }
     ];
 
+    // Packing SMV Standardization (SN 1 to 36 from your chart, deduplicated cleanly with exact SMV)
     const PACKING_PRESETS = [
-        { name: "Sticker Attach On Hang Tag" },
-        { name: "Price Tag Making" },
-        { name: "Attach hang Tag( PO/Bar-Code Check )" },
-        { name: "P O check" },
-        { name: "Sizing" },
-        { name: "Attach Size Sticker on Garments" },
-        { name: "Dust Remove By Gum Tape" },
-        { name: "Folding With Paper" },
-        { name: "Folding With Paper (Style:903)" },
-        { name: "Folding With Paper (Style:21655)" },
-        { name: "Attach Clip 2 Pcs" },
-        { name: "Needle Detector M/C Pass" },
-        { name: "Attach Security Alarm By Hand" },
-        { name: "Garments Insert in Poly & Close" },
-        { name: "Garments Insert in Poly & Close With Sticker" },
-        { name: "Attach Sticker On Poly" },
-        { name: "Attach TRL Sticker On Poly" },
-        { name: "Barcode Check" },
-        { name: "Sizing For Assort" },
-        { name: "Carton Make , Write, Fill & Close" },
-        { name: "Garments Send To Wear House & Hangaring" },
-        { name: "Shipping Sticker Attach & Write In The Carton" },
-        { name: "Sticker Attach On Plastic Hanger" },
-        { name: "Attach Plastic Hanger On Body" },
-        { name: "Attach Plastic Hanger & Hang On Rail" },
-        { name: "Remove Hanger" },
-        { name: "Hangering With Size Ring" },
-        { name: "Half Folding" },
-        { name: "Poly Heat Sealing" }
+        { name: "Sticker Attach On Hang Tag", fixedSmv: 0.07 },
+        { name: "Price Tag Making", fixedSmv: 0.14 },
+        { name: "Attach hang Tag( PO/Bar-Code Check )", fixedSmv: 0.32, chipLabel: "Attach hang Tag( PO/Bar-Code Check ) [0.32]" },
+        { name: "Attach hang Tag( PO/Bar-Code Check )", fixedSmv: 0.20, chipLabel: "Attach hang Tag( PO/Bar-Code Check ) [0.20]" },
+        { name: "P O check", fixedSmv: 0.08 },
+        { name: "Sizing", fixedSmv: 0.06 },
+        { name: "Attach Size Sticker on Garments", fixedSmv: 0.19 },
+        { name: "Dust Remove By Gum Tape", fixedSmv: 0.15, chipLabel: "Dust Remove By Gum Tape [0.15]" },
+        { name: "Dust Remove By Gum Tape", fixedSmv: 0.48, chipLabel: "Dust Remove By Gum Tape [0.48]" },
+        { name: "Dust Remove By Gum Tape", fixedSmv: 0.60, chipLabel: "Dust Remove By Gum Tape [0.60]" },
+        { name: "Dust Remove By Gum Tape", fixedSmv: 0.70, chipLabel: "Dust Remove By Gum Tape [0.70]" },
+        { name: "Folding With Paper", fixedSmv: 0.40, chipLabel: "Folding With Paper [0.40]" },
+        { name: "Folding With Paper", fixedSmv: 0.60, chipLabel: "Folding With Paper [0.60]" },
+        { name: "Folding With Paper (Style:903)", fixedSmv: 1.30 },
+        { name: "Folding With Paper (Style:21655)", fixedSmv: 1.30 },
+        { name: "Attach Clip 2 Pcs", fixedSmv: 0.20 },
+        { name: "Needle Detector M/C Pass", fixedSmv: 0.10 },
+        { name: "Attach Security Alarm By Hand", fixedSmv: 0.48 },
+        { name: "Garments Insert in Poly & Close", fixedSmv: 0.24, chipLabel: "Garments Insert in Poly & Close [0.24]" },
+        { name: "Garments Insert in Poly & Close", fixedSmv: 0.25, chipLabel: "Garments Insert in Poly & Close [0.25]" },
+        { name: "Garments Insert in Poly & Close With Sticker", fixedSmv: 0.25 },
+        { name: "Attach Sticker On Poly", fixedSmv: 0.10 },
+        { name: "Attach TRL Sticker On Poly", fixedSmv: 0.26 },
+        { name: "Barcode Check", fixedSmv: 0.07 },
+        { name: "Sizing For Assort", fixedSmv: 0.10 },
+        { name: "Carton Make , Write, Fill & Close", fixedSmv: 0.10 },
+        { name: "Garments Send To Wear House & Hangaring", fixedSmv: 0.16 },
+        { name: "Shipping Sticker Attach & Write In The Carton", fixedSmv: 0.25 },
+        { name: "Sticker Attach On Plastic Hanger", fixedSmv: 0.03 },
+        { name: "Attach Plastic Hanger On Body", fixedSmv: 0.10 },
+        { name: "Attach Plastic Hanger & Hang On Rail", fixedSmv: 0.13 },
+        { name: "Remove Hanger", fixedSmv: 0.05 },
+        { name: "Hangering With Size Ring", fixedSmv: 0.19 },
+        { name: "Half Folding", fixedSmv: 0.10 },
+        { name: "Poly Heat Sealing", fixedSmv: 0.15 }
     ];
 
     const SECTION_CONFIGS = [
@@ -900,6 +906,13 @@
         return found ? found.rate : null;
     }
 
+    function findPackingSmvByName(opName) {
+        const clean = String(opName || "").trim().toLowerCase();
+        if (!clean) return null;
+        const found = PACKING_PRESETS.find(p => p.name.toLowerCase() === clean);
+        return found && found.fixedSmv !== undefined ? found.fixedSmv : null;
+    }
+
     function buildDefaultSectionItems() {
         const list = [];
         SECTION_CONFIGS.forEach(cfg => {
@@ -915,7 +928,7 @@
                     perPointRate: presetObj && presetObj.rate ? presetObj.rate : "",
                     studyMin: "",
                     eff: cfg.defaultEff,
-                    smv: "",
+                    smv: presetObj && presetObj.fixedSmv !== undefined ? presetObj.fixedSmv : "",
                     mc: cfg.defaultMc,
                     optype: cfg.defaultOptype,
                     cc: cfg.defaultCc,
@@ -982,10 +995,10 @@
             { sec: "Finishing", op: "4", name: "Light Check", point: "", perPointRate: "", studyMin: "0.52", eff: 70, smv: 0.60, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
             { sec: "Finishing", op: "5", name: "FQC/PQC", point: "", perPointRate: "", studyMin: "1.60", eff: 70, smv: 1.80, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
 
-            { sec: "Packing", op: "1", name: "Dust Remove By Gum Tape", point: "", perPointRate: "", studyMin: "0.26", eff: 70, smv: 0.30, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
-            { sec: "Packing", op: "2", name: "Half Folding", point: "", perPointRate: "", studyMin: "0.35", eff: 70, smv: 0.40, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
-            { sec: "Packing", op: "3", name: "Garments Insert in Poly & Close", point: "", perPointRate: "", studyMin: "0.18", eff: 70, smv: 0.20, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
-            { sec: "Packing", op: "4", name: "Carton Make , Write, Fill & Close", point: "", perPointRate: "", studyMin: "0.27", eff: 70, smv: 0.30, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
+            { sec: "Packing", op: "1", name: "Dust Remove By Gum Tape", point: "", perPointRate: "", studyMin: "", eff: 70, smv: 0.15, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
+            { sec: "Packing", op: "2", name: "Half Folding", point: "", perPointRate: "", studyMin: "", eff: 70, smv: 0.10, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
+            { sec: "Packing", op: "3", name: "Garments Insert in Poly & Close", point: "", perPointRate: "", studyMin: "", eff: 70, smv: 0.24, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
+            { sec: "Packing", op: "4", name: "Carton Make , Write, Fill & Close", point: "", perPointRate: "", studyMin: "", eff: 70, smv: 0.10, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
             { sec: "Packing", op: "5", name: "", point: "", perPointRate: "", studyMin: "", eff: 70, smv: "", mc: "Hand", optype: "H", cc: "P2P", act: "" }
         ]
     };
@@ -1108,7 +1121,6 @@
         });
     }
 
-    // Calculate SMV = Point * SMV_Per_Point for Assembly rows
     function recalcAssemblyPointSmv(tr) {
         if (!tr) return;
         const pointVal = parseFloat(tr.querySelector(".e-point").value);
@@ -1125,8 +1137,6 @@
 
         const smvInput = tr.querySelector(".e-smv");
         if (!isNaN(pointVal) && pointVal > 0 && !isNaN(rate) && rate > 0) {
-            smvInput.value = (pointVal * rate).toFixed(3).replace(/0+$/, "").replace(/\.$/, "");
-            // Keep clean 2-3 decimals
             const calc = pointVal * rate;
             smvInput.value = Number(calc.toFixed(3)) === Number(calc.toFixed(2))
                 ? calc.toFixed(2)
@@ -1147,14 +1157,26 @@
             let presetHtml = "";
             if (cfg.presets && cfg.presets.length > 0) {
                 const chips = cfg.presets.map((pObj, pIdx) => {
-                    const isUsed = secRows.some(r => r.name.trim().toLowerCase() === pObj.name.toLowerCase());
+                    const isUsed = secRows.some(r => {
+                        const sameName = r.name.trim().toLowerCase() === pObj.name.toLowerCase();
+                        if (!sameName) return false;
+                        if (pObj.fixedSmv !== undefined) {
+                            return Math.abs((Number(r.smv) || 0) - pObj.fixedSmv) < 0.001;
+                        }
+                        return true;
+                    });
+
+                    const displayText = pObj.chipLabel || pObj.name;
                     const rateBadge = pObj.rate !== undefined
                         ? `<span class="preset-rate-tag">(${pObj.rate})</span>`
-                        : "";
+                        : (pObj.fixedSmv !== undefined && !pObj.chipLabel
+                            ? `<span class="preset-rate-tag">(${pObj.fixedSmv.toFixed(2)})</span>`
+                            : "");
+
                     return `
                         <label class="preset-chk-item ${isUsed ? "checked" : ""}">
                             <input type="checkbox" ${isUsed ? "checked" : ""} onchange="togglePresetIntoSection('${escapeHtml(cfg.key)}', ${pIdx}, this)">
-                            <span>${escapeHtml(pObj.name)}</span>
+                            <span>${escapeHtml(displayText)}</span>
                             ${rateBadge}
                         </label>
                     `;
@@ -1162,7 +1184,9 @@
 
                 const helperMsg = cfg.hasPoints
                     ? `☑️ Quick Select (${cfg.label} — টিক দিলে খালি ঘরে বসবে এবং Point দিলে Point × Rate হিসাবে SMV ক্যালকুলেট হবে):`
-                    : `☑️ Quick Select (${cfg.label} — টিক দিলে খালি ঘরে অটোমেটিক বসবে):`;
+                    : (cfg.key === "Packing"
+                        ? `☑️ Quick Select (${cfg.label} — প্রসেস টিক দিলে অপারেশন ও নির্ধারিত SMV অটোমেটিক খালি ঘরে বসে যাবে):`
+                        : `☑️ Quick Select (${cfg.label} — টিক দিলে খালি ঘরে অটোমেটিক বসবে):`);
 
                 presetHtml = `
                     <div class="preset-picker-box">
@@ -1232,6 +1256,7 @@
         const presetObj = cfg.presets[presetIdx];
         const presetText = presetObj.name;
         const presetRate = presetObj.rate !== undefined ? presetObj.rate : "";
+        const presetFixedSmv = presetObj.fixedSmv !== undefined ? presetObj.fixedSmv.toFixed(2) : "";
 
         const labelWrapper = chkEl.closest(".preset-chk-item");
         const tbody = document.getElementById(`tbody-${secKey}`);
@@ -1241,7 +1266,14 @@
 
         if (chkEl.checked) {
             if (labelWrapper) labelWrapper.classList.add("checked");
-            const alreadyPresent = rows.some(tr => tr.querySelector(".e-name").value.trim().toLowerCase() === presetText.toLowerCase());
+            const alreadyPresent = rows.some(tr => {
+                const sameName = tr.querySelector(".e-name").value.trim().toLowerCase() === presetText.toLowerCase();
+                if (!sameName) return false;
+                if (presetFixedSmv !== "") {
+                    return Math.abs((Number(tr.querySelector(".e-smv").value) || 0) - Number(presetFixedSmv)) < 0.001;
+                }
+                return true;
+            });
             if (alreadyPresent) return;
 
             const emptyRow = rows.find(tr => tr.querySelector(".e-name").value.trim() === "");
@@ -1256,6 +1288,8 @@
                     const ptInp = emptyRow.querySelector(".e-point");
                     if (ptInp && !ptInp.value.trim()) ptInp.value = "1";
                     recalcAssemblyPointSmv(emptyRow);
+                } else if (presetFixedSmv !== "") {
+                    emptyRow.querySelector(".e-smv").value = presetFixedSmv;
                 }
             } else {
                 appendRowToSectionTbody(secKey, {
@@ -1265,7 +1299,7 @@
                     perPointRate: presetRate,
                     studyMin: "",
                     eff: cfg.defaultEff,
-                    smv: cfg.hasPoints && presetRate !== "" ? presetRate : "",
+                    smv: cfg.hasPoints && presetRate !== "" ? presetRate : presetFixedSmv,
                     mc: cfg.defaultMc,
                     optype: cfg.defaultOptype,
                     cc: cfg.defaultCc,
@@ -1275,7 +1309,14 @@
             applyGaugeRulesToEditor();
         } else {
             if (labelWrapper) labelWrapper.classList.remove("checked");
-            const matchRow = rows.find(tr => tr.querySelector(".e-name").value.trim().toLowerCase() === presetText.toLowerCase());
+            const matchRow = rows.find(tr => {
+                const sameName = tr.querySelector(".e-name").value.trim().toLowerCase() === presetText.toLowerCase();
+                if (!sameName) return false;
+                if (presetFixedSmv !== "") {
+                    return Math.abs((Number(tr.querySelector(".e-smv").value) || 0) - Number(presetFixedSmv)) < 0.001;
+                }
+                return true;
+            });
             if (matchRow) {
                 matchRow.querySelector(".e-name").value = "";
                 matchRow.dataset.perPointRate = "";
@@ -1332,6 +1373,15 @@
                 const r = findAssemblyRateByName(nameInp.value);
                 tr.dataset.perPointRate = r !== null ? String(r) : "";
                 recalcAssemblyPointSmv(tr);
+            });
+        } else if (cfg.key === "Packing") {
+            const nameInp = tr.querySelector(".e-name");
+            const smvInp = tr.querySelector(".e-smv");
+            nameInp.addEventListener("input", () => {
+                const stdSmv = findPackingSmvByName(nameInp.value);
+                if (stdSmv !== null && !smvInp.value.trim()) {
+                    smvInp.value = stdSmv.toFixed(2);
+                }
             });
         }
 
