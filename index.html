@@ -518,7 +518,7 @@
 <div class="top-toolbar">
     <div>
         <div class="toolbar-title">Final Bulletin — Operation Bulletin</div>
-        <div class="toolbar-sub">Matched to Bulletin Layout • Assembly Above Trimming • Single-Page A4</div>
+        <div class="toolbar-sub">Trimming Point SMV Formula • Assembly Above Trimming • Single-Page A4</div>
     </div>
     <div class="toolbar-actions">
         <select id="styleSelect" onchange="onStyleSelectChange()">
@@ -593,7 +593,7 @@
 
     <div class="sub-box">
         <div class="sub-box-title">
-            <span>3. Section-Wise Operations (Assembly উপরে ও Trimming নিচে; আগের Assembly অপারেশনগুলো Trimming-এ আছে)</span>
+            <span>3. Section-Wise Operations (Trimming সেকশনে Point বসালে Point × SMV Per Point হিসাবে অটো SMV হবে)</span>
         </div>
         <div id="sections-editor-container"></div>
     </div>
@@ -732,7 +732,7 @@
 </div>
 
 <script>
-    const ONLINE_STORE_KEY = "JL_ONLINE_COB_DB_V14";
+    const ONLINE_STORE_KEY = "JL_ONLINE_COB_DB_V15";
 
     const KNITTING_PRESETS = [
         { name: "Knitt Back" },
@@ -770,7 +770,6 @@
     ];
 
     const ASSEMBLY_PRESETS = [
-        { name: "Bartack", hasPointField: true },
         { name: "Shoulder Overlock" },
         { name: "Neck Point Overlock" },
         { name: "Light Check" },
@@ -780,12 +779,42 @@
         { name: "Neck & Piping Pulling" }
     ];
 
+    // 34 Point-based operations & SMV Per Point rates moved into Trimming
     const TRIMMING_PRESETS = [
-        { name: "Yarn cut (10 Point)" },
-        { name: "Hiding With Yarn Cut ( 2 Point )" },
-        { name: "Hand Tuck Nk area ( 4 point)" },
-        { name: "Plaket Stich" },
-        { name: "Neck Pulling" }
+        { name: "Bartak Point Yarn Cutting", rate: 0.051 },
+        { name: "Extra Yarn Cut", rate: 0.050 },
+        { name: "Yarn Hide", rate: 0.130 },
+        { name: "Shoulder Tuck", rate: 0.220 },
+        { name: "Neck Piping Stitch", rate: 0.100 },
+        { name: "Neck Join Tuck", rate: 0.270 },
+        { name: "Stripe/ 1 Ply Yarn Knot & Cutting", rate: 0.130 },
+        { name: "V Stitch (Single Layer)", rate: 0.830 },
+        { name: "Single Layer Top V Tuck", rate: 0.160 },
+        { name: "Double Layer V Neck (Small) Close", rate: 1.590 },
+        { name: "Double Layer V Neck (Big) Close", rate: 1.900 },
+        { name: "Remove Extra Linking Stitch & Hide (Pocket)", rate: 0.290 },
+        { name: "Linking Stitch", rate: 0.290 },
+        { name: "Button Placket Cutting & Stitch", rate: 1.170 },
+        { name: "Button Placket Stitch", rate: 1.170 },
+        { name: "Tuck", rate: 0.260 },
+        { name: "Folding & Tuck", rate: 0.420 },
+        { name: "Pocket Outside Tuck", rate: 0.350 },
+        { name: "Zipper Suporting  Cut & Attach With Body", rate: 0.970 },
+        { name: "Button Piping Corner pulling & Yarn Hide", rate: 0.200 },
+        { name: "Button Piping Tuck", rate: 0.280 },
+        { name: "Linking Stitch Lock (For Open Garments Emb & Print)", rate: 0.052 },
+        { name: "Extra BTN Placket Cut/Stitch & Attach With Body", rate: 2.730 },
+        { name: "V Flatlock Trims", rate: 2.060 },
+        { name: "Shoulder Out Side Tuck", rate: 0.330 },
+        { name: "Loop Trims", rate: 0.430 },
+        { name: "Attach Metal Badge", rate: 1.650 },
+        { name: "Zipper Piping Stitch", rate: 0.440 },
+        { name: "Zipper Suporting  Yarn Hide (Overlock Point)", rate: 0.190 },
+        { name: "Button Piping Stitch", rate: 0.610 },
+        { name: "Reverse Sweater", rate: 0.090 },
+        { name: "Yarn Cutting & Knot By Hand", rate: 0.100 },
+        { name: "Remove Flatlock Stitch & Yarn Cut", rate: 0.420 },
+        { name: "Pocket Linking over Stitch Remove & Hide", rate: 0.280 }
     ];
 
     const SPECIAL_PRESETS = [
@@ -916,7 +945,7 @@
             presets: ASSEMBLY_PRESETS,
             prefillFirstN: 0,
             hasSpeedCols: false,
-            hasPointCol: true
+            hasPointCol: false
         },
         {
             key: "Trimming",
@@ -932,7 +961,7 @@
             presets: TRIMMING_PRESETS,
             prefillFirstN: 0,
             hasSpeedCols: false,
-            hasPointCol: false
+            hasPointCol: true
         },
         {
             key: "Special Operation",
@@ -986,6 +1015,85 @@
 
     let currentEditorPhotoData = "";
 
+    function findTrimmingRateByName(opName) {
+        const clean = String(opName || "").trim().toLowerCase();
+        if (!clean) return null;
+        const found = TRIMMING_PRESETS.find(p => p.name.toLowerCase() === clean);
+        return found && found.rate !== undefined ? found.rate : null;
+    }
+
+    function findPackingSmvByName(opName) {
+        const clean = String(opName || "").trim().toLowerCase();
+        if (!clean) return null;
+        const found = PACKING_PRESETS.find(p => p.name.toLowerCase() === clean);
+        return found && found.fixedSmv !== undefined ? found.fixedSmv : null;
+    }
+
+    function recalcKnittingSpeedSmv(tr) {
+        if (!tr) return;
+        const sMin = parseFloat(tr.querySelector(".e-study").value);
+        const sSpeed = parseFloat(tr.querySelector(".e-sspeed").value);
+        const bSpeed = parseFloat(tr.querySelector(".e-bspeed").value);
+        const smvInput = tr.querySelector(".e-smv");
+
+        if (!isNaN(sMin) && sMin > 0 && !isNaN(sSpeed) && sSpeed > 0 && !isNaN(bSpeed) && bSpeed > 0) {
+            const calc = sMin * (sSpeed / bSpeed);
+            smvInput.value = calc.toFixed(2);
+        }
+    }
+
+    // Calculate SMV = Point * SMV_Per_Point for Trimming rows
+    function recalcTrimmingPointSmv(tr) {
+        if (!tr) return;
+        const pointVal = parseFloat(tr.querySelector(".e-point").value);
+        const opName = tr.querySelector(".e-name").value.trim();
+        let rate = parseFloat(tr.dataset.perPointRate);
+
+        if (isNaN(rate) || rate <= 0) {
+            const lookedUp = findTrimmingRateByName(opName);
+            if (lookedUp !== null) {
+                rate = lookedUp;
+                tr.dataset.perPointRate = String(rate);
+            }
+        }
+
+        const smvInput = tr.querySelector(".e-smv");
+        if (!isNaN(pointVal) && pointVal > 0 && !isNaN(rate) && rate > 0) {
+            const calc = pointVal * rate;
+            smvInput.value = Number(calc.toFixed(3)) === Number(calc.toFixed(2))
+                ? calc.toFixed(2)
+                : calc.toFixed(3);
+        }
+    }
+
+    function buildDefaultSectionItems() {
+        const list = [];
+        SECTION_CONFIGS.forEach(cfg => {
+            for (let i = 1; i <= cfg.defaultCount; i++) {
+                const presetObj = (cfg.prefillFirstN > 0 && i <= cfg.presets.length)
+                    ? cfg.presets[i - 1]
+                    : null;
+                list.push({
+                    sec: cfg.key,
+                    op: String(i),
+                    name: presetObj ? presetObj.name : "",
+                    point: "",
+                    perPointRate: presetObj && presetObj.rate ? presetObj.rate : "",
+                    studyMin: "",
+                    sampleSpeed: cfg.hasSpeedCols ? "80" : "",
+                    bulletinSpeed: cfg.hasSpeedCols ? "80" : "",
+                    eff: cfg.defaultEff,
+                    smv: presetObj && presetObj.fixedSmv !== undefined ? presetObj.fixedSmv : "",
+                    mc: cfg.defaultMc,
+                    optype: cfg.defaultOptype,
+                    cc: cfg.defaultCc,
+                    act: ""
+                });
+            }
+        });
+        return list;
+    }
+
     const DEMO_STYLE_DEFAULT = {
         meta: {
             customer: "Buyer",
@@ -1014,96 +1122,49 @@
             photoData: ""
         },
         items: [
-            { sec: "Knitting", op: "1", name: "Knitt Back", point: "", studyMin: "5.30", sampleSpeed: "80", bulletinSpeed: "80", eff: 95, smv: 5.30, mc: "12 GG", optype: "AK", cc: "K", act: 6 },
-            { sec: "Knitting", op: "2", name: "Knitt Front", point: "", studyMin: "7.10", sampleSpeed: "80", bulletinSpeed: "80", eff: 95, smv: 7.10, mc: "12 GG", optype: "AK", cc: "K", act: 9 },
-            { sec: "Knitting", op: "3", name: "Sleeve X 2", point: "", studyMin: "10.50", sampleSpeed: "80", bulletinSpeed: "80", eff: 95, smv: 10.50, mc: "12 GG", optype: "AK", cc: "K", act: 13 },
-            { sec: "Knitting", op: "4", name: "Neck", point: "", studyMin: "1.80", sampleSpeed: "80", bulletinSpeed: "80", eff: 95, smv: 1.80, mc: "12 GG", optype: "AK", cc: "K", act: 2 },
-            { sec: "Knitting", op: "5", name: "", point: "", studyMin: "", sampleSpeed: "80", bulletinSpeed: "80", eff: 95, smv: "", mc: "12 GG", optype: "AK", cc: "K", act: "" },
+            { sec: "Knitting", op: "1", name: "Knitt Back", point: "", perPointRate: "", studyMin: "5.30", sampleSpeed: "80", bulletinSpeed: "80", eff: 95, smv: 5.30, mc: "12 GG", optype: "AK", cc: "K", act: 6 },
+            { sec: "Knitting", op: "2", name: "Knitt Front", point: "", perPointRate: "", studyMin: "7.10", sampleSpeed: "80", bulletinSpeed: "80", eff: 95, smv: 7.10, mc: "12 GG", optype: "AK", cc: "K", act: 9 },
+            { sec: "Knitting", op: "3", name: "Sleeve X 2", point: "", perPointRate: "", studyMin: "10.50", sampleSpeed: "80", bulletinSpeed: "80", eff: 95, smv: 10.50, mc: "12 GG", optype: "AK", cc: "K", act: 13 },
+            { sec: "Knitting", op: "4", name: "Neck", point: "", perPointRate: "", studyMin: "1.80", sampleSpeed: "80", bulletinSpeed: "80", eff: 95, smv: 1.80, mc: "12 GG", optype: "AK", cc: "K", act: 2 },
+            { sec: "Knitting", op: "5", name: "", point: "", perPointRate: "", studyMin: "", sampleSpeed: "80", bulletinSpeed: "80", eff: 95, smv: "", mc: "12 GG", optype: "AK", cc: "K", act: "" },
 
-            { sec: "Linking", op: "1", name: "Back Part Interlock Shoulder Point", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.60, mc: "14 GG", optype: "LK", cc: "P2P", act: 1 },
-            { sec: "Linking", op: "2", name: "Sleeve Join With F/R", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 4.63, mc: "14 GG", optype: "LK", cc: "P2P", act: 8 },
-            { sec: "Linking", op: "3", name: "Side Seam By Dial", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 3.20, mc: "14 GG", optype: "LK", cc: "P2P", act: 5 },
-            { sec: "Linking", op: "4", name: "Neck Close", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.70, mc: "14 GG", optype: "LK", cc: "P2P", act: 1 },
-            { sec: "Linking", op: "5", name: "", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: "", mc: "14 GG", optype: "LK", cc: "P2P", act: "" },
+            { sec: "Linking", op: "1", name: "Back Part Interlock Shoulder Point", point: "", perPointRate: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.60, mc: "14 GG", optype: "LK", cc: "P2P", act: 1 },
+            { sec: "Linking", op: "2", name: "Sleeve Join With F/R", point: "", perPointRate: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 4.63, mc: "14 GG", optype: "LK", cc: "P2P", act: 8 },
+            { sec: "Linking", op: "3", name: "Side Seam By Dial", point: "", perPointRate: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 3.20, mc: "14 GG", optype: "LK", cc: "P2P", act: 5 },
+            { sec: "Linking", op: "4", name: "Neck Close", point: "", perPointRate: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.70, mc: "14 GG", optype: "LK", cc: "P2P", act: 1 },
+            { sec: "Linking", op: "5", name: "", point: "", perPointRate: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: "", mc: "14 GG", optype: "LK", cc: "P2P", act: "" },
 
-            { sec: "Assembly", op: "1", name: "Bartack", point: "6", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.56, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
-            { sec: "Assembly", op: "2", name: "Shoulder Overlock", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.45, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
-            { sec: "Assembly", op: "3", name: "Light Check", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.60, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
-            { sec: "Assembly", op: "4", name: "", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: "", mc: "Hand", optype: "H", cc: "P2P", act: "" },
-            { sec: "Assembly", op: "5", name: "", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: "", mc: "Hand", optype: "H", cc: "P2P", act: "" },
+            { sec: "Assembly", op: "1", name: "Shoulder Overlock", point: "", perPointRate: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.45, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
+            { sec: "Assembly", op: "2", name: "Light Check", point: "", perPointRate: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.60, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
+            { sec: "Assembly", op: "3", name: "Neck Pulling", point: "", perPointRate: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.70, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
+            { sec: "Assembly", op: "4", name: "", point: "", perPointRate: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: "", mc: "Hand", optype: "H", cc: "P2P", act: "" },
+            { sec: "Assembly", op: "5", name: "", point: "", perPointRate: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: "", mc: "Hand", optype: "H", cc: "P2P", act: "" },
 
-            { sec: "Trimming", op: "1", name: "Yarn cut (10 Point)", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.50, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
-            { sec: "Trimming", op: "2", name: "Hiding With Yarn Cut ( 2 Point )", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.24, mc: "Hand", optype: "H", cc: "P2P", act: 0 },
-            { sec: "Trimming", op: "3", name: "Plaket Stich", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 4.40, mc: "Hand", optype: "H", cc: "P2P", act: 7 },
-            { sec: "Trimming", op: "4", name: "Neck Pulling", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.90, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
-            { sec: "Trimming", op: "5", name: "", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: "", mc: "Hand", optype: "H", cc: "P2P", act: "" },
+            { sec: "Trimming", op: "1", name: "Bartack Point Yarn Cutting", point: "6", perPointRate: 0.051, studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.31, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
+            { sec: "Trimming", op: "2", name: "Yarn Hide", point: "2", perPointRate: 0.130, studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.26, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
+            { sec: "Trimming", op: "3", name: "Shoulder Tuck", point: "2", perPointRate: 0.220, studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.44, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
+            { sec: "Trimming", op: "4", name: "", point: "", perPointRate: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: "", mc: "Hand", optype: "H", cc: "P2P", act: "" },
+            { sec: "Trimming", op: "5", name: "", point: "", perPointRate: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: "", mc: "Hand", optype: "H", cc: "P2P", act: "" },
 
-            { sec: "Special Operation", op: "1", name: "Marking for Button Hole & Attach", point: "5", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.40, mc: "Hand", optype: "H", cc: "P2P", act: 0.7 },
-            { sec: "Special Operation", op: "2", name: "Button Hole", point: "5", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.65, mc: "HL MC", optype: "HL MC", cc: "P2P", act: 1.1 },
-            { sec: "Special Operation", op: "3", name: "Button Attach", point: "5", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.50, mc: "BT MC", optype: "BT MC", cc: "P2P", act: 0.8 },
-            { sec: "Special Operation", op: "4", name: "", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: "", mc: "Hand", optype: "H", cc: "P2P", act: "" },
-            { sec: "Special Operation", op: "5", name: "", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: "", mc: "Hand", optype: "H", cc: "P2P", act: "" },
+            { sec: "Special Operation", op: "1", name: "Marking for Button Hole & Attach", point: "5", perPointRate: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.40, mc: "Hand", optype: "H", cc: "P2P", act: 0.7 },
+            { sec: "Special Operation", op: "2", name: "Button Hole", point: "5", perPointRate: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.65, mc: "HL MC", optype: "HL MC", cc: "P2P", act: 1.1 },
+            { sec: "Special Operation", op: "3", name: "Button Attach", point: "5", perPointRate: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.50, mc: "BT MC", optype: "BT MC", cc: "P2P", act: 0.8 },
+            { sec: "Special Operation", op: "4", name: "", point: "", perPointRate: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: "", mc: "Hand", optype: "H", cc: "P2P", act: "" },
+            { sec: "Special Operation", op: "5", name: "", point: "", perPointRate: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: "", mc: "Hand", optype: "H", cc: "P2P", act: "" },
 
-            { sec: "Finishing", op: "1", name: "Washing Sweater", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.20, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
-            { sec: "Finishing", op: "2", name: "Light Check", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.60, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
-            { sec: "Finishing", op: "3", name: "FQC", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 1.20, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
-            { sec: "Finishing", op: "4", name: "PQC & FQC", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 1.00, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
-            { sec: "Finishing", op: "5", name: "", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: "", mc: "Hand", optype: "H", cc: "P2P", act: "" },
+            { sec: "Finishing", op: "1", name: "Washing Sweater", point: "", perPointRate: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.20, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
+            { sec: "Finishing", op: "2", name: "Light Check", point: "", perPointRate: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.60, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
+            { sec: "Finishing", op: "3", name: "FQC", point: "", perPointRate: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 1.20, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
+            { sec: "Finishing", op: "4", name: "PQC & FQC", point: "", perPointRate: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 1.00, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
+            { sec: "Finishing", op: "5", name: "", point: "", perPointRate: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: "", mc: "Hand", optype: "H", cc: "P2P", act: "" },
 
-            { sec: "Packing", op: "1", name: "Dust Remove By Gum Tape", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.15, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
-            { sec: "Packing", op: "2", name: "Half Folding", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.10, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
-            { sec: "Packing", op: "3", name: "Garments Insert in Poly & Close", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.24, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
-            { sec: "Packing", op: "4", name: "Carton Make , Write, Fill & Close", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.10, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
-            { sec: "Packing", op: "5", name: "", point: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: "", mc: "Hand", optype: "H", cc: "P2P", act: "" }
+            { sec: "Packing", op: "1", name: "Dust Remove By Gum Tape", point: "", perPointRate: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.15, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
+            { sec: "Packing", op: "2", name: "Half Folding", point: "", perPointRate: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.10, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
+            { sec: "Packing", op: "3", name: "Garments Insert in Poly & Close", point: "", perPointRate: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.24, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
+            { sec: "Packing", op: "4", name: "Carton Make , Write, Fill & Close", point: "", perPointRate: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: 0.10, mc: "Hand", optype: "H", cc: "P2P", act: 1 },
+            { sec: "Packing", op: "5", name: "", point: "", perPointRate: "", studyMin: "", sampleSpeed: "", bulletinSpeed: "", eff: 70, smv: "", mc: "Hand", optype: "H", cc: "P2P", act: "" }
         ]
     };
-
-    function findPackingSmvByName(opName) {
-        const clean = String(opName || "").trim().toLowerCase();
-        if (!clean) return null;
-        const found = PACKING_PRESETS.find(p => p.name.toLowerCase() === clean);
-        return found && found.fixedSmv !== undefined ? found.fixedSmv : null;
-    }
-
-    function recalcKnittingSpeedSmv(tr) {
-        if (!tr) return;
-        const sMin = parseFloat(tr.querySelector(".e-study").value);
-        const sSpeed = parseFloat(tr.querySelector(".e-sspeed").value);
-        const bSpeed = parseFloat(tr.querySelector(".e-bspeed").value);
-        const smvInput = tr.querySelector(".e-smv");
-
-        if (!isNaN(sMin) && sMin > 0 && !isNaN(sSpeed) && sSpeed > 0 && !isNaN(bSpeed) && bSpeed > 0) {
-            const calc = sMin * (sSpeed / bSpeed);
-            smvInput.value = calc.toFixed(2);
-        }
-    }
-
-    function buildDefaultSectionItems() {
-        const list = [];
-        SECTION_CONFIGS.forEach(cfg => {
-            for (let i = 1; i <= cfg.defaultCount; i++) {
-                const presetObj = (cfg.prefillFirstN > 0 && i <= cfg.presets.length)
-                    ? cfg.presets[i - 1]
-                    : null;
-                list.push({
-                    sec: cfg.key,
-                    op: String(i),
-                    name: presetObj ? presetObj.name : "",
-                    point: "",
-                    studyMin: "",
-                    sampleSpeed: cfg.hasSpeedCols ? "80" : "",
-                    bulletinSpeed: cfg.hasSpeedCols ? "80" : "",
-                    eff: cfg.defaultEff,
-                    smv: presetObj && presetObj.fixedSmv !== undefined ? presetObj.fixedSmv : "",
-                    mc: cfg.defaultMc,
-                    optype: cfg.defaultOptype,
-                    cc: cfg.defaultCc,
-                    act: ""
-                });
-            }
-        });
-        return list;
-    }
 
     function initDatabase() {
         const raw = localStorage.getItem(ONLINE_STORE_KEY);
@@ -1247,9 +1308,11 @@
                     });
 
                     const displayText = pObj.chipLabel || pObj.name;
-                    const rateBadge = pObj.fixedSmv !== undefined && !pObj.chipLabel
-                        ? `<span class="preset-rate-tag">(${pObj.fixedSmv.toFixed(2)})</span>`
-                        : (pObj.hasPointField ? `<span class="preset-rate-tag">(X Pt)</span>` : "");
+                    const rateBadge = pObj.rate !== undefined
+                        ? `<span class="preset-rate-tag">(${pObj.rate})</span>`
+                        : (pObj.fixedSmv !== undefined && !pObj.chipLabel
+                            ? `<span class="preset-rate-tag">(${pObj.fixedSmv.toFixed(2)})</span>`
+                            : (pObj.hasPointField ? `<span class="preset-rate-tag">(X Pt)</span>` : ""));
 
                     return `
                         <label class="preset-chk-item ${isUsed ? "checked" : ""}">
@@ -1260,9 +1323,13 @@
                     `;
                 }).join("");
 
+                const helperMsg = cfg.key === "Trimming"
+                    ? `☑️ Quick Select (${cfg.label} — টিক দিলে SMV Per Point রেট ও 1 Point লোড হবে; Point বদলালে SMV অটো হিসাব হবে):`
+                    : `☑️ Quick Select (${cfg.label} — টিক দিলে খালি ঘরে বসবে):`;
+
                 presetHtml = `
                     <div class="preset-picker-box">
-                        <span class="preset-picker-label">☑️ Quick Select (${cfg.label} — টিক দিলে খালি ঘরে বসবে):</span>
+                        <span class="preset-picker-label">${helperMsg}</span>
                         <div class="preset-chips-grid" id="presets-${escapeHtml(cfg.key)}">${chips}</div>
                     </div>
                 `;
@@ -1311,6 +1378,7 @@
                     op: rowData.op || String(idx + 1),
                     name: rowData.name || "",
                     point: rowData.point ?? "",
+                    perPointRate: rowData.perPointRate ?? "",
                     studyMin: rowData.studyMin ?? "",
                     sampleSpeed: rowData.sampleSpeed ?? (cfg.hasSpeedCols ? "80" : ""),
                     bulletinSpeed: rowData.bulletinSpeed ?? (cfg.hasSpeedCols ? "80" : ""),
@@ -1333,6 +1401,7 @@
         if (!cfg || !cfg.presets || !cfg.presets[presetIdx]) return;
         const presetObj = cfg.presets[presetIdx];
         const presetText = presetObj.name;
+        const presetRate = presetObj.rate !== undefined ? presetObj.rate : "";
         const presetFixedSmv = presetObj.fixedSmv !== undefined ? presetObj.fixedSmv.toFixed(2) : "";
 
         const labelWrapper = chkEl.closest(".preset-chk-item");
@@ -1359,17 +1428,29 @@
                 if (!emptyRow.querySelector(".e-mc").value.trim()) emptyRow.querySelector(".e-mc").value = cfg.defaultMc;
                 if (!emptyRow.querySelector(".e-optype").value.trim()) emptyRow.querySelector(".e-optype").value = cfg.defaultOptype;
                 if (!emptyRow.querySelector(".e-cc").value.trim()) emptyRow.querySelector(".e-cc").value = cfg.defaultCc;
-                if (presetFixedSmv !== "") emptyRow.querySelector(".e-smv").value = presetFixedSmv;
+
+                if (cfg.key === "Trimming" && presetRate !== "") {
+                    emptyRow.dataset.perPointRate = String(presetRate);
+                    const ptInp = emptyRow.querySelector(".e-point");
+                    if (ptInp && !ptInp.value.trim()) ptInp.value = "1";
+                    recalcTrimmingPointSmv(emptyRow);
+                } else if (presetFixedSmv !== "") {
+                    emptyRow.querySelector(".e-smv").value = presetFixedSmv;
+                }
             } else {
+                const initialSmv = (cfg.key === "Trimming" && presetRate !== "")
+                    ? Number(presetRate).toFixed(2)
+                    : presetFixedSmv;
                 appendRowToSectionTbody(secKey, {
                     op: String(rows.length + 1),
                     name: presetText,
-                    point: "",
+                    point: cfg.key === "Trimming" && presetRate !== "" ? "1" : "",
+                    perPointRate: presetRate,
                     studyMin: "",
                     sampleSpeed: cfg.hasSpeedCols ? "80" : "",
                     bulletinSpeed: cfg.hasSpeedCols ? "80" : "",
                     eff: cfg.defaultEff,
-                    smv: presetFixedSmv,
+                    smv: initialSmv,
                     mc: cfg.defaultMc,
                     optype: cfg.defaultOptype,
                     cc: cfg.defaultCc,
@@ -1389,6 +1470,7 @@
             });
             if (matchRow) {
                 matchRow.querySelector(".e-name").value = "";
+                matchRow.dataset.perPointRate = "";
                 matchRow.querySelector(".e-study").value = "";
                 matchRow.querySelector(".e-smv").value = "";
                 matchRow.querySelector(".e-act").value = "";
@@ -1406,13 +1488,18 @@
         const nextNum = tbody.querySelectorAll("tr").length + 1;
         const tr = document.createElement("tr");
 
+        const detectedRate = data.perPointRate !== "" && data.perPointRate !== undefined
+            ? data.perPointRate
+            : (cfg.key === "Trimming" ? (findTrimmingRateByName(data.name) ?? "") : "");
+        tr.dataset.perPointRate = String(detectedRate);
+
         const smvNum = Number(data.smv);
         const smvFormatted = (data.smv !== "" && data.smv !== undefined && !isNaN(smvNum) && smvNum > 0)
             ? smvNum.toFixed(2)
             : "";
 
         const pointCellHtml = cfg.hasPointCol
-            ? `<td><input type="number" step="1" class="e-point" value="${escapeHtml(data.point ?? "")}" placeholder="Pt"></td>`
+            ? `<td><input type="number" step="0.5" class="e-point" value="${escapeHtml(data.point ?? "")}" placeholder="Pt"></td>`
             : ``;
 
         const speedCellsHtml = cfg.hasSpeedCols
@@ -1442,6 +1529,17 @@
             sInp.addEventListener("input", () => recalcKnittingSpeedSmv(tr));
             ssInp.addEventListener("input", () => recalcKnittingSpeedSmv(tr));
             bsInp.addEventListener("input", () => recalcKnittingSpeedSmv(tr));
+        }
+
+        if (cfg.key === "Trimming") {
+            const ptInp = tr.querySelector(".e-point");
+            const nameInp = tr.querySelector(".e-name");
+            ptInp.addEventListener("input", () => recalcTrimmingPointSmv(tr));
+            nameInp.addEventListener("input", () => {
+                const r = findTrimmingRateByName(nameInp.value);
+                tr.dataset.perPointRate = r !== null ? String(r) : "";
+                recalcTrimmingPointSmv(tr);
+            });
         }
 
         if (cfg.key === "Packing") {
@@ -1624,6 +1722,11 @@
                     if (!isNaN(sMin) && sMin > 0 && !isNaN(sSpd) && sSpd > 0 && !isNaN(bSpd) && bSpd > 0) {
                         finalSmv = Number((sMin * (sSpd / bSpd)).toFixed(2));
                     }
+                } else if (cfg.key === "Trimming" && pointRaw !== "" && !isNaN(parseFloat(pointRaw))) {
+                    const r = parseFloat(tr.dataset.perPointRate) || findTrimmingRateByName(name) || 0;
+                    if (r > 0 && (!smvRaw || tr.dataset.manualSmv !== "1")) {
+                        finalSmv = Number((parseFloat(pointRaw) * r).toFixed(2));
+                    }
                 }
 
                 items.push({
@@ -1631,6 +1734,7 @@
                     op: tr.querySelector(".e-op").value.trim(),
                     name: name,
                     point: pointRaw,
+                    perPointRate: tr.dataset.perPointRate || "",
                     studyMin: studyRaw,
                     sampleSpeed: sampleSpeedRaw,
                     bulletinSpeed: bulletinSpeedRaw,
@@ -1651,7 +1755,7 @@
         document.getElementById("editor-wrap").style.display = "none";
         refreshStyleDropdown(styleNo);
         onStyleSelectChange();
-        document.getElementById("msg-bar").innerText = `✅ Style "${styleNo}" সেভ হয়েছে (Operation Bulletin View)`;
+        document.getElementById("msg-bar").innerText = `✅ Style "${styleNo}" সেভ হয়েছে (Trimming Point SMV রেডি)`;
     }
 
     function deleteCurrentStyle() {
@@ -1701,7 +1805,7 @@
         if (!pt || Number(pt) <= 0) return cleanName;
 
         const low = cleanName.toLowerCase();
-        if (secKey === "Assembly" && low.includes("bartack")) {
+        if (secKey === "Trimming" && low.includes("bartack")) {
             return `Bartack point X ${pt}`;
         }
         if (secKey === "Special Operation") {
