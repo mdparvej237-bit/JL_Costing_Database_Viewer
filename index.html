@@ -518,7 +518,7 @@
 <div class="top-toolbar">
     <div>
         <div class="toolbar-title">Final Bulletin — Operation Bulletin</div>
-        <div class="toolbar-sub">Fixed Packing SMV Defaults • Add New Rows From Top • Single-Page A4</div>
+        <div class="toolbar-sub">Machine Info &amp; Sample Stage Input Only • Single-Page A4</div>
     </div>
     <div class="toolbar-actions">
         <select id="styleSelect" onchange="onStyleSelectChange()">
@@ -584,10 +584,24 @@
 
     <div class="sub-box">
         <div class="sub-box-title">
-            <span>2. Sample Stage SMV (যে ঘর/রোতে ইনপুট দেবেন শুধু সেটাই Stage টেবিলে শো করবে)</span>
-            <button type="button" class="btn-mini btn-add-op" onclick="addSampleStageRow()">+ Add Stage Row</button>
+            <span>2. Machine Info &amp; Sample Stage SMV (যে ঘর/রোতে ইনপুট দেবেন শুধু সেটাই শিটে শো করবে)</span>
+            <div style="display:flex; gap:6px;">
+                <button type="button" class="btn-mini btn-add-op" onclick="addMachineInfoRow()">+ Add Machine Row</button>
+                <button type="button" class="btn-mini btn-add-op" onclick="addSampleStageRow()">+ Add Stage Row</button>
+            </div>
         </div>
-        <div style="overflow-x:auto;">
+        <div style="display:grid; grid-template-columns: 1fr 1.2fr; gap:10px; overflow-x:auto;">
+            <table class="edit-op-table">
+                <thead>
+                    <tr>
+                        <th>Machine Info</th>
+                        <th>Gauge</th>
+                        <th>Feasibility</th>
+                        <th style="width:38px;">Del</th>
+                    </tr>
+                </thead>
+                <tbody id="edit-machine-tbody"></tbody>
+            </table>
             <table class="edit-op-table">
                 <thead>
                     <tr>
@@ -595,7 +609,7 @@
                         <th>Date</th>
                         <th>SMV</th>
                         <th>Remarks</th>
-                        <th style="width:42px;">Del</th>
+                        <th style="width:38px;">Del</th>
                     </tr>
                 </thead>
                 <tbody id="edit-stage-tbody"></tbody>
@@ -664,11 +678,7 @@
                         <thead>
                             <tr><th>Machine Info</th><th>Gauge</th><th>Feasibility</th></tr>
                         </thead>
-                        <tbody>
-                            <tr><td class="left-txt">SHIMA</td><td id="f-shima-gg">12 GG</td><td id="f-shima-ok">Yes</td></tr>
-                            <tr><td class="left-txt">STOLL</td><td>7.2 / 530</td><td>Yes</td></tr>
-                            <tr><td class="left-txt">HONGQIMA</td><td>12 GG</td><td>Yes</td></tr>
-                        </tbody>
+                        <tbody id="machine-tbody"></tbody>
                     </table>
                     <table class="mini-info-table" style="margin-top:2px; flex:1;">
                         <thead>
@@ -744,7 +754,13 @@
 </div>
 
 <script>
-    const ONLINE_STORE_KEY = "JL_ONLINE_COB_DB_V17";
+    const ONLINE_STORE_KEY = "JL_ONLINE_COB_DB_V18";
+
+    const DEFAULT_MACHINE_ROWS = [
+        { machine: "SHIMA", gauge: "", feasibility: "" },
+        { machine: "STOLL", gauge: "", feasibility: "" },
+        { machine: "HONGQIMA", gauge: "", feasibility: "" }
+    ];
 
     const KNITTING_PRESETS = [
         { name: "Knitt Back" },
@@ -868,7 +884,6 @@
         { name: "PQC & FQC" }
     ];
 
-    // Fixed always-present Packing defaults from your image
     const PACKING_DEFAULT_FIXED = [
         { op: "1", name: "Dust Remove by Gum tape", smv: 0.30, mc: "Hand", eff: 70, optype: "H", cc: "P2P", act: "1" },
         { op: "2", name: "Half Folding", smv: 0.40, mc: "Hand", eff: 70, optype: "H", cc: "P2P", act: "1" },
@@ -1008,13 +1023,6 @@
         return found && found.rate !== undefined ? found.rate : null;
     }
 
-    function findPackingSmvByName(opName) {
-        const clean = String(opName || "").trim().toLowerCase();
-        if (!clean) return null;
-        const found = PACKING_PRESETS.find(p => p.name.toLowerCase() === clean);
-        return found && found.fixedSmv !== undefined ? found.fixedSmv : null;
-    }
-
     function recalcKnittingSpeedSmv(tr) {
         if (!tr) return;
         const sMin = parseFloat(tr.querySelector(".e-study").value);
@@ -1049,6 +1057,28 @@
                 ? calc.toFixed(2)
                 : calc.toFixed(3);
         }
+    }
+
+    function renderMachineEditorRows(machineRows) {
+        const tbody = document.getElementById("edit-machine-tbody");
+        tbody.innerHTML = "";
+        const rows = (Array.isArray(machineRows) && machineRows.length > 0)
+            ? machineRows
+            : DEFAULT_MACHINE_ROWS.map(m => ({ ...m }));
+
+        rows.forEach(r => addMachineInfoRow(r));
+    }
+
+    function addMachineInfoRow(data = {}) {
+        const tbody = document.getElementById("edit-machine-tbody");
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+            <td><input type="text" class="mc-name" value="${escapeHtml(data.machine ?? "")}" placeholder="e.g. SHIMA"></td>
+            <td><input type="text" class="mc-gauge" value="${escapeHtml(data.gauge ?? "")}" placeholder="Gauge"></td>
+            <td><input type="text" class="mc-feas" value="${escapeHtml(data.feasibility ?? "")}" placeholder="Yes / No"></td>
+            <td><button type="button" class="btn-mini btn-rm-op" onclick="this.closest('tr').remove()">✖</button></td>
+        `;
+        tbody.appendChild(tr);
     }
 
     function renderStageEditorRows(stageRows) {
@@ -1147,6 +1177,11 @@
             apprBy: "Head of PD",
             photoData: ""
         },
+        machineRows: [
+            { machine: "SHIMA", gauge: "", feasibility: "" },
+            { machine: "STOLL", gauge: "", feasibility: "" },
+            { machine: "HONGQIMA", gauge: "", feasibility: "" }
+        ],
         stageRows: [
             { stage: "", date: "", smv: "", remarks: "" },
             { stage: "", date: "", smv: "", remarks: "" },
@@ -1495,7 +1530,6 @@
         }
     }
 
-    // prepend = true appends at bottom during initial render; prepend = false inserts at TOP when "+ Add Row" is clicked
     function appendRowToSectionTbody(secKey, data = {}, appendAtBottom = false) {
         const cfg = SECTION_CONFIGS.find(c => c.key === secKey) || SECTION_CONFIGS[0];
         const tbody = document.getElementById(`tbody-${secKey}`);
@@ -1616,6 +1650,7 @@
         document.getElementById("in-photo-file").value = "";
         setEditorPhotoPreview("");
 
+        renderMachineEditorRows(DEFAULT_MACHINE_ROWS.map(m => ({ ...m })));
         renderStageEditorRows([{ stage: "", date: "", smv: "", remarks: "" }]);
         renderSectionEditorBlocks(buildDefaultSectionItems());
     }
@@ -1657,6 +1692,7 @@
         document.getElementById("in-photo-file").value = "";
         setEditorPhotoPreview(m.photoData || "");
 
+        renderMachineEditorRows(record.machineRows || DEFAULT_MACHINE_ROWS.map(x => ({ ...x })));
         renderStageEditorRows(record.stageRows || []);
         renderSectionEditorBlocks(record.items || buildDefaultSectionItems());
     }
@@ -1696,6 +1732,16 @@
             comments: document.getElementById("in-comments").value.trim(),
             photoData: currentEditorPhotoData || ""
         };
+
+        const machineRows = [];
+        document.querySelectorAll("#edit-machine-tbody tr").forEach(tr => {
+            const mc = tr.querySelector(".mc-name").value.trim();
+            const gg = tr.querySelector(".mc-gauge").value.trim();
+            const feas = tr.querySelector(".mc-feas").value.trim();
+            if (mc || gg || feas) {
+                machineRows.push({ machine: mc, gauge: gg, feasibility: feas });
+            }
+        });
 
         const stageRows = [];
         document.querySelectorAll("#edit-stage-tbody tr").forEach(tr => {
@@ -1762,13 +1808,13 @@
         });
 
         const db = getDB();
-        db[styleNo] = { meta, stageRows, items };
+        db[styleNo] = { meta, machineRows, stageRows, items };
         saveDB(db);
 
         document.getElementById("editor-wrap").style.display = "none";
         refreshStyleDropdown(styleNo);
         onStyleSelectChange();
-        document.getElementById("msg-bar").innerText = `✅ Style "${styleNo}" সেভ হয়েছে (Packing ডিফল্ট প্রসেস ও SMV যুক্ত আছে)`;
+        document.getElementById("msg-bar").innerText = `✅ Style "${styleNo}" সেভ হয়েছে (শুধুমাত্র ইনপুট দেওয়া Machine Info ও Stage দেখাচ্ছে)`;
     }
 
     function deleteCurrentStyle() {
@@ -1830,9 +1876,9 @@
     function renderDefaultCOBSheet(record) {
         const m = record.meta || {};
         let items = Array.isArray(record.items) ? [...record.items] : [];
+        const machineRows = Array.isArray(record.machineRows) ? record.machineRows : DEFAULT_MACHINE_ROWS;
         const stageRows = Array.isArray(record.stageRows) ? record.stageRows : [];
 
-        // Ensure fixed Packing defaults are always present
         const hasAnyPacking = items.some(it => it.sec === "Packing" && String(it.name || "").trim() !== "");
         if (!hasAnyPacking) {
             PACKING_DEFAULT_FIXED.forEach(p => {
@@ -1871,7 +1917,6 @@
         document.getElementById("m-desc").innerText = m.desc || "";
         document.getElementById("m-comments").innerText = m.comments || "";
 
-        document.getElementById("f-shima-gg").innerText = m.gauge || "12 GG";
         document.getElementById("f-prep").innerText = m.prepBy || "";
         document.getElementById("f-appr").innerText = m.apprBy || "Head of PD";
 
@@ -1887,6 +1932,16 @@
             photoSvg.style.display = "block";
         }
 
+        // Render ONLY what was entered in Machine Info
+        document.getElementById("machine-tbody").innerHTML = machineRows.map(mr => `
+            <tr>
+                <td class="left-txt">${escapeHtml(mr.machine || "") || "&nbsp;"}</td>
+                <td>${escapeHtml(mr.gauge || "")}</td>
+                <td>${escapeHtml(mr.feasibility || "")}</td>
+            </tr>
+        `).join("");
+
+        // Render ONLY what was entered in Sample Stage
         const stageTbody = document.getElementById("stage-tbody");
         if (stageRows.length === 0) {
             stageTbody.innerHTML = `
